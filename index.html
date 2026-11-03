@@ -224,6 +224,7 @@ button:focus-visible,[data-scene-interactive]:focus-visible{outline:2px solid #e
 .watch-label{font-size:10px;color:#b8a99a;margin-top:2px}
 .watch-float{display:none;position:absolute;bottom:90px;right:90px;width:180px;background:rgba(25,18,14,.97);border:2px solid #4a3a2a;border-radius:12px;padding:16px;text-align:center;z-index:50;box-shadow:0 8px 30px rgba(0,0,0,.8)}
 .watch-float.active{display:block}
+.watch-float .panel-close-absolute{top:-14px;right:-14px}
 .watch-face-sm{width:130px;height:130px;border-radius:50%;background:#f0e8d0;border:4px solid #c8a83a;margin:0 auto 8px;position:relative;box-shadow:inset 0 0 12px rgba(0,0,0,.2)}
 .watch-tick-sm{position:absolute;top:0;left:50%;width:1px;height:6px;background:#8a7a5a;transform-origin:bottom center}
 .watch-tick-sm-5{width:2px;height:10px;background:#5a4a3a}
@@ -251,6 +252,7 @@ button:focus-visible,[data-scene-interactive]:focus-visible{outline:2px solid #e
 .ending-hero{padding:34px clamp(22px,5vw,48px) 28px;text-align:center;border-bottom:1px solid rgba(200,168,58,.24);background:linear-gradient(180deg,rgba(75,54,28,.58),rgba(25,18,12,.82))}
 .ending-kicker{color:#8f806b;font-size:11px;letter-spacing:5px;margin-bottom:10px}
 .ending-title{color:#dfc36f;font-size:clamp(24px,4vw,34px);letter-spacing:7px;margin-bottom:12px}
+.ending-title:focus{outline:none}
 .ending-location{color:#d6c9b8;font-size:14px;line-height:1.8}
 .ending-status{display:inline-block;margin-top:16px;padding:8px 16px;border:1px solid #66502b;border-radius:999px;background:rgba(200,168,58,.06);color:#b9a57a;font-size:12px;letter-spacing:1px}
 .ending-body{padding:24px clamp(18px,4vw,36px) 8px}
@@ -399,8 +401,10 @@ button:focus-visible,[data-scene-interactive]:focus-visible{outline:2px solid #e
 .knowledge-entry.open .knowledge-entry-header .arrow{transform:rotate(180deg);color:#c8a83a}
 .knowledge-entry-body{display:none;padding:0 16px 14px;font-size:13px;line-height:1.8;color:#b8a99a;border-top:1px solid #2a2018}
 .knowledge-entry.open .knowledge-entry-body{display:block}
-.panel-close-x{position:sticky;top:-14px;z-index:5;display:block;margin:-12px -14px -24px auto;width:36px;height:36px;border:1px solid #5a4a3a;border-radius:50%;background:rgba(27,20,16,.96);color:#b8a99a;font-size:21px;line-height:32px;cursor:pointer;box-shadow:0 4px 14px rgba(0,0,0,.45)}
+.panel-close-x{position:sticky;top:-14px;z-index:5;display:flex;align-items:center;justify-content:center;margin:-12px -14px -24px auto;width:36px;height:36px;padding:0;border:1px solid #5a4a3a;border-radius:50%;background:rgba(27,20,16,.96);color:#b8a99a;font-size:21px;line-height:1;cursor:pointer;box-shadow:0 4px 14px rgba(0,0,0,.45)}
+.modal .panel-close-x,.knowledge-modal .panel-close-x,.modal-content .panel-close-x{padding:0;font-size:21px;line-height:1}
 .panel-close-x:hover{border-color:#8a7a6a;color:#e2d5c8}
+.panel-close-x.panel-close-absolute{position:absolute;top:10px;right:10px;margin:0;z-index:8}
 .info-btn{width:34px;padding-left:0;padding-right:0;font-size:15px}
 .author-info-panel{max-width:460px;border-color:#6a5a3a;text-align:center}
 .author-info-kicker{margin:4px 0 8px;color:#756655;font-size:10px;letter-spacing:4px}
@@ -946,6 +950,9 @@ body{align-items:flex-start;overflow-x:hidden}
 .student{padding:8px;margin:-8px 6px}
 .student svg{flex:none}
 .keypad-btn,.ui-choice-btn,.btn-cancel,.say-continue-btn,.continue-btn{min-height:44px}
+.panel-close-x{width:44px;height:44px;line-height:40px}
+.backpack-craft-entry{min-height:44px}
+.door-buzzer::after,.circuit-icon::after,.win-plate::after{content:"";position:absolute;left:50%;top:50%;width:max(44px,100%);height:44px;transform:translate(-50%,-50%)}
 .lecture-dialog.reading-mode .response-text{animation:none;opacity:1;transform:none}
 #l4WeakLamp{min-width:44px;min-height:56px;margin-left:-9px}
 }
@@ -957,15 +964,18 @@ body{align-items:flex-start;min-height:100svh;overflow-y:auto}
 .top-bar .title{width:auto;padding:0;font-size:12px;white-space:nowrap}
 .top-actions{min-width:0;width:auto;flex:1;justify-content:flex-end;flex-wrap:nowrap;gap:4px}
 .top-actions .knowledge-btn,.top-actions .bgm-btn{min-height:44px;padding:4px 8px;font-size:11px}
+.panel-close-x{width:44px;height:44px;line-height:40px}
+.backpack-craft-entry{min-height:44px}
+.door-buzzer::after,.circuit-icon::after,.win-plate::after{content:"";position:absolute;left:50%;top:50%;width:max(44px,100%);height:44px;transform:translate(-50%,-50%)}
 /*
 短横屏只压缩顶部留白，不再把舞台硬塞进一屏。
 人物、物件和对话框都以原始纵向尺寸排布；小屏允许自然滚动，
 避免出现人物叠在一起、对话框吞掉半个场景的“纵向压扁”。
 */
 .scene{height:clamp(360px,46vw,420px)}
-.lecture-scene{height:clamp(300px,calc(100svh - 73px),420px);min-height:clamp(300px,calc(100svh - 73px),420px)}
-.lecture-scene .students{height:26%;bottom:49%}
-.lecture-scene .lecture-dialog{height:clamp(180px,49svh,198px);min-height:180px;max-height:62%;padding:10px 14px}
+.lecture-scene{height:clamp(360px,46vw,420px);min-height:clamp(360px,46vw,420px)}
+.lecture-scene .students{height:25%;bottom:39%}
+.lecture-scene .lecture-dialog{height:39%;min-height:140px;max-height:39%;padding:10px 14px}
 .lecture-dialog .speaker{font-size:11px;margin-bottom:4px}
 .lecture-dialog .context-text{font-size:11px;line-height:1.45}
 .lecture-dialog .question-text{font-size:12px;line-height:1.5;margin-bottom:7px}
@@ -983,7 +993,7 @@ body{align-items:flex-start;min-height:100svh;overflow-y:auto}
 .l4-light-glow{filter:none!important}
 }
 </style>
-<!-- 在线简历版使用等长 AAC 音乐，减小手机首次加载体积。 -->
+<!-- BGM:aimili.m4a 循环 -->
 <audio id="bgmAudio" loop preload="auto" src="aimili.m4a"></audio>
 
 <script>window.__EINSTEIN_RELEASE__=true;window.__EINSTEIN_ALLOW_DEV_TOOLS__=true;</script>
@@ -1009,7 +1019,7 @@ body{align-items:flex-start;min-height:100svh;overflow-y:auto}
 <div class="intro-box">
 <div class="date" id="introDate"></div>
 <div class="story" id="introStory"></div>
-<div class="click-hint-intro">- 点击继续 -</div>
+<div class="click-hint-intro">— 继 续 —</div>
 <div class="page-indicator" id="introPage"></div>
 </div></div>
 
@@ -1018,7 +1028,7 @@ body{align-items:flex-start;min-height:100svh;overflow-y:auto}
 <div class="level-transition-inner">
 <h2 id="transitionTitle"></h2>
 <p id="transitionText"></p>
-<p style="margin-top:24px;font-size:13px;color:#5a4a3a;animation:pulse 2s infinite">- 点击继续 -</p>
+<p style="margin-top:24px;font-size:13px;color:#5a4a3a;animation:pulse 2s infinite">— 继 续 —</p>
 </div></div>
 
 <!-- ===== 主容器 ===== -->
@@ -1127,12 +1137,13 @@ body{align-items:flex-start;min-height:100svh;overflow-y:auto}
 <div class="watch-label">⌚ 怀表</div></div>
 
 <div class="watch-float" id="watchFloat">
+<button class="panel-close-x panel-close-absolute" onclick="closeWatchFace()" aria-label="关闭怀表">×</button>
 <div class="watch-face-sm" id="smallWatchFace">
 <div class="watch-hand-sec" id="floatSecHand"></div>
 <div class="watch-hand-min" id="floatMinHand"></div>
 <div class="watch-center"></div></div>
 <div class="watch-digital-sm" id="floatDigital">00:00:00</div>
-<button class="btn-cancel" onclick="closeWatchFace()" style="padding:4px 16px;font-size:12px">关闭</button></div>
+</div>
 
 <!-- ===== 关卡 2:军人士兵宿舍车厢 ===== -->
 <div class="level2-elements" id="level2Elements" style="display:none">
@@ -1400,8 +1411,9 @@ body{align-items:flex-start;min-height:100svh;overflow-y:auto}
 </div>
 </div>
 
-<div class="modal-overlay" id="doorModal">
-<div class="modal" style="max-width:340px">
+<div class="modal-overlay" id="doorModal" role="dialog" aria-modal="true" aria-labelledby="doorModalTitle">
+<div class="modal" style="max-width:340px;position:relative">
+<button class="panel-close-x panel-close-absolute" onclick="closeDoorLock()" aria-label="关闭密码锁">×</button>
 <h2 id="doorModalTitle">🚪 密码锁</h2>
 <p id="doorModalHint" style="color:#8a7a6a;font-size:13px;margin-bottom:12px">输入四位密码</p>
 <div class="keypad-display" id="keypadDisplay">_ _ _ _</div>
@@ -1420,7 +1432,6 @@ body{align-items:flex-start;min-height:100svh;overflow-y:auto}
 <button class="keypad-btn btn-confirm" onclick="submitPassword()" style="font-size:16px;padding:0">🔓</button>
 </div>
 <div id="modalResult" style="margin-top:12px;min-height:24px"></div>
-<button class="btn-cancel" onclick="closeDoorLock()" style="margin-top:8px;padding:6px 20px">关闭</button>
 </div></div>
 
 <!-- ===== 大衣选项弹窗(关卡 2)===== -->
@@ -2659,8 +2670,10 @@ say('一扇窗户。我拉开窗帘。\n\n田野向后掠去。电线杆、树�
 }
 }
 
+var watchFocusOrigin = null;
 function openWatchFace(){
 if(keyInteract('怀表')) return;
+watchFocusOrigin = document.activeElement;
 // 第二关中怀表从背包中调出·直接走
 if(gameState.level === 2){
 document.getElementById('watchFloat').classList.add('active');tick();say('秒针在走。');
@@ -2671,7 +2684,10 @@ if(gameState.inertia){
 document.getElementById('watchFloat').classList.add('active');tick();say('秒针在走。');
 }else{say('一块镀金怀表。还在走。');}
 }
-function closeWatchFace(){document.getElementById('watchFloat').classList.remove('active');}
+function closeWatchFace(){
+document.getElementById('watchFloat').classList.remove('active');
+if(watchFocusOrigin && document.contains(watchFocusOrigin)) watchFocusOrigin.focus();
+}
 
 function setDoorModalContext(title, hint){
 var titleEl = document.getElementById('doorModalTitle');
@@ -2690,7 +2706,7 @@ if(gameState.level===1){
 if(gameState.noteFound){
 if(!gameState.inertia){say('密码应该跟速度有关。\n\n可在计算之前，我得先确认车厢的运动状态是否稳定。');return;}
 gameState.keypadDigits=[];updKpd();
-document.getElementById('doorModal').classList.add('active');document.getElementById('modalResult').innerHTML='';
+openPanelOverlay('doorModal');document.getElementById('modalResult').innerHTML='';
 }else{say('一扇锁着的铁门。需要四位密码才能打开。');}
 } else if(gameState.level===2){
 // [v20 阶段 4] 通关后·门变成「下一节车厢」的入口·点门直入第三关(不再弹密码锁)
@@ -2708,12 +2724,12 @@ say('🧊 冷静之心。\n\n我在门前停了一下，把问题拆开：\n· �
 return;
 }
 gameState.keypadDigits=[];updKpd();
-document.getElementById('doorModal').classList.add('active');document.getElementById('modalResult').innerHTML='';
+openPanelOverlay('doorModal');document.getElementById('modalResult').innerHTML='';
 } else {
 say('一扇锁着的铁门。需要四位密码才能打开。');
 }
 }
-function closeDoorLock(){document.getElementById('doorModal').classList.remove('active');}
+function closeDoorLock(){closePanelOverlay('doorModal');}
 
 function submitPassword(){
 var r=document.getElementById('modalResult');
@@ -3186,11 +3202,20 @@ function closeEndingCredits(){
 closePanelOverlay('endingCreditsModal');
 }
 
+function focusEndingStart(){
+var modal = document.getElementById('endingCreditsModal');
+if(!modal) return;
+var panel = modal.querySelector('.ending-panel');
+var title = document.getElementById('endingTitle');
+if(panel) panel.scrollTop = 0;
+if(title) title.focus({preventScroll:true});
+}
+
 function showEndingCredits(){
 var existing = document.getElementById('endingCreditsModal');
 if(existing){
 openPanelOverlay('endingCreditsModal');
-setTimeout(function(){ var btn=document.getElementById('endingReturnBtn'); if(btn) btn.focus(); },0);
+setTimeout(focusEndingStart, 0);
 return;
 }
 var analysis = analyzePlayStyle();
@@ -3198,7 +3223,7 @@ var html = '<div class="modal-overlay ending-overlay" id="endingCreditsModal" ro
 '<div class="ending-panel">'+
 '<div class="ending-hero">'+
 '<div class="ending-kicker">EINSTEIN ESCAPE · DEMO</div>'+
-'<h2 class="ending-title" id="endingTitle">阶段通关</h2>'+
+'<h2 class="ending-title" id="endingTitle" tabindex="-1">阶段通关</h2>'+
 '<div class="ending-location">我穿过了后勤小门。<br>德军研究总部的内部，第一次出现在我面前。</div>'+
 '<div class="ending-status">后续关卡仍在设计中</div>'+
 '</div>'+
@@ -3223,7 +3248,7 @@ var html = '<div class="modal-overlay ending-overlay" id="endingCreditsModal" ro
 '</div></div>';
 document.body.insertAdjacentHTML('beforeend', html);
 openPanelOverlay('endingCreditsModal');
-setTimeout(function(){ var btn=document.getElementById('endingReturnBtn'); if(btn) btn.focus(); },0);
+setTimeout(focusEndingStart, 0);
 }
 
 // 使用光锥:重置关卡 2 状态,回到关卡 2 序幕
@@ -3532,19 +3557,18 @@ openBuzzerNameplate();
 function openBuzzerNameplate(){
 var ov = ensureBuzzerNameplateModal();
 document.getElementById('buzzerNameplateBody').innerHTML = renderBuzzerNameplateBody();
-ov.classList.add('active');
+openPanelOverlay('buzzerNameplateModal');
 // 首次显示出厂铭牌时弹对话说明(v13z: 电学知识已在进入关卡 2 时提前解锁,此处不再重复 push)
 if(!gameState.buzzerNameplateShown){
 gameState.buzzerNameplateShown = true;
 setTimeout(function(){
-say('看见了后壳上的出厂铭牌——\n\n所有数字都在那里。抑制器正常工作电压 3 V·内阻 6 Ω；蜂鸣器内阻 12 Ω；电源 12 V。\n\n那句话也在: 抑制器达到正常工作电压后, 可以阻止蜂鸣器发出声音.');
+say('我看清了铭牌上的参数。\n\n抑制器：3 V，6 Ω。\n蜂鸣器：12 Ω。\n电源：12 V。\n\n最下面刻着一行字——\n抑制器达到正常工作电压后，蜂鸣器无法发声。');
 }, 600);
 }
 }
 
 function closeBuzzerNameplate(){
-var ov = document.getElementById('buzzerNameplateModal');
-if(ov) ov.classList.remove('active');
+closePanelOverlay('buzzerNameplateModal');
 }
 
 function ensureBuzzerNameplateModal(){
@@ -3553,11 +3577,15 @@ if(ov) return ov;
 var div = document.createElement('div');
 div.id = 'buzzerNameplateModal';
 div.className = 'modal-overlay';
-div.innerHTML = '<div class="modal-content" style="max-width:560px;background:#1a1410;border:1px solid #c8a83a;border-radius:10px;padding:0;overflow:hidden">'+
+div.setAttribute('role', 'dialog');
+div.setAttribute('aria-modal', 'true');
+div.setAttribute('aria-labelledby', 'buzzerNameplateTitle');
+div.setAttribute('onclick', 'if(event.target===this)closeBuzzerNameplate()');
+div.innerHTML = '<div class="modal-content" style="max-width:560px;background:#1a1410;border:1px solid #c8a83a;border-radius:10px;padding:0;overflow:hidden;position:relative">'+
+'<button class="panel-close-x panel-close-absolute" onclick="closeBuzzerNameplate()" aria-label="关闭蜂鸣器铭牌">×</button>'+
 '<div style="padding:14px 18px;background:linear-gradient(180deg,#3a2a1a,#2a1a10);border-bottom:2px solid #c8a83a;display:flex;align-items:center;gap:10px">'+
 '<div style="font-size:22px">🔔</div>'+
-'<div style="flex:1;color:#c8a83a;font-size:15px;letter-spacing:2px;font-family:Georgia,serif">蜂鸣器·出厂铭牌</div>'+
-'<button onclick="closeBuzzerNameplate()" style="background:transparent;border:1px solid #5a4a3a;color:#8a7a6a;padding:2px 10px;border-radius:4px;cursor:pointer;font-size:11px">关闭</button>'+
+'<div id="buzzerNameplateTitle" style="flex:1;padding-right:42px;color:#c8a83a;font-size:15px;letter-spacing:2px;font-family:Georgia,serif">蜂鸣器·出厂铭牌</div>'+
 '</div>'+
 '<div id="buzzerNameplateBody" style="padding:0"></div>'+
 '</div>';
@@ -3602,10 +3630,6 @@ var html = '<div style="padding:24px;background:#1a1410;display:flex;justify-con
 '<div style="color:#c83030;font-size:10px;margin-top:2px;text-shadow:0 0 3px rgba(200,48,48,0.5)">蜂鸣器被锁死·无法发声</div>' +
 '</div>' +
 '</div>' +
-'</div>' +
-// 底部按钮
-'<div style="display:flex;gap:10px;justify-content:center;margin-top:18px">' +
-'<button onclick="closeBuzzerNameplate()" style="padding:10px 22px;background:transparent;border:1px solid #5a4a3a;border-radius:6px;color:#8a7a6a;cursor:pointer;font-size:13px;font-family:Georgia,serif">关闭</button>' +
 '</div>' +
 '</div>';
 return html;
@@ -3668,25 +3692,16 @@ openCircuitModal();
 //   U_gate = 24/(5.93+R) ≥ 4V → R ≤ 0.07Ω
 //   U_L1 = 12*3.43/(5.93+R) = 41.16/(5.93+R) < 6V → R > 1.93Ω
 // 矛盾:R ≤ 0.07 且 R > 1.93 → 无解
-// 真实解:R_par 必须适中
-// 调参:L1=24Ω L2=12Ω → R_par=8Ω
-//   R_total = 1+0.5+R+8 = 9.5+R
-//   I = 12/(9.5+R)
-//   U_gate = 12/(9.5+R) ≥ 3V → R ≤ -5.5 (恒满足)
-//   U_L1 = 12*8/(9.5+R) = 96/(9.5+R) < 6V → R > 6.5Ω
-//   U_L2 = 12*8/(9.5+R) = 96/(9.5+R) < 9V → R > 1.17Ω
-// ✓ 完美区间 R ∈ (6.5, 20]Ω
-// 此为最终参数:L1=6V/24Ω, L2=9V/12Ω, L_gate=3V/1Ω
-
 function openCircuitModal(){
 var existing = document.getElementById('circuitOverlay');
-if(existing){ existing.style.display='flex'; setTimeout(function(){ existing.classList.add('active'); }, 10); return; }
-var html = '<div class="knowledge-overlay" id="circuitOverlay" onclick="if(event.target===this)closeCircuitModal()">'+
+if(existing){ openPanelOverlay('circuitOverlay'); return; }
+var html = '<div class="knowledge-overlay" id="circuitOverlay" role="dialog" aria-modal="true" aria-labelledby="circuitModalTitle" onclick="if(event.target===this)closeCircuitModal()">'+
 '<div class="knowledge-modal" style="max-width:'+(gameState.buzzerNameplateShown?'920px':'600px')+';border-color:#c8a83a;display:flex;gap:14px">' +
 // 左列
-'<div style="flex:1;min-width:0">' +
+'<div style="flex:1;min-width:0;position:relative">' +
+'<button class="panel-close-x panel-close-absolute" onclick="closeCircuitModal()" aria-label="关闭电路系统">×</button>'+
 // 顶部
-'<h2 style="color:#c8a83a;text-align:center;letter-spacing:6px;margin-bottom:6px">⚡ 电路系统</h2>'+
+'<h2 id="circuitModalTitle" style="color:#c8a83a;text-align:center;letter-spacing:6px;margin:0 44px 6px">⚡ 电路系统</h2>'+
 '<div style="text-align:center;color:#8a7a6a;font-size:12px;margin-bottom:14px">- 三等车厢·控制柜 -</div>'+
 // === 上窗口:电路图 (按炫爷原图) ===
 '<div id="circuitSVGContainer" style="background:#f0e4c8;border:2px solid #4a3a1a;border-radius:6px;padding:8px;margin-bottom:10px;box-shadow:inset 0 0 20px rgba(74,58,26,0.3);text-align:center">' +
@@ -3696,7 +3711,6 @@ var html = '<div class="knowledge-overlay" id="circuitOverlay" onclick="if(event
 '<div style="background:#2a1a10;border-left:3px solid #c8a83a;padding:10px 14px;margin-bottom:12px;border-radius:4px">' +
 '<div style="color:#c8a83a;font-size:12px;font-weight:bold;letter-spacing:1px;margin-bottom:4px">📜 开门发声系统的电路图</div>' +
 '<div style="color:#d4c5b5;font-size:13px;line-height:1.7;font-style:italic">门一开，右侧开关闭合，蜂鸣器便会得电。<br>图画得很乱，但线路关系还算清楚。</div>' +
-'<div style="color:#8a7a6a;font-size:11px;margin-top:6px;line-height:1.6;border-top:1px dashed #5a4a3a;padding-top:6px">这就是开门触发蜂鸣器的原理了--门打开, 右边的开关就会闭合.</div>' +
 '</div>'+
 // === v13l: 下窗口 - 背包 (点开才显示物品 · 点物品 + 出现使用按钮) ===
 '<div style="background:#1a1008;border:1px solid #3a2a1a;border-radius:6px;padding:10px;margin-bottom:12px">' +
@@ -3711,10 +3725,6 @@ var html = '<div class="knowledge-overlay" id="circuitOverlay" onclick="if(event
 '</div>'+
 // 反馈区
 '<div id="circuitFeedback" style="display:none;background:#2a1a10;border:1px solid #c8a83a;border-radius:6px;padding:12px;margin-bottom:12px"></div>'+
-// 底部按钮
-'<div style="display:flex;gap:10px">' +
-'<button onclick="closeCircuitModal()" style="flex:1;padding:12px;background:transparent;border:1px solid #5a4a3a;border-radius:6px;color:#8a7a6a;cursor:pointer;font-family:Georgia,serif;font-size:13px">关闭</button>'+
-'</div>'+
 // 关闭左列
 '</div>'+
 // v13q: 右列 - 侧边小铭牌 (只在看过铭牌后出现)
@@ -3746,9 +3756,7 @@ var html = '<div class="knowledge-overlay" id="circuitOverlay" onclick="if(event
 '</div>'+
 '</div>';
 document.body.insertAdjacentHTML('beforeend', html);
-var overlay = document.getElementById('circuitOverlay');
-overlay.style.display='flex';
-setTimeout(function(){ overlay.classList.add('active'); }, 10);
+openPanelOverlay('circuitOverlay');
 // v13y: 铭牌不再在电路 modal 打开时自动弹出--必须由玩家主动点击蜂鸣器(拆螺丝后)才会看到
 // v13l: 不默认调用 renderCircuitBackpack(), 只显示"打开背包"按钮
 }
@@ -3835,7 +3843,7 @@ closeCircuitModal(); // 先关电路 modal
 setTimeout(function(){
 var ov = ensureGraphiteInputModal();
 document.getElementById('graphiteInputBody').innerHTML = renderGraphiteInputBody();
-ov.classList.add('active');
+openPanelOverlay('graphiteInputModal');
 }, 250);
 return;
 }
@@ -3853,11 +3861,16 @@ if(ov) return ov;
 var div = document.createElement('div');
 div.id = 'graphiteInputModal';
 div.className = 'modal-overlay';
+div.setAttribute('role', 'dialog');
+div.setAttribute('aria-modal', 'true');
+div.setAttribute('aria-labelledby', 'graphiteInputTitle');
+div.setAttribute('onclick', 'if(event.target===this)closeGraphiteInput()');
 // v13n: modal 加宽 (440→700) 容纳电路图 + 明确说明"接入干路作为电阻"
 // v14: 加 max-height + 滚动,避免 A/B/C/D 加进来后按钮被挤出视口
-div.innerHTML = '<div class="modal-content" style="max-width:700px;max-height:92vh;background:#1a1410;border:1px solid #c8a83a;border-radius:10px;padding:0;overflow:hidden;display:flex;flex-direction:column">'+
+div.innerHTML = '<div class="modal-content" style="max-width:700px;max-height:92vh;background:#1a1410;border:1px solid #c8a83a;border-radius:10px;padding:0;overflow:hidden;display:flex;flex-direction:column;position:relative">'+
+'<button class="panel-close-x panel-close-absolute" onclick="closeGraphiteInput()" aria-label="关闭石墨接入面板">×</button>'+
 '<div style="padding:12px 16px;background:linear-gradient(180deg,#3a2a1a,#2a1a10);border-bottom:2px solid #c8a83a">'+
-'<div style="color:#c8a83a;font-size:14px;letter-spacing:2px;font-family:Georgia,serif">⬛ 接入干路·填入长度</div>'+
+'<div id="graphiteInputTitle" style="padding-right:44px;color:#c8a83a;font-size:14px;letter-spacing:2px;font-family:Georgia,serif">⬛ 接入干路·填入长度</div>'+
 '</div>'+
 // v13n: 顶部嵌入电路图 (供计算参考)
 '<div style="background:#f0e4c8;border:1px solid #4a3a1a;border-bottom:1px solid #c8a83a;padding:6px;text-align:center;flex-shrink:0">'+
@@ -3871,8 +3884,7 @@ return div;
 }
 
 function closeGraphiteInput(){
-var ov = document.getElementById('graphiteInputModal');
-if(ov) ov.classList.remove('active');
+closePanelOverlay('graphiteInputModal');
 }
 
 // 石墨谜题唯一数据源：物理经验、计算和接入判定都从这里取值。
@@ -3937,9 +3949,8 @@ einsteinTip +
 '</div>' +
 '</div>' +
 '<div id="graphiteInputFeedback" style="margin-bottom:12px;padding:8px;background:rgba(200,168,58,0.05);border-radius:4px;color:#a8b89a;font-size:11px;text-align:center;min-height:32px"></div>' +
-'<div style="display:flex;gap:10px">' +
-'<button onclick="confirmGraphiteInput()" style="flex:1;padding:10px;background:#4a3a1a;border:1px solid #c8a83a;border-radius:6px;color:#c8a83a;cursor:pointer;font-family:Georgia,serif;font-size:13px">✓ 确认接入干路</button>' +
-'<button onclick="closeGraphiteInput()" style="flex:0.5;padding:10px;background:transparent;border:1px solid #5a4a3a;border-radius:6px;color:#8a7a6a;cursor:pointer;font-family:Georgia,serif;font-size:13px">取消</button>' +
+'<div style="display:flex">' +
+'<button onclick="confirmGraphiteInput()" style="width:100%;min-height:44px;padding:10px;background:#4a3a1a;border:1px solid #c8a83a;border-radius:6px;color:#c8a83a;cursor:pointer;font-family:Georgia,serif;font-size:13px">✓ 确认接入干路</button>' +
 '</div>';
 return html;
 }
@@ -4025,8 +4036,7 @@ btn.style.color = '#c8a83a';
 function closeCircuitModal(){
 var overlay = document.getElementById('circuitOverlay');
 if(overlay){
-overlay.classList.remove('active');
-setTimeout(function(){ overlay.style.display='none'; }, 200);
+closePanelOverlay('circuitOverlay');
 }
 // v13m: 关闭时重置内嵌背包状态--下次打开点"打开背包"按钮会重新渲染最新物品
 var btnWrap = document.getElementById('circuitBackpackClosed');
@@ -5417,8 +5427,8 @@ say('🔪 士兵已死。\n\n--车厢安静下来。\n\n' + msg);
 // ========== 经验系统 ==========
 var experiences = [
 {id:'physics_experience', icon:'🔬', label:'物理经验', capability:'长期积累会在关键时刻提供缺失的物理量；这些量是后续推理的必要起点。', body:'<p>不是天才,是积累。</p><p>他这一辈子,眼睛看过、手量过、脑算过的物理量太多--那些数字不是从书本里背下来的,是从身体里长出来的。</p><p>进入陌生环境后,经验不会直接给出答案,却能提供<strong style="color:#c8a83a">可信的尺度与量级</strong>。例如看见窗外的树时,熟悉的树高、手臂长度和视角关系会共同给出<strong style="color:#c8a83a">树距轨道约 30 米</strong>这一已知量。</p><p style="color:#a8b89a;font-style:italic">先观察,再估计,然后计算。需要的时候,那些熟悉的数字会回来。</p>'},
-{id:'lightcone', icon:'💫', label:'光锥与重始', capability:'爱因斯坦可以重置正在发生的历史,但那些已经学会的知识不会被抹去。', body:'<p>物理学的世界里有一个美丽的概念--<em>光锥</em>。过去和未来的事件都被限制在一个无形的锥体内。思想不受光速限制--有些东西,即使在光锥之外,依然能够重新来过。</p><p>这是一种特殊的才能:他可以在事情刚出错的那一刻,使用「光锥」从那一刻重新出发。车厢没有变、密码没有变、蜂鸣器还在那里。但他已经从"错」的那一枝跳了出去。</p><p>这不是所谓外挂。这是经历过之后的从容:<strong>从哪里跌倒,就从哪里重新出发。已学会的知识不会跟着重置。</strong></p><p style="text-align:center;margin-top:12px"><button onclick="if(confirm(\'穿越光锥,重置当前关卡?\\n\\n知识与能力将被保留。\')) useLightcone()" style="padding:6px 18px;background:#4a3a2a;border:1px solid #c8a83a;border-radius:6px;color:#c8a83a;cursor:pointer;font-family:Georgia,serif">💫 重置当前关卡</button></p>'},
-{id:'future_skip', icon:'⏩', label:'穿越未来', capability:'爱因斯坦可以瞬间跳跃到任意时刻--他看见了未来。', body:'<p style="color:#a04040;font-style:italic">⚠ 内部测试能力·需开发者密码</p><p>这是一个打破叙述封闭的能力。正常玩家不会遇到他--只有开发者点出这个能力时,才能跳过漫长的事件选舏、立刻跳到任意章节。</p><p>可用于检查:<strong>序章的对话是否足够合理、第一关的测速逻辑是否成立、第二关的门与刺刀设置是否紧溡。</strong></p><p style="text-align:center;margin-top:12px"><span style="color:#8a7a6a;font-size:12px;margin-right:8px">跳到:</span><button onclick="jumpToLevel(0)" style="margin:4px;padding:6px 14px;background:#2a1f15;border:1px solid #5a4a3a;border-radius:6px;color:#d4c5b5;cursor:pointer;font-family:Georgia,serif;font-size:12px">📚 序章</button><button onclick="jumpToLevel(1)" style="margin:4px;padding:6px 14px;background:#2a1f15;border:1px solid #5a4a3a;border-radius:6px;color:#d4c5b5;cursor:pointer;font-family:Georgia,serif;font-size:12px">🚂 第一关</button><button onclick="jumpToLevel(2)" style="margin:4px;padding:6px 14px;background:#2a1f15;border:1px solid #5a4a3a;border-radius:6px;color:#d4c5b5;cursor:pointer;font-family:Georgia,serif;font-size:12px">🪖 第二关</button><button onclick="jumpToLevel(3)" style="margin:4px;padding:6px 14px;background:#2a1f15;border:1px solid #c8a83a;border-radius:6px;color:#c8a83a;cursor:pointer;font-family:Georgia,serif;font-size:12px">🚪 第三关</button><button onclick="jumpToLevel(4)" style="margin:4px;padding:6px 14px;background:#1d2923;border:1px solid #6a8a7a;border-radius:6px;color:#a8c8b8;cursor:pointer;font-family:Georgia,serif;font-size:12px">🌑 第四关</button></p>'}
+{id:'lightcone', icon:'💫', label:'光锥与重始', capability:'爱因斯坦可以重置正在发生的历史,但那些已经学会的知识不会被抹去。', body:'<p>物理学的世界里有一个美丽的概念--<em>光锥</em>。过去和未来的事件都被限制在一个无形的锥体内。思想不受光速限制--有些东西,即使在光锥之外,依然能够重新来过。</p><p>这是一种特殊的才能:他可以在事情刚出错的那一刻,使用「光锥」从那一刻重新出发。车厢没有变、密码没有变、蜂鸣器还在那里。但他已经从「错」的那一枝跳了出去。</p><p>这不是所谓外挂。这是经历过之后的从容:<strong>从哪里跌倒,就从哪里重新出发。已学会的知识不会跟着重置。</strong></p><p style="text-align:center;margin-top:12px"><button onclick="if(confirm(\'穿越光锥,重置当前关卡?\\n\\n知识与能力将被保留。\')) useLightcone()" style="padding:6px 18px;background:#4a3a2a;border:1px solid #c8a83a;border-radius:6px;color:#c8a83a;cursor:pointer;font-family:Georgia,serif">💫 重置当前关卡</button></p>'},
+{id:'future_skip', icon:'⏩', label:'穿越未来', capability:'爱因斯坦可以瞬间跳跃到任意时刻--他看见了未来。', body:'<p style="color:#a04040;font-style:italic">⚠ 内部测试能力·需开发者密码</p><p>这是一个打破叙述封闭的能力。正常玩家不会遇到它--只有开发者主动开启这个能力时,才能跳过漫长的事件选择、立刻跳到任意章节。</p><p>可用于检查:<strong>序章的对话是否足够合理、第一关的测速逻辑是否成立、第二关的门与刺刀设置是否严谨。</strong></p><p style="text-align:center;margin-top:12px"><span style="color:#8a7a6a;font-size:12px;margin-right:8px">跳到:</span><button onclick="jumpToLevel(0)" style="margin:4px;padding:6px 14px;background:#2a1f15;border:1px solid #5a4a3a;border-radius:6px;color:#d4c5b5;cursor:pointer;font-family:Georgia,serif;font-size:12px">📚 序章</button><button onclick="jumpToLevel(1)" style="margin:4px;padding:6px 14px;background:#2a1f15;border:1px solid #5a4a3a;border-radius:6px;color:#d4c5b5;cursor:pointer;font-family:Georgia,serif;font-size:12px">🚂 第一关</button><button onclick="jumpToLevel(2)" style="margin:4px;padding:6px 14px;background:#2a1f15;border:1px solid #5a4a3a;border-radius:6px;color:#d4c5b5;cursor:pointer;font-family:Georgia,serif;font-size:12px">🪖 第二关</button><button onclick="jumpToLevel(3)" style="margin:4px;padding:6px 14px;background:#2a1f15;border:1px solid #c8a83a;border-radius:6px;color:#c8a83a;cursor:pointer;font-family:Georgia,serif;font-size:12px">🚪 第三关</button><button onclick="jumpToLevel(4)" style="margin:4px;padding:6px 14px;background:#1d2923;border:1px solid #6a8a7a;border-radius:6px;color:#a8c8b8;cursor:pointer;font-family:Georgia,serif;font-size:12px">🌑 第四关</button></p>'}
 ];
 
 var personalities = [
