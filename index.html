@@ -993,10 +993,9 @@ body{align-items:flex-start;min-height:100svh;overflow-y:auto}
 .l4-light-glow{filter:none!important}
 }
 </style>
-<!-- BGM:aimili.m4a 循环 -->
-<audio id="bgmAudio" loop preload="auto" src="aimili.m4a"></audio>
+<!-- BGM:aimili.mp3 循环 -->
+<audio id="bgmAudio" loop preload="auto" src="aimili.mp3"></audio>
 
-<script>window.__EINSTEIN_RELEASE__=true;window.__EINSTEIN_ALLOW_DEV_TOOLS__=true;</script>
 </head>
 <body>
 
@@ -1478,6 +1477,7 @@ body{align-items:flex-start;min-height:100svh;overflow-y:auto}
 <div class="author-info-card">
 <div class="author-info-row"><span class="author-info-label">作者</span><strong class="author-info-value">secret</strong></div>
 <div class="author-info-row"><span class="author-info-label">邮箱</span><span class="author-info-value"><a href="mailto:51274700011@stu.ecnu.edu.cn">51274700011@stu.ecnu.edu.cn</a></span></div>
+<div class="author-info-row"><span class="author-info-label">ORCID</span><span class="author-info-value"><a href="https://orcid.org/0009-0004-2391-3811" target="_blank" rel="noopener noreferrer">0009-0004-2391-3811</a></span></div>
 </div>
 </div></div>
 
@@ -2512,7 +2512,7 @@ say('我醒了……头很痛。\n\n一节正在行驶的火车车厢。门锁�
 function setSceneBGM(sceneName){
 var a = document.getElementById('bgmAudio');
 if(!a) return;
-var track = sceneName === 'lecture' ? 'aimili.m4a' : sceneName === 'nightExterior' ? 'chai1.m4a' : 'twin.m4a';
+var track = sceneName === 'lecture' ? 'aimili.mp3' : sceneName === 'nightExterior' ? 'chai1.mp3' : 'twin.mp3';
 var src = (window.__standaloneTracks && window.__standaloneTracks[track]) || track;
 if(a.getAttribute('src') === src) return;
 a.pause();
