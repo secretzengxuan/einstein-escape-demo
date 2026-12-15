@@ -193,6 +193,21 @@ button:focus-visible,[data-scene-interactive]:focus-visible{outline:2px solid #e
 .tree::before{content:'';position:absolute;top:-30px;left:-15px;width:40px;height:40px;background:#3a6a3a;border-radius:50%}
 .tree-1{left:100%}.tree-scene.moving .tree-1{animation:treeCross 6s linear infinite}
 @keyframes treeCross{0%{left:100%}100%{left:-30px}}
+/* 第一关按树干中心计时。轨道宽度等于净窗宽，树冠在两侧独立裁切。 */
+.tree-line{display:contents}
+.tree-prev,.tree-next{display:none}
+#trainScene[data-car="1"] .tree-line{
+  display:block;position:absolute;inset:0;pointer-events:none;
+}
+#trainScene[data-car="1"] .moving .tree-line{
+  animation:crossClearWindow 6s linear infinite;
+}
+#trainScene[data-car="1"] .tree-line .tree{
+  display:block;left:0;transform:translateX(-50%);animation:none;
+}
+#trainScene[data-car="1"] .tree-line .tree-prev{left:-100%}
+#trainScene[data-car="1"] .tree-line .tree-next{left:100%}
+@keyframes crossClearWindow{from{transform:translateX(100%)}to{transform:translateX(0)}}
 .window-bars{position:absolute;top:0;left:0;right:0;bottom:0;pointer-events:none;z-index:5}
 .window-bars::before,.window-bars::after{content:'';position:absolute;top:0;bottom:0;width:4px;background:rgba(0,0,0,.4)}
 .window-bars::before{left:33%}.window-bars::after{left:66%}
@@ -990,7 +1005,435 @@ body{align-items:flex-start;min-height:100svh;overflow-y:auto}
 
 @media (prefers-reduced-motion:reduce){
 *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;scroll-behavior:auto!important;transition-duration:.01ms!important}
+/* 过窗是解谜所需的实测量，仅保留这段匀速运动。 */
+#trainScene[data-car="1"] .moving .tree-line{animation-duration:6s!important;animation-iteration-count:infinite!important}
 .l4-light-glow{filter:none!important}
+}
+/* 第 10 节车厢。以原画宽高比布置所有热区，小屏只平移舞台。 */
+body.winter-car{
+background:radial-gradient(ellipse at 45% 30%,#281d15,#0e0c0a 72%);
+align-items:flex-start
+}
+body.winter-car #gameContainer{
+  width:min(1170px,97vw);max-width:100%;border-radius:6px;
+  background:linear-gradient(130deg,#261b12,#15100d 65%);border:1px solid #55412d;
+  padding:0 13px 13px;box-shadow:0 20px 70px #000b,inset 0 0 0 3px #140f0c;
+  margin-block:max(10px,calc((100svh - min(55.5vw,555px) - 243px)/2)) 10px
+}
+body.winter-car .top-bar{
+  border:0;background:none;margin:0;min-height:58px;padding:8px 6px;gap:16px
+}
+body.winter-car .top-bar .title{font-size:16px;font-weight:normal;color:#e7d1ad;letter-spacing:3px}
+body.winter-car .top-actions button{background-color:#18130f;border-radius:3px}
+body.winter-car .top-actions button:hover,
+body.winter-car .top-actions button.on{background-color:#433022}
+body.winter-car .train-scene{overflow-x:auto;scrollbar-color:#745337 #130e0a}
+body.winter-car #trainScene .scene{
+  height:auto;aspect-ratio:1820/864;min-width:660px;container-type:inline-size;
+  background:#2e1d13 url("carriage10.png") center/100% 100% no-repeat;
+  box-shadow:inset 0 0 0 1px #b48a5244,inset 0 0 36px #11080259;
+  border:0;outline:1px solid #795c3a;outline-offset:-1px;border-radius:2px;
+}
+body.winter-car #trainScene .scene::before{
+  content:"";position:absolute;inset:0;pointer-events:none;z-index:1;
+  background:radial-gradient(ellipse 18% 40% at 5.5% 17%,#ffb54429,transparent 95%);
+  mix-blend-mode:screen
+}
+body.winter-car .dialog-box{
+  margin:10px 0 0;padding:12px 24px 14px;background:linear-gradient(100deg,#20160e,#120e0a);
+  border:1px solid #4a3726;border-left:2px solid #a7793d;border-radius:2px;
+  font-size:16px;line-height:1.42;letter-spacing:.8px;color:#e2d5c2;overflow-wrap:anywhere
+}
+body.winter-car .dialog-box .speaker{font-size:14px;letter-spacing:2px;color:#d3aa68;margin-bottom:8px}
+body.winter-car .wall,
+body.winter-car .floor,
+body.winter-car .door-handle,
+body.winter-car .hat-string,
+body.winter-car .hat-helm,
+body.winter-car .watch-chain,
+body.winter-car .window-bars{display:none}
+body.winter-car .window{
+  left:32.64%;top:14.58%;width:36.21%;height:39.46%;border:0;transform:none;
+  background:none;border-radius:4.5% / 8.7%;box-shadow:none
+}
+body.winter-car .window-inner{background:transparent}
+body.winter-car .window-inner::after{
+  content:"";position:absolute;inset:0;z-index:5;pointer-events:none;
+  box-shadow:inset 0 0 22px #101b24a0,inset 0 -4px 6px #3a434d73;
+  background:linear-gradient(116deg, #4959673d 20%,#eefaff10 20.4%,#fff1 29%,#43576621 29.4%,#1c395426 70%,#b3c3cd1e);
+  transition:opacity .4s
+}
+body.winter-car .rain-layer,
+body.winter-car .water-streak,
+body.winter-car .raindrop-static,
+body.winter-car .fog-layer{display:none}
+body.winter-car .window-inner.open::after{opacity:0}
+body.winter-car .window:hover{box-shadow:inset 0 0 0 1px #fff9,0 0 9px #fae5bb80}
+body.winter-car #trainScene[data-car="1"] .tree-line .tree{
+  top:6%;height:84%;width:auto;aspect-ratio:384/448;border-radius:0;
+  background:var(--winter-tree) center/100% 100% no-repeat;opacity:.94;
+}
+body.winter-car .tree::before{display:none}
+body.winter-car .tree::after{content:"";position:absolute;left:22%;width:60%;height:4%;bottom:3%;
+  background:radial-gradient(ellipse,#34435680,transparent 70%)}
+body.winter-car .hat,
+body.winter-car .note,
+body.winter-car .watch,
+body.winter-car .door{
+  inset:auto;position:absolute;z-index:6;transition:none;transform:none;background:none;
+  font-size:0;border:0;box-shadow:none;min-width:44px;min-height:44px
+}
+body.winter-car .hat{left:7.2%;top:33%;width:10.1%;height:14.5%}
+body.winter-car .hat::before{content:"";position:absolute;bottom:90%;left:35%;width:30%;height:158%}
+body.winter-car .watch{left:9.9%;width:8%;top:71%;height:12.1%}
+body.winter-car .watch-body{width:62%;aspect-ratio:1;height:auto;position:absolute;left:50%;top:50%;
+  transform:translate(-50%,-50%) scaleY(.39);border:0;background:none;box-shadow:none;overflow:visible}
+body.winter-car .watch-face-mini{background:none;inset:0}
+body.winter-car .watch-hand-mini{background:#943412;width:1.6px;height:45%}
+body.winter-car .watch-float{left:4%;bottom:8%;right:auto;border-radius:5px;border:1px solid #aa8250;background:#170f09fc;
+  box-shadow:0 8px 30px #0009,inset 0 0 0 4px #201710,inset 0 0 0 5px #523d25}
+body.winter-car .watch-float .panel-close-x.panel-close-absolute{top:-13px;right:-13px;border-color:#a58656;color:#efdfb8;background:#251a12}
+body.winter-car .watch-face-sm{
+  background:radial-gradient(circle,#f9efd6,#e9d7b3 67%,#99744a);
+  border-color:#b58443;box-shadow:0 0 0 1px #f5d893,0 0 0 3px #503819,0 3px 6px #0009,inset 0 0 9px #74522b77
+}
+/* 刻度从表圈绕表盘中心旋转，而非在十二点位置各自旋转。 */
+body.winter-car .watch-face-sm .watch-tick-sm{top:2px;height:4px;background:#896d4b;transform-origin:50% 59px}
+body.winter-car .watch-face-sm .watch-tick-sm-5{height:8px;background:#433322}
+body.winter-car .watch-face-sm .watch-hand-sec{background:#9f291a}
+body.winter-car .watch-digital-sm{margin-top:12px;color:#e0c391}
+body.winter-car .note{left:74.55%;top:48.2%;width:5.55%;height:12.6%}
+body.winter-car .door{left:83.3%;top:8.6%;width:15.2%;height:83%}
+body.winter-car .door-lock{position:absolute;top:53%;left:9%;font-size:0;background:none;border:0;margin:0}
+body.winter-car .hat-label,
+body.winter-car .watch-label,
+body.winter-car .note-label,
+body.winter-car .door-label{
+  display:block;position:absolute;top:104%;left:50%;bottom:auto;margin:0;transform:translateX(-50%);
+  white-space:nowrap;font-size:0;letter-spacing:0;color:#edd9ac;line-height:1.4;
+  text-shadow:0 1px 2px #000,0 1px 5px #000,0 0 9px #110b02;
+}
+body.winter-car .watch-label{top:111%}
+body.winter-car .door-label{top:86%}
+body.winter-car .hat-label::after,
+body.winter-car .note-label::after,
+body.winter-car .watch-label::after,
+body.winter-car .door-label::after{
+  font-size:clamp(12px,1.23cqw,17px);letter-spacing:.16em;padding-left:.16em;
+  background:linear-gradient(90deg,transparent,#10090196 18% 82%,transparent);
+  padding-inline:1.1em;transition:color .16s
+}
+body.winter-car .hat-label::after{content:"悬挂的钢盔"}
+body.winter-car .note-label::after{content:"纸条"}
+body.winter-car .watch-label::after{content:"怀表"}
+body.winter-car .door-label::after{content:"车厢门"}
+body.winter-car :is(.hat,.watch,.note,.door):is(:hover,:focus-visible)>div::after{color:#fff1c1;text-shadow:0 0 8px #fbb964}
+body.winter-car #l1Nameplate,
+body.winter-car .spec-plate,
+body.winter-car .win-plate{
+  --metal:linear-gradient(113deg,#875e32 0%,#c89e60 15%,#e2c589 32%,#b1884d 62%,#815a31 98%);
+  background:repeating-linear-gradient(0deg,#432e1512 0px,transparent 1px 3px),var(--metal);
+  color:#2c1b0d;border:1px solid #38210d;outline:1px solid #64451f;outline-offset:-4px;
+  font-family:Georgia,serif;border-radius:3px;position:absolute;padding:0;margin:0;
+  transform:none;line-height:1.1;white-space:nowrap;
+  box-shadow:0 2px 5px #070301d4,inset 0 1px 1px #ffe6abbb,inset 0 -2px 2px #43260684;
+  text-shadow:0 1px #f5ce7c6b;z-index:8;transition:filter .25s
+}
+body.winter-car #l1Nameplate:hover,
+body.winter-car .spec-plate:hover,
+body.winter-car .win-plate:hover{filter:brightness(1.23)}
+body.winter-car :is(#l1Nameplate,.spec-plate,.win-plate):focus-visible{outline:2px solid #ffe37f;outline-offset:2px}
+body.winter-car #l1Nameplate{
+  left:17.8%;top:15.9%;width:10.5%;height:10.2%;display:flex;flex-direction:column;
+  align-items:center;justify-content:center;gap:.2cqw
+}
+body.winter-car .car-nameplate-line1{font-size:clamp(6px,.72cqw,9px);letter-spacing:.055em;margin:0}
+body.winter-car .car-nameplate-line2{font-size:clamp(12px,1.6cqw,20px);margin:0;letter-spacing:.12em}
+body.winter-car .car-nameplate-line3{display:none}
+body.winter-car .car-nameplate-corner{width:3px;height:3px}
+body.winter-car .spec-plate{left:73.35%;top:19.5%;width:7.05%;height:12.5%;display:flex;flex-direction:column;align-items:center;justify-content:center}
+body.winter-car .spec-plate .logo-text{font-size:clamp(7px,.85cqw,11px)}
+body.winter-car .spec-plate div[style]{font-size:clamp(6px,.72cqw,9px)!important}
+body.winter-car .spec-plate .spec-number{font-size:clamp(10px,1.19cqw,15px)}
+body.winter-car .win-plate{left:41.2%;top:61.1%;width:19.1%;height:7.7%;font-size:1.02cqw;gap:.66cqw}
+body.winter-car .win-plate-title{font-size:.81cqw;letter-spacing:.06em}
+body.winter-car .win-plate .num{font-size:1.39cqw}
+body.winter-car :is(.spec-plate,.win-plate,#l1Nameplate)::after{
+  content:"";position:absolute;width:100%;height:max(100%,44px);left:50%;top:50%;transform:translate(-50%,-50%)
+}
+@media(max-width:950px){
+  body.winter-car #gameContainer{width:100%;padding:0 8px 8px;margin:0;min-height:0}
+  body.winter-car .top-bar{gap:7px;padding:6px 0;min-height:50px;flex-wrap:wrap;align-items:center}
+  body.winter-car .top-bar .title{width:auto;padding:0;font-size:14px;letter-spacing:1px}
+  body.winter-car .top-actions{gap:5px}
+  body.winter-car .dialog-box{font-size:14px;padding:10px 15px}
+
+  body.winter-car .watch{top:calc(77.05% - max(22px,2.87cqw))}
+  body.winter-car .note{left:calc(77.33% - max(22px,2.775cqw))}
+  body.winter-car .win-plate{width:23%;left:39.25%;font-size:9px}
+  body.winter-car .win-plate-title{font-size:7px}
+  body.winter-car .win-plate .num{font-size:12px}
+}
+@media(max-width:600px){
+  body.winter-car .top-actions{flex:1 0 100%;width:100%;justify-content:space-between;flex-wrap:wrap}
+  body.winter-car .watch-float{left:4%;bottom:7%}
+  body.winter-car .top-bar{row-gap:3px}
+  body.winter-car .top-bar .title{margin:0 auto}
+
+  body.winter-car .train-scene{scroll-snap-type:x proximity;overscroll-behavior-x:contain}
+  body.winter-car .window{scroll-snap-align:center}
+  body.winter-car .hat,
+  body.winter-car .door{scroll-snap-align:center}
+  body.winter-car #watchFloat.active{
+    left:40%;bottom:2%;width:142px;height:43%;padding:8px 0 2px
+  }
+  body.winter-car .watch-float.active .watch-face-sm{transform:scale(.72);transform-origin:50% 0;margin-bottom:-36px}
+  body.winter-car .watch-float.active .watch-digital-sm{margin-top:5px}
+}
+@media(orientation:landscape) and (max-height:560px){
+body.winter-car .toast{bottom:5%;left:auto;right:12px;transform:none}
+body.winter-car .top-bar{flex-wrap:nowrap}
+body.winter-car .top-actions{width:auto;flex:1;justify-content:flex-end}
+}
+/* 三个不同深度的雪层独立平移。远雪在树后，近雪从车窗前掠过。 */
+.snow-sheet{display:none}
+body.winter-car .window-inner{isolation:isolate;background:linear-gradient(#19345142,#41536b23 53%,#8ba0ae0e)}
+body.winter-car .snow-sheet{
+  display:block;position:absolute;left:0;top:0;width:200%;height:200%;pointer-events:none;
+  background-size:50% 50%;animation:carSnow var(--sweep) linear infinite;z-index:2;
+}
+body.winter-car .snow-sheet.far{z-index:0}
+@keyframes carSnow{from{transform:translate(0,-50%)}to{transform:translate(-50%,0)}}
+body.winter-car .window-inner::before{
+  content:"";pointer-events:none;position:absolute;inset:0;z-index:4;
+  background:linear-gradient(0deg,#e8f2ffa8,transparent 6%),
+    radial-gradient(ellipse at 0 92%,#e1edff78,transparent 18%),
+    radial-gradient(ellipse at 98% 100%,#daeaf589,transparent 26%);
+  box-shadow:inset 0 0 8px #e9f1f7a8;transition:opacity .35s
+}
+body.winter-car .window-inner.open::before{opacity:0}
+@media(prefers-reduced-motion:reduce){
+  body.winter-car .snow-sheet{animation:none;opacity:.65}
+}
+/* 第一关 · 车门锁面。四个字轮只反映实际按下的数字。 */
+.lock-stamp,.lock-plate,.watch-number,.watch-hand-hour{display:none}
+body.winter-car{
+  --brass-edge:linear-gradient(128deg,#58391f,#bd914f 11%,#fee5a4 21%,#956333 43%,#50351a 58%,#c09858 76%,#f4d69e 87%,#744720);
+  --patina:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='150' height='150'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.76' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Cpath fill='%23fff' d='M0 0h150v150H0z' filter='url(%23g)' opacity='.24'/%3E%3C/svg%3E");
+}
+body.winter-car .lock-plate{
+  position:absolute;display:block;left:6%;top:30.5%;width:18%;aspect-ratio:.78;border-radius:12%;
+  background:linear-gradient(120deg,#725231,#ad8952 14%,#31271f 34%,#261c15 86%,#74502e);
+  box-shadow:0 1px 3px #080400,0 0 0 1px #806345,inset 0 1px #f3d1957a
+}
+body.winter-car .lock-plate::before,body.winter-car .lock-plate::after{
+  content:"";position:absolute;left:14%;width:72%;top:13%;height:18%;
+  background:repeating-linear-gradient(90deg,#19130e 0 20%,#b28a53 21% 25%);box-shadow:0 1px #bd9b6866
+}
+body.winter-car .lock-plate::after{
+  top:38%;height:54%;background:radial-gradient(ellipse at center,#110e09 20%,#aa8245 26% 37%,transparent 45%) 0 0/33.33% 25%;box-shadow:none
+}
+body.winter-car .watch-number{
+  display:block;position:absolute;transform:translate(-50%,-50%);font:600 12px/1 Georgia,serif;color:#3b2b16
+}
+body.winter-car .watch-hand-hour{
+  display:block;position:absolute;width:4px;height:26px;bottom:50%;left:50%;border-radius:50% 50% 1px 1px;
+  background:#332518;transform-origin:bottom center;z-index:1
+}
+body.winter-car .watch-center{box-shadow:0 0 0 1px #412c19}
+body.winter-car .watch-face-sm .watch-hand-min{height:35px}
+body.winter-car .watch-float{background:var(--patina),linear-gradient(120deg,#35271b,#100d09 70%);background-blend-mode:soft-light,normal}
+body.winter-car .watch-digital-sm{font-variant-numeric:tabular-nums}
+body.winter-car #doorModal{
+  padding:12px;background:radial-gradient(ellipse at 50% 44%,#07050417,#090603ab 88%),#130b054d;
+  backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px)
+}
+body.winter-car:has(#doorModal.active) .toast{visibility:hidden}
+body.winter-car #doorModal .modal{
+  --slot-width:248px;--key-size:58px;--key-gap:11px;
+  position:relative;width:min(372px,100%);max-width:372px!important;max-height:calc(100svh - 24px);
+  padding:26px 38px 19px;border:4px solid transparent;border-radius:16px;
+  color:#f0d69d;isolation:isolate;overscroll-behavior:contain;
+  background:var(--patina) padding-box,
+    radial-gradient(ellipse at 36% 0%,#55433096,transparent 46%) padding-box,
+    linear-gradient(123deg,#49392c,#27211c 32%,#171514 65%,#33271d) padding-box,
+    var(--brass-edge) border-box;
+  background-blend-mode:soft-light,normal,normal,normal;
+  box-shadow:inset 0 0 0 2px #120f0c,inset 0 0 0 4px #83633c,inset 0 0 0 5px #17100c,
+    inset 0 0 0 9px #372a20,inset 0 0 0 10px #b995575e,inset 0 0 25px 13px #06050455,
+    0 1px 0 #ebcb8d,0 5px 0 #543921,0 8px 0 #130c06,0 22px 60px #000d;
+}
+body.winter-car #doorModal .modal::before,body.winter-car #doorModal .modal::after{
+  content:"";position:absolute;width:11px;height:11px;border-radius:50%;
+  left:17px;bottom:17px;background:linear-gradient(-35deg,transparent 43%,#302315 44% 54%,#cdb078 56%,transparent 64%),
+    radial-gradient(circle at 34% 21%,#f6d591,#9c723d 53%,#392714 80%);
+  box-shadow:0 0 0 1px #0f0a06,0 1px 1px 1px #e1b27773,0 0 0 4px #120c0740
+}
+body.winter-car #doorModal .modal::after{left:auto;right:17px;transform:rotate(79deg)}
+body.winter-car #doorModal .panel-close-x{
+  width:44px;height:44px;top:12px;right:12px;border:0;border-radius:50%;box-shadow:none;
+  color:#d3b786;background:radial-gradient(circle,#1a1510 44%,#8d6b40 46%,#21160e 50%,transparent 52%);
+  font:22px/1 Georgia,serif
+}
+body.winter-car #doorModal .panel-close-x:hover{color:white}
+body.winter-car .lock-stamp{
+  display:flex;align-items:center;justify-content:center;gap:9px;color:#c1a77d;
+  font:600 10px Georgia,serif;letter-spacing:2.4px;text-shadow:0 1px 1px black
+}
+body.winter-car .lock-stamp span{font:700 13px Georgia,serif;letter-spacing:1px;color:#edce92}
+body.winter-car .lock-stamp::before,body.winter-car .lock-stamp::after{
+  content:"";width:33px;height:3px;border-block:1px solid #a78857;transform:skew(45deg)
+}
+body.winter-car .lock-stamp::after{transform:skew(-45deg)}
+body.winter-car #doorModalTitle{
+  font:600 23px/1.35 var(--font-story);margin:9px 0 2px;letter-spacing:5px;text-indent:5px;
+  color:#f4ddb2;text-shadow:0 2px 2px #130c06
+}
+body.winter-car #doorModalHint{color:#d2bea2!important;letter-spacing:3px;text-indent:3px;margin:4px 0 16px!important}
+body.winter-car #keypadDisplay{
+  display:grid;grid-template-columns:repeat(4,1fr);gap:5px;max-width:100%;width:var(--slot-width);
+  height:72px;padding:7px 10px;min-height:0;border:3px solid transparent;border-radius:7px;
+  margin:0 auto 22px;outline:none;letter-spacing:0;
+  background:linear-gradient(#130e09,#32251b) padding-box,var(--brass-edge) border-box;
+  box-shadow:0 0 0 2px #0d0805,0 2px 0 2px #b48c5585,inset 0 3px 6px #000a
+}
+body.winter-car .lock-wheel{
+  display:grid;place-items:center;font:500 35px/1 Georgia,serif;font-variant-numeric:tabular-nums;
+  color:#332113;position:relative;overflow:hidden;border-radius:2px;
+  background:linear-gradient(#796954,#c6b291 15%,#f4e7c4 43%,#e5d5b6 63%,#b49a72 86%,#655037);
+  box-shadow:0 0 0 1px #050403,inset 2px 0 3px #57362055,inset -2px 0 3px #47321866;
+  text-shadow:0 1px 0 #fffd
+}
+body.winter-car .lock-wheel.next::after{
+  content:"";position:absolute;bottom:3px;left:50%;transform:translateX(-50%);border:4px solid transparent;
+  border-bottom-color:#923f26
+}
+body.winter-car #doorModal .keypad-grid{
+  width:var(--slot-width);max-width:100%;justify-items:center;align-items:center;
+  gap:var(--key-gap) 0;grid-template-columns:repeat(3,1fr)
+}
+body.winter-car #doorModal .keypad-btn{
+  position:relative;display:grid;place-items:center;align-self:center;justify-self:center;
+  width:var(--key-size);height:var(--key-size);padding:0;
+  border-radius:50%;border:3px solid transparent;background:
+    radial-gradient(ellipse 83% 52% at 39% 6%,#ffffff2e,transparent 93%) padding-box,
+    radial-gradient(ellipse at 50% 35%,#403f38,#181a18 74%) padding-box,var(--brass-edge) border-box;
+  color:#ffecc5;text-shadow:0 2px 1px #080500;font:500 27px/1 Georgia,serif;
+  box-shadow:0 0 0 2px #100d09,0 3px 0 1px #774e28,0 5px 0 1px #0c0906,
+    0 6px 2px 2px #0008,0 -1px 1px 3px #c3955e50,inset 0 0 0 2px #15100b,inset 0 0 0 3px #8e76514d;
+  touch-action:manipulation;-webkit-tap-highlight-color:transparent;transition:filter .14s,transform .09s
+}
+body.winter-car #doorModal .keypad-btn:hover{filter:brightness(1.25)}
+body.winter-car #doorModal .keypad-btn:active{
+  transform:translateY(3px);box-shadow:0 0 0 2px #100d09,0 2px 0 1px #0c0906,inset 0 0 8px #000
+}
+body.winter-car #doorModal .clear-btn,body.winter-car #doorModal .btn-confirm{
+  font:600 15px/1 var(--font-story)!important;letter-spacing:1px;text-indent:1px;
+  background:linear-gradient(135deg,#7e4738,#422119) padding-box,var(--brass-edge) border-box;
+}
+body.winter-car #doorModal .btn-confirm{
+  color:#26190d;text-shadow:0 1px #ffe3a7;
+  background:linear-gradient(140deg,#a07134,#f4d496 35%,#ad8041 85%) padding-box,var(--brass-edge) border-box
+}
+body.winter-car #modalResult{min-height:21px!important;margin:19px 0 0!important;line-height:21px;letter-spacing:2px}
+body.winter-car #modalResult:empty::before{content:"";display:inline-block;width:110px;height:5px;
+  border-block:1px solid #a889578a;opacity:.75;vertical-align:middle}
+body.winter-car #modalResult :is(.success,.fail){font:600 15px/21px var(--font-story);margin:0;color:#b9e1be}
+body.winter-car #modalResult .fail{color:#ffb49b}
+body.winter-car #doorModal .modal:has(.fail) #keypadDisplay{border-color:#ac5e45}
+body.winter-car #doorModal .modal:has(.success) #keypadDisplay{border-color:#88b98b}
+@media(max-width:370px),(max-height:560px){
+  body.winter-car #doorModal .modal{--slot-width:214px;--key-size:49px;--key-gap:9px;padding:20px 21px 15px}
+  body.winter-car #keypadDisplay{height:60px;margin-bottom:15px}
+  body.winter-car #doorModalTitle{font-size:20px}
+  body.winter-car #doorModalHint{margin-bottom:9px!important}
+  body.winter-car #doorModal .keypad-btn{font-size:24px}
+  body.winter-car #doorModal :is(.btn-confirm,.clear-btn){font-size:14px!important}
+}
+@media(min-width:500px) and (max-height:560px){
+  body.winter-car #doorModal .modal{
+    --slot-width:202px;--key-size:clamp(44px,13svh,55px);--key-gap:clamp(7px,2.6svh,12px);
+    display:grid;grid-template-columns:minmax(168px,1fr) minmax(176px,1fr);align-content:center;align-items:center;
+    column-gap:28px;grid-template-rows:1fr auto auto auto 1fr;
+    width:min(580px,95vw);max-width:none!important;padding:24px 51px 29px 26px;
+  }
+  body.winter-car .lock-stamp{grid-area:1/1;align-self:end}
+  body.winter-car #doorModalTitle{grid-area:2/1}
+  body.winter-car #doorModalHint{grid-area:3/1}
+  body.winter-car #keypadDisplay{grid-area:4/1;margin-bottom:0}
+  body.winter-car #modalResult{grid-area:5/1;align-self:start}
+  body.winter-car #doorModal .keypad-grid{grid-area:1/2/6/3;justify-self:center}
+  body.winter-car #doorModal .panel-close-x{right:8px;top:9px}
+}
+/* 第一关 · 车内记录和纸条 */
+body.winter-car .top-bar .title{display:flex;align-items:center;gap:12px}
+body.winter-car .top-bar .title::before{
+  content:"";display:block;width:20px;height:20px;
+  background:linear-gradient(#d9bf89,#a37941);
+  mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-linecap='round' stroke-linejoin='round' stroke-width='1.6'%3E%3Crect x='4' y='2' width='16' height='16' rx='4'/%3E%3Cpath d='M4 6h16M4 12h16M12 6v6M8 18l-3 4m11-4 3 4M7 20h10'/%3E%3Ccircle cx='8' cy='15' r='.5'/%3E%3Ccircle cx='16' cy='15' r='.5'/%3E%3C/svg%3E") center/contain no-repeat
+}
+body.winter-car .top-actions button{
+  background-image:linear-gradient(#58432a44,transparent);
+  box-shadow:inset 0 1px #e3bf8526,0 1px 1px #090503;
+  font-size:13px;letter-spacing:1px;min-height:34px
+}
+body.winter-car .top-actions #infoBtn{font:18px Georgia,serif}
+body.winter-car .top-actions #bgmBtn{font-size:16px;line-height:1}
+body.winter-car .dialog-box{background:var(--patina),linear-gradient(103deg,#291c12,#120f0b);background-blend-mode:soft-light,normal}
+body.winter-car .rail-note{
+  position:relative;display:block;width:min(100%,650px);padding:16px 23px;margin:4px 0;
+  background:var(--patina),linear-gradient(106deg,#bca376,#ecd9ad 22%,#dec699 54%,#e5cfa2 77%,#b1996e);
+  background-blend-mode:multiply,normal;color:#352210;
+  box-shadow:0 3px 8px #0503019e,inset 0 0 14px #604b275e;
+  border:1px solid #c7a776;font-size:15px;line-height:1.8;white-space:normal
+}
+body.winter-car .rail-note b{display:block;letter-spacing:2px;border-bottom:1px solid #71532b78;margin-bottom:6px;padding-bottom:4px}
+body.winter-car .rail-note em{display:block;text-align:right;font-size:14px}
+body.winter-car .knowledge-overlay{
+  background:linear-gradient(#0e0905a1,#050302c2);backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px)
+}
+body.winter-car .knowledge-panel{
+  width:min(560px,100%);max-width:560px;background:var(--patina),linear-gradient(115deg,#34261c,#1b140f 65%);
+  background-blend-mode:soft-light,normal;box-shadow:0 15px 50px #090602ce,inset 0 0 0 3px #150f09,inset 0 0 0 4px #a483525e;
+  border:1px solid #9c7849;border-radius:6px;scrollbar-color:#866541 #17120d
+}
+body.winter-car .knowledge-panel .panel-close-x{
+  width:44px;height:44px;top:-11px;margin:-12px -10px -32px auto;background:#211911;color:#ecd4aa;
+  border:1px solid #715331;box-shadow:inset 0 0 0 3px #17100b
+}
+body.winter-car .knowledge-panel h2{padding:4px 33px 14px;font-size:21px;border-bottom:1px solid #82633f87;margin-bottom:15px;color:#edd2a1}
+body.winter-car .knowledge-category-title{font-size:13px;letter-spacing:2px;color:#ceae76;border:0;text-align:left;padding:0}
+body.winter-car .knowledge-entry{border-radius:3px;background:#16110edd;border:1px solid #59412e;margin-bottom:8px}
+body.winter-car .knowledge-entry.open{border-color:#987342}
+body.winter-car .knowledge-entry-header{background:linear-gradient(100deg,#503b284a,#3126183d);min-height:48px}
+body.winter-car .knowledge-entry-header .arrow{color:#b19362}
+body.winter-car .knowledge-entry-header .label{font-size:15px;letter-spacing:1px;color:#ead6b7}
+body.winter-car .knowledge-entry-body{font-size:14px;color:#d4c5b5;overflow-wrap:anywhere}
+body.winter-car .knowledge-entry-body svg,body.winter-car .knowledge-entry-body img{max-width:100%;height:auto}
+body.winter-car .knowledge-panel .author-info-value{overflow-wrap:anywhere}
+body.winter-car .toast{
+  background:var(--patina),linear-gradient(145deg,#39291b,#1a130e);
+  background-blend-mode:soft-light,normal;border-color:#9c7740;border-radius:3px;
+  box-shadow:inset 0 0 0 3px #130e08,0 5px 20px #000a
+}
+body.winter-car .toast-text{color:#eed1a1}
+body.winter-car .toast-sub{color:#cbb291;font-size:12px}
+body.winter-car:has(.knowledge-overlay.active) .toast{visibility:hidden}
+body.winter-car:has(#doorModal.active){overflow:hidden}
+body.winter-car #doorModal .modal{scrollbar-color:#886c49 #22170d}
+body.winter-car #doorModal .modal:has(.success) .keypad-grid{pointer-events:none}
+@media(pointer:coarse),(max-width:600px){
+  body.winter-car .top-actions button{min-height:44px;min-width:44px;font-size:12px}
+  body.winter-car .top-bar .title{gap:8px}
+  body.winter-car .rail-note{padding:12px 15px;font-size:14px}
+}
+@media(max-width:600px) and (orientation:landscape){
+  body.winter-car .top-bar .title{margin-right:auto}
+  body.winter-car .top-bar .title::before{display:none}
+  body.winter-car .top-actions{flex-wrap:nowrap}
+}
+@media(max-width:365px){
+  body.winter-car .top-actions :is(.knowledge-btn,.bgm-btn){padding-inline:6px}
 }
 </style>
 <!-- BGM:aimili.mp3 循环 -->
@@ -1103,13 +1546,14 @@ body{align-items:flex-start;min-height:100svh;overflow-y:auto}
 </div>
 
 <div class="door" onclick="openDoorLock()">
+<span class="lock-plate" aria-hidden="true"></span>
 <div class="door-handle"></div>
 <div class="door-lock" id="doorLockIcon">🔒</div>
 <div class="door-label" id="l2DoorLabel">🚪 车厢门</div></div>
 
 <div class="window" onclick="toggleWindow()">
 <div class="window-inner">
-<div class="tree-scene moving"><div class="tree tree-1"></div></div>
+<div class="tree-scene moving" aria-hidden="true"><div class="tree-line"><div class="tree tree-prev"></div><div class="tree tree-1"></div><div class="tree tree-next"></div></div></div>
 <div class="window-bars"></div>
 </div></div>
 
@@ -1138,6 +1582,7 @@ body{align-items:flex-start;min-height:100svh;overflow-y:auto}
 <div class="watch-float" id="watchFloat">
 <button class="panel-close-x panel-close-absolute" onclick="closeWatchFace()" aria-label="关闭怀表">×</button>
 <div class="watch-face-sm" id="smallWatchFace">
+<div class="watch-hand-hour" id="floatHourHand"></div>
 <div class="watch-hand-sec" id="floatSecHand"></div>
 <div class="watch-hand-min" id="floatMinHand"></div>
 <div class="watch-center"></div></div>
@@ -1410,12 +1855,13 @@ body{align-items:flex-start;min-height:100svh;overflow-y:auto}
 </div>
 </div>
 
-<div class="modal-overlay" id="doorModal" role="dialog" aria-modal="true" aria-labelledby="doorModalTitle">
+<div class="modal-overlay" id="doorModal" role="dialog" aria-modal="true" aria-labelledby="doorModalTitle" aria-describedby="doorModalHint">
 <div class="modal" style="max-width:340px;position:relative">
 <button class="panel-close-x panel-close-absolute" onclick="closeDoorLock()" aria-label="关闭密码锁">×</button>
+<div class="lock-stamp" aria-hidden="true"><span>DR</span>WAGEN &nbsp;10</div>
 <h2 id="doorModalTitle">🚪 密码锁</h2>
 <p id="doorModalHint" style="color:#8a7a6a;font-size:13px;margin-bottom:12px">输入四位密码</p>
-<div class="keypad-display" id="keypadDisplay">_ _ _ _</div>
+<div class="keypad-display" id="keypadDisplay" tabindex="-1" aria-live="polite" aria-atomic="true">_ _ _ _</div>
 <div class="keypad-grid">
 <button class="keypad-btn" onclick="keypadPress('1')">1</button>
 <button class="keypad-btn" onclick="keypadPress('2')">2</button>
@@ -1426,11 +1872,11 @@ body{align-items:flex-start;min-height:100svh;overflow-y:auto}
 <button class="keypad-btn" onclick="keypadPress('7')">7</button>
 <button class="keypad-btn" onclick="keypadPress('8')">8</button>
 <button class="keypad-btn" onclick="keypadPress('9')">9</button>
-<button class="keypad-btn clear-btn" onclick="keypadClear()">⌫</button>
+<button class="keypad-btn clear-btn" onclick="keypadClear()" aria-label="清空密码">⌫</button>
 <button class="keypad-btn" onclick="keypadPress('0')">0</button>
-<button class="keypad-btn btn-confirm" onclick="submitPassword()" style="font-size:16px;padding:0">🔓</button>
+<button class="keypad-btn btn-confirm" onclick="submitPassword()" aria-label="开锁" style="font-size:16px;padding:0">🔓</button>
 </div>
-<div id="modalResult" style="margin-top:12px;min-height:24px"></div>
+<div id="modalResult" role="status" style="margin-top:12px;min-height:24px"></div>
 </div></div>
 
 <!-- ===== 大衣选项弹窗(关卡 2)===== -->
@@ -1685,6 +2131,9 @@ var gameState = {
 
 // 光锥只重置现场状态；知识、能力、人格和 BGM 始终保留。
 function resetLevel1Progress(){
+var pane=document.querySelector('#trainScene .window-inner');
+if(pane) pane.classList.remove('open');
+document.getElementById('watchFloat').classList.remove('active');
 gameState.solved = false;
 gameState.noteFound = false;
 gameState.inertia = false;
@@ -1746,6 +2195,7 @@ var nightExterior = document.getElementById('nightExteriorScene');
 var dialog = document.getElementById('dialogBox');
 if(lecture) lecture.classList.toggle('active', sceneName === 'lecture');
 if(train) train.classList.toggle('active', sceneName === 'train');
+document.body.classList.toggle('winter-car',sceneName==='train' && train.dataset.car==='1');
 if(level3) level3.classList.toggle('active', sceneName === 'level3');
 if(nightExterior) nightExterior.classList.toggle('active', sceneName === 'nightExterior');
 if(dialog) dialog.style.display = sceneName === 'lecture' ? 'none' : 'block';
@@ -1798,8 +2248,8 @@ if(!overlay) return;
 modalFocusOrigin = document.activeElement;
 overlay.classList.add('active');
 setTimeout(function(){
-var close = overlay.querySelector('.panel-close-x');
-if(close) close.focus();
+var firstFocus = id==='doorModal' && gameState.level===1 ? document.getElementById('keypadDisplay') : overlay.querySelector('.panel-close-x');
+if(firstFocus && overlay.classList.contains('active')) firstFocus.focus({preventScroll:true});
 }, 0);
 }
 function closePanelOverlay(id){
@@ -1840,6 +2290,10 @@ setupSceneAccessibility();
 
 // 前两关共用同一车厢舞台；只保留当前关卡的序号铭牌，避免 №10 与 №9 重叠。
 function setTrainCarNameplate(level){
+var train = document.getElementById('trainScene');
+train.dataset.car = String(level);
+document.body.classList.toggle('winter-car',level===1 && train.classList.contains('active'));
+if(level===1) initWinterWindow();
 var l1 = document.getElementById('l1Nameplate');
 var l2 = document.getElementById('l2Nameplate');
 if(l1) l1.style.display = level === 1 ? '' : 'none';
@@ -2416,8 +2870,7 @@ document.getElementById('levelTitle').textContent = '爱因斯坦密室 · 第�
 // 显示新序幕
 document.getElementById('introOverlay').style.display = 'flex';
 document.getElementById('introOverlay').classList.remove('fade-out');
-// 初始化雨幕/水痕/雾(只在第一关营造压抑氛围)
-initRainEffect();
+setTrainCarNameplate(1);
 trainIntroIdx = 0;
 // 替换 introTexts
 window.introTexts = trainIntroTexts;
@@ -2439,7 +2892,105 @@ startTrainGame();
 };
 }
 
-// -- 雨幕与玻璃水痕:营造压抑氛围 --
+// 只画一棵树的静态纹理。窗宽和过窗时间由游戏的同一条轨道决定。
+function winterTreeTexture() {
+  const canvas = document.createElement('canvas');
+  canvas.width = 768;
+  canvas.height = 896;
+  const ctx = canvas.getContext('2d');
+  ctx.scale(2, 2);
+  let seed = 1940;
+  const rand = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+  ctx.lineCap = 'round';
+  function limb(x, y, angle, length, w, depth) {
+    if (depth < 1 || length < 2) return;
+    const nx = x + Math.sin(angle) * length;
+    const ny = y - Math.cos(angle) * length;
+    ctx.strokeStyle = depth > 4 ? '#293038' : '#36414a';
+    ctx.lineWidth = w;
+    ctx.beginPath();
+    ctx.moveTo(x,y);
+    ctx.quadraticCurveTo((x+nx)/2 + (rand()-.5)*length*.24,(y+ny)/2 + (rand()-.5)*length*.2,nx,ny);
+    ctx.stroke();
+    const side = rand()<.5 ? 1 : -1;
+    limb(nx, ny, angle*.89+(rand()-.5)*.55, length*(.71+rand()*.17), w*.76, depth-1);
+    limb(nx, ny, angle*.86+side*(.26+rand()*.65), length*(.49+rand()*.32), w*.57, depth-1);
+    if(depth>2 && rand()<.48)
+      limb(nx,ny,angle*.95-side*(.25+rand()*.68),length*.66,w*.47,depth-1);
+  }
+  // 可测的树干下段垂直，并以贴图中心线为准。
+  ctx.fillStyle='#252d35';
+  ctx.fill(new Path2D('M162 426 Q181 418 182 382 L184 294 180 251 188 212 187 159 193 115 194 168 196 218 192 257 200 289 202 403 Q205 419 225 426 L196 423Z'));
+  ctx.fillStyle='#5d6568';
+  ctx.fill(new Path2D('M182 411 L186 306 184 264 189 290 187 367Z M183 249 L190 191 187 250Z'));
+  for (let i=0;i<16;i++) {
+    const side = i%2 ? 1 : -1;
+    const y=293-11*i-rand()*13;
+    limb(y>272?192:y>225?187:192,y,side*(.5+rand()*.75),48-i*1.4+rand()*8,7.5-i*.34,8);
+  }
+  limb(192,148,.12,35,3.8,8);
+  // 融入低处的积雪，避免出现方形贴图边界。
+  ctx.globalCompositeOperation='destination-out';
+  const fade=ctx.createLinearGradient(0,411,0,430);
+  fade.addColorStop(0,'transparent');
+  fade.addColorStop(1,'black');
+  ctx.fillStyle=fade;
+  ctx.fillRect(0,410,384,38);
+  return canvas.toDataURL();
+}
+
+function initWinterWindow(){
+  const train = document.getElementById('trainScene');
+  const pane = train.querySelector('.window-inner');
+  if(!pane || pane.dataset.winterReady) return;
+  pane.dataset.winterReady='1';
+  train.style.setProperty('--winter-tree', 'url("' + winterTreeTexture() + '")');
+
+  // 只在首次进入时绘制雪花贴图。循环只改变合成层位置，避免逐帧重画或建立几百个计时器。
+  const layers = [
+    {depth:'far', count:480, radius:1.55, duration:7.1},
+    {depth:'mid', count:164, radius:2.8, duration:3.8},
+    {depth:'near',count:42, radius:5.6, duration:1.65}
+  ];
+  for(const layer of layers){
+    const tile = document.createElement('canvas');
+    tile.width=840;
+    tile.height=438;
+    const ctx = tile.getContext('2d');
+    ctx.fillStyle='#fcfeff';
+    for(let i=0; i<layer.count; i++){
+      const size = (.43 + Math.random()*.74)*layer.radius;
+      const x = 6 + Math.random()*(tile.width-12);
+      const y = 6 + Math.random()*(tile.height-12);
+      ctx.globalAlpha = (.58+Math.random()*.42)*(layer.depth==='near' ? .86 : 1);
+      ctx.shadowBlur = layer.depth==='near' ? 3.8 : 1.5;
+      ctx.shadowColor='#ffffffc9';
+      ctx.beginPath();
+      ctx.ellipse(x,y,size*1.25,size*.88,-.42+Math.random()*.38,0,Math.PI*2);
+      ctx.fill();
+    }
+    const sheet=document.createElement('div');
+    sheet.className='snow-sheet '+layer.depth;
+    sheet.setAttribute('aria-hidden','true');
+    sheet.style.backgroundImage='url("'+tile.toDataURL()+'")';
+    sheet.style.setProperty('--sweep', layer.duration+'s');
+    pane.appendChild(sheet);
+  }
+  // 竖屏打开怀表时，将完整车窗和表盘一起纳入视野。
+  if(typeof ResizeObserver!=='undefined') new ResizeObserver(frameWindowAndWatch).observe(train);
+}
+function frameWindowAndWatch(){
+  const train=document.getElementById('trainScene');
+  if(!document.body.classList.contains('winter-car') || !document.getElementById('watchFloat').classList.contains('active')) return;
+  const view=train.querySelector('.window');
+  if(view){
+    train.scrollLeft=Math.max(0,view.offsetLeft+(view.offsetWidth-train.clientWidth)/2);
+    if(train.getBoundingClientRect().bottom>window.innerHeight && train.clientHeight<=window.innerHeight)
+      train.scrollIntoView({block:'nearest',inline:'nearest'});
+  }
+}
+
+// 第二关仍使用雨幕与玻璃水痕。
 function initRainEffect(){
 var inner = document.querySelector('.window-inner');
 if(!inner || inner.dataset.rainInit === '1') return;
@@ -2501,11 +3052,18 @@ function startTrainGame(){
 gameState.level = 1;
 setActiveScene('train');
 setTrainCarNameplate(1);
+var train = document.getElementById('trainScene');
+document.getElementById('level2Elements').style.display='none';
+train.querySelectorAll('.hat,.win-plate,.spec-plate,.note,.watch').forEach(function(el){el.style.display='';});
+var pane=train.querySelector('.window-inner');
+if(pane) pane.classList.remove('open');
+document.getElementById('watchFloat').classList.remove('active');
+train.scrollLeft=0;
 document.getElementById('knowledgeBtn').style.display = '';
 // [v20 阶段 7] 防御性重设标题·防止序幕文本泄漏
 document.getElementById('levelTitle').textContent = '爱因斯坦密室 · 第一关';
 if(gameState.bgmOn) playBGM();
-say('我醒了……头很痛。\n\n一节正在行驶的火车车厢。门锁着，窗外的田野正向后掠去。\n\n我得离开这里。');
+say('我醒了……头很痛。\n\n我在一节上了锁的车厢里。大雪扑向车窗，田野正向后掠去。\n\n我得离开这里。');
 }
 
 // 音乐按实际所在场景切换；返回车厢时恢复火车主题，关闭音乐时只切曲不自动播放。
@@ -2573,14 +3131,58 @@ pendingSayContinue = null;
 if(typeof next === 'function') next();
 }
 
-function keypadPress(d){if(gameState.keypadDigits.length<4){gameState.keypadDigits.push(d);updKpd();}}
-function keypadClear(){gameState.keypadDigits=[];updKpd();}
-function updKpd(){var s='';for(var i=0;i<4;i++)s+=(i<gameState.keypadDigits.length?gameState.keypadDigits[i]:'_')+' ';
-document.getElementById('keypadDisplay').textContent=s.trim();document.getElementById('modalResult').innerHTML='';}
+function keypadPress(d){
+if(gameState.level===1 && gameState.solved) return;
+if(gameState.keypadDigits.length<4){gameState.keypadDigits.push(d);updKpd();}
+}
+function keypadClear(){
+if(gameState.level===1 && gameState.solved) return;
+gameState.keypadDigits=[];updKpd();
+}
+function updKpd(){
+var display=document.getElementById('keypadDisplay');
+var digits=gameState.keypadDigits;
+var slots=[0,1,2,3].map(function(i){return digits[i] || '_';});
+if(gameState.level===1){
+  display.textContent='';
+  slots.forEach(function(digit,i){
+    var wheel=document.createElement('span');
+    wheel.className='lock-wheel'+(i===digits.length?' next':'');
+    wheel.textContent=digit==='_' ? '–' : digit;
+    display.appendChild(wheel);
+  });
+}else{
+  display.textContent=slots.join(' ');
+}
+document.getElementById('modalResult').textContent='';
+}
+
+// 数字键和鼠标共用同一组按键逻辑，Tab 选中的按键仍保留原生激活行为。
+document.addEventListener('keydown',function(event){
+  if(gameState.level!==1 || !document.getElementById('doorModal').classList.contains('active')
+     || event.defaultPrevented || event.metaKey || event.altKey || event.ctrlKey || event.isComposing) return;
+  if(gameState.solved) return;
+  if(/^[0-9]$/.test(event.key)){
+    if(!event.repeat) keypadPress(event.key);
+  }else if(event.key==='Backspace'){
+    gameState.keypadDigits.pop();updKpd();
+  }else if(event.key==='Delete'){
+    keypadClear();
+  }else if(event.key==='Enter' && !event.repeat && event.target.id==='keypadDisplay'){
+    submitPassword();
+  }else return;
+  if(event.key!=='Enter') document.getElementById('keypadDisplay').focus({preventScroll:true});
+  event.preventDefault();
+});
 
 function tick(){
 var n=new Date(),d=(n.getSeconds()+n.getMilliseconds()/1000)*6;
 var f=document.getElementById('floatSecHand');if(f)f.style.transform='translateX(-50%) rotate('+d+'deg)';
+if(gameState.level===1){
+  var minuteAngle=n.getMinutes()*6+d/60;
+  document.getElementById('floatMinHand').style.transform='translateX(-50%) rotate('+minuteAngle+'deg)';
+  document.getElementById('floatHourHand').style.transform='translateX(-50%) rotate('+((n.getHours()%12)*30+minuteAngle/12)+'deg)';
+}
 var m=document.getElementById('miniSecHand');if(m)m.style.transform='translateX(-50%) rotate('+d+'deg)';
 var t=document.getElementById('floatDigital');if(t)t.textContent=
 String(n.getHours()).padStart(2,'0')+':'+String(n.getMinutes()).padStart(2,'0')+':'+String(n.getSeconds()).padStart(2,'0');
@@ -2600,6 +3202,14 @@ else startClockTick();
 startClockTick();
 
 (function(){var f=document.getElementById('smallWatchFace');if(!f)return;
+for(var h=1;h<=12;h++){
+  var numeral=document.createElement('span');
+  numeral.className='watch-number';
+  numeral.textContent=h;
+  numeral.style.left=(50+35*Math.sin(h*Math.PI/6))+'%';
+  numeral.style.top=(50-35*Math.cos(h*Math.PI/6))+'%';
+  f.appendChild(numeral);
+}
 for(var i=0;i<60;i++){var t=document.createElement('div');
 t.className='watch-tick-sm'+(i%5===0?' watch-tick-sm-5':'');
 t.style.transform='translateX(-50%) rotate('+(i*6)+'deg)';f.appendChild(t);}})();
@@ -2609,7 +3219,7 @@ if(keyInteract('钢盔')) return;
 if(gameState.inertia){say('钢盔还在那里。垂直向下。一动不动。\n\n<em style="color:#8a7a6a">当时它给了我答案——这是惯性系。</em>');return;}
 gameState.inertia=true;
 unlockKnowledge('reference_frame');
-say('墙钩上挂着一顶德军钢盔,用绳子系着......它垂直向下,没有一丝偏斜。\n\n匀速直线运动--这是一个惯性系。');
+say('我盯着钢盔看了一会儿。皮带垂直向下，没往哪一侧偏。\n\n列车在做匀速直线运动。我可以把这节车厢看作惯性系。');
 }
 
 function checkSpecPlate(){
@@ -2631,10 +3241,8 @@ if(keyInteract('纸条')) return;
 if(!gameState.noteFound){
 gameState.noteFound=true;
 unlockKnowledge('speed_displacement');
-say('我发现了一张皱巴巴的纸条--\n\n═══════════════════════════\n"Scheiße!门锁密码备忘\n\n列车那帮蠢货总忘密码,老子干脆设成列车速度。反正这破车每天跑一样快。\n\n-- 值班中士, 1940"\n═══════════════════════════');
-}else{
-say('纸条:「Scheiße!列车那帮蠢货总忘密码,老子干脆设成列车速度。反正这破车每天跑一样快。」');
 }
+say('<span class="rail-note"><b>门锁密码备忘</b>Scheiße！列车那帮蠢货总忘密码，老子干脆设成列车速度。反正这破车每天跑一样快。<em>—— 值班中士，1940</em></span>');
 }
 
 function toggleWindow(){
@@ -2666,7 +3274,7 @@ say('<span style="color:#c8a83a">【物理经验】</span>\n\n窗外的树一棵
 }
 }else{
 // [v20] 未确认惯性·点窗户：描述场景·不阻断·但不给 30m·不设 treeDist
-say('一扇窗户。我拉开窗帘。\n\n田野向后掠去。电线杆、树、远山……\n\n我下意识伸出手臂比了一下，又停住了：车厢的运动状态还不明确，眼前的“匀速”未必可信。');
+say('雪花斜掠过玻璃。远山几乎没动，近处的树却一棵棵向后退去。\n\n我伸出手比了一下，又停住了。我还不知道这列车开得稳不稳。');
 }
 }
 
@@ -2681,7 +3289,7 @@ return;
 }
 // [v20] 未惯性也允许点怀表：去前置条件·跟原版本一致
 if(gameState.inertia){
-document.getElementById('watchFloat').classList.add('active');tick();say('秒针在走。');
+document.getElementById('watchFloat').classList.add('active');frameWindowAndWatch();tick();say('秒针在走。');
 }else{say('一块镀金怀表。还在走。');}
 }
 function closeWatchFace(){
@@ -2692,6 +3300,10 @@ if(watchFocusOrigin && document.contains(watchFocusOrigin)) watchFocusOrigin.foc
 function setDoorModalContext(title, hint){
 var titleEl = document.getElementById('doorModalTitle');
 var hintEl = document.getElementById('doorModalHint');
+var modal = document.getElementById('doorModal');
+var clear = modal.querySelector('.clear-btn'), confirm = modal.querySelector('.btn-confirm');
+if(clear) clear.textContent = gameState.level === 1 ? '清空' : '⌫';
+if(confirm) confirm.textContent = gameState.level === 1 ? '开锁' : '🔓';
 if(titleEl) titleEl.textContent = title || '🚪 密码锁';
 if(hintEl) hintEl.textContent = hint || '输入四位密码';
 }
@@ -2699,15 +3311,15 @@ if(hintEl) hintEl.textContent = hint || '输入四位密码';
 function openDoorLock(){
 if(daggerInteract('车厢门')) return;
 if(keyInteract('车厢门')) return;
-setDoorModalContext('🚪 密码锁', '输入四位密码');
+setDoorModalContext(gameState.level===1 ? '车厢密码锁' : '🚪 密码锁', '输入四位密码');
 // 区分关卡:关卡 1 看 solved;关卡 2 没有"门已开了"状态--拾取备忘录只是获得了密码信息
-if(gameState.level===1 && gameState.solved){say('门已经开了!');return;}
+if(gameState.level===1 && gameState.solved){say('门已经开了！');return;}
 if(gameState.level===1){
 if(gameState.noteFound){
 if(!gameState.inertia){say('密码应该跟速度有关。\n\n可在计算之前，我得先确认车厢的运动状态是否稳定。');return;}
 gameState.keypadDigits=[];updKpd();
 openPanelOverlay('doorModal');document.getElementById('modalResult').innerHTML='';
-}else{say('一扇锁着的铁门。需要四位密码才能打开。');}
+}else{say('我压下黄铜把手，门没动。锁上有四个数字窗。');}
 } else if(gameState.level===2){
 // [v20 阶段 4] 通关后·门变成「下一节车厢」的入口·点门直入第三关(不再弹密码锁)
 if(gameState.levelCompleted[2]){
@@ -2732,12 +3344,13 @@ say('一扇锁着的铁门。需要四位密码才能打开。');
 function closeDoorLock(){closePanelOverlay('doorModal');}
 
 function submitPassword(){
+if(gameState.level===1 && gameState.solved) return;
 var r=document.getElementById('modalResult');
-if(gameState.keypadDigits.length<4){r.innerHTML='<div class="fail">请输入四位密码</div>';return;}
+if(gameState.keypadDigits.length<4){r.innerHTML=gameState.level===1 ? '<div class="fail">还差 '+(4-gameState.keypadDigits.length)+' 位</div>' : '<div class="fail">请输入四位密码</div>';return;}
 // 验证关卡 1 密码 3600，或关卡 2 密码 4271。
 var pwd = parseInt(gameState.keypadDigits.join(''));
 if(gameState.level===1 && pwd===3600){
-r.innerHTML='<div class="success">🔓 密码正确!</div>';
+r.innerHTML='<div class="success">锁舌弹开了</div>';
 document.getElementById('doorLockIcon').textContent='🔓';
 if(!gameState.solved){
 gameState.solved=true;
@@ -2773,7 +3386,7 @@ closeDoorLock();
 say('门锁没有弹开。\n\n<em>这组数字不对。重新想想。</em>');
 }, 600);
 } else {
-r.innerHTML='<div class="fail">❌ 密码错误</div>';
+r.innerHTML='<div class="fail">密码错误</div>';
 }
 }
 }
@@ -3394,6 +4007,8 @@ obtainedAt:'从车窗旁边拿起来·跳到下一节车厢时顺手揣进了大
 
 function enterLevel2(){
 gameState.level = 2;
+document.getElementById('watchFloat').classList.remove('active');
+document.getElementById('floatMinHand').style.transform='';
 setActiveScene('train');
 setTrainCarNameplate(2);
 document.getElementById('levelTitle').textContent = '爱因斯坦密室 · 第二关';
@@ -5628,6 +6243,7 @@ showToast('⏩', '已跳到序章', '内部测试·可点击能力栏中的「�
 // 跳第一关
 if(!confirm('跳到第一关?\n(仅用于内部测试)')) return;
 clearDevJumpTransient();
+resetLevel1Progress();
 gameState.level = 1;
 gameState.solved = false;
 gameState.pwdFound = false;
@@ -7091,6 +7707,14 @@ say('我从衣柜里出来。');
 
 // 调试入口·控制台输入 _L3() 可直接跳入第三关
 window._L3 = enterLevel3;
+
+// 原试映书签直接进入当前开发版第一关，不加载测试报告内的资源。
+if(!isReleaseBuild && typeof location !== 'undefined' && location.hash === '#car10-preview'
+    && (location.protocol === 'file:' || ['127.0.0.1','localhost','[::1]'].includes(location.hostname))){
+  document.getElementById('introOverlay').style.display='none';
+  unlockExperience('physics_experience',true);
+  startTrainGame();
+}
 </script>
 </body>
 </html>
