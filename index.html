@@ -648,7 +648,7 @@ linear-gradient(90deg,transparent 0,transparent 82%,rgba(12,8,5,.32) 82.2%,rgba(
 /* 门缝取自原图 843–1063 / 1903，人物、灯光及景物共用同一坐标系。窄屏只裁两侧。 */
 .armario-slit-plate{
   position:absolute;top:0;left:50%;height:100%;aspect-ratio:1903/826;transform:translateX(-50%);
-  background:url("scenes/wardrobe.png") center/100% 100% no-repeat
+  background:url("wardrobe.png") center/100% 100% no-repeat
 }
 .armario-slit-plate::before,.armario-slit-plate::after{
   content:"";position:absolute;inset:0;pointer-events:none
@@ -1007,7 +1007,7 @@ body{align-items:flex-start;min-height:100svh;overflow-y:auto}
 .l4-light-glow{filter:none!important}
 }
 /* 序章 · 物理系走廊与最后的课堂 */
-:root{--lecture-hall:url("scenes/hall.png");--lecture-room:url("scenes/lecture.png")}
+:root{--lecture-hall:url("hall.png");--lecture-room:url("lecture.png")}
 .intro-overlay:not(.corridor) .book-title{display:none}
 .corridor::before{
   content:"";position:absolute;top:0;left:0;width:1px;height:1px;
