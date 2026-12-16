@@ -107,35 +107,22 @@ button:focus-visible,[data-scene-interactive]:focus-visible{outline:2px solid #e
 .window:hover{box-shadow:0 0 20px rgba(200,180,150,.3)}
 .window-inner{position:relative;width:100%;height:100%;background:linear-gradient(180deg,#5a6a78 0%,#4a5a68 55%,#3a4a3a 55%,#2a3a2a 100%);overflow:hidden}
 .tree-scene{position:relative;width:100%;height:100%;overflow:hidden;z-index:1}
-/* -- 雨幕 -- */
-.rain-layer{position:absolute;inset:0;pointer-events:none;overflow:hidden;z-index:2}
-.rain-drop{position:absolute;top:-20%;width:1px;height:18px;background:linear-gradient(180deg,rgba(220,230,240,0)0%,rgba(220,230,240,.55)60%,rgba(220,230,240,.85)100%);animation:rainFall .9s linear infinite}
-@keyframes rainFall{0%{transform:translateY(0);opacity:0}10%{opacity:1}100%{transform:translateY(260px);opacity:.2}}
-.rain-splash{position:absolute;bottom:0;width:8px;height:2px;background:rgba(200,210,220,.4);border-radius:50%;animation:splashFade 1.2s ease-out infinite}
-@keyframes splashFade{0%{transform:scaleX(.3);opacity:0}30%{opacity:.6}100%{transform:scaleX(1.6);opacity:0}}
-/* -- 玻璃上的水痕与雾 -- */
-.fog-layer{position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at 30% 20%,rgba(220,225,230,.18)0%,rgba(220,225,230,0)45%),radial-gradient(ellipse at 75% 70%,rgba(200,210,220,.14)0%,rgba(200,210,220,0)40%);z-index:3}
-.water-streak{position:absolute;top:8%;width:1.5px;background:linear-gradient(180deg,rgba(220,230,240,.55)0%,rgba(220,230,240,0)100%);animation:streakFlow 6s ease-in infinite;z-index:3}
-@keyframes streakFlow{0%{height:8px;opacity:0}20%{height:40px;opacity:.6}100%{height:90px;opacity:0}}
-.raindrop-static{position:absolute;width:2.5px;height:2.5px;background:rgba(220,230,240,.55);border-radius:50%;z-index:3}
 .tree{position:absolute;top:55%;width:10px;height:60px;background:#2a4a2a;border-radius:3px}
 .tree::before{content:'';position:absolute;top:-30px;left:-15px;width:40px;height:40px;background:#3a6a3a;border-radius:50%}
-.tree-1{left:100%}.tree-scene.moving .tree-1{animation:treeCross 6s linear infinite}
-@keyframes treeCross{0%{left:100%}100%{left:-30px}}
-/* 第一关按树干中心计时。轨道宽度等于净窗宽，树冠在两侧独立裁切。 */
+/* 两节车厢共用树干中心的过窗时间。轨道宽度等于净窗宽，树冠在两侧独立裁切。 */
 .tree-line{display:contents}
 .tree-prev,.tree-next{display:none}
-#trainScene[data-car="1"] .tree-line{
+#trainScene:is([data-car="1"],[data-car="2"]) .tree-line{
   display:block;position:absolute;inset:0;pointer-events:none;
 }
-#trainScene[data-car="1"] .moving .tree-line{
+#trainScene:is([data-car="1"],[data-car="2"]) .moving .tree-line{
   animation:crossClearWindow 6s linear infinite;
 }
-#trainScene[data-car="1"] .tree-line .tree{
+#trainScene:is([data-car="1"],[data-car="2"]) .tree-line .tree{
   display:block;left:0;transform:translateX(-50%);animation:none;
 }
-#trainScene[data-car="1"] .tree-line .tree-prev{left:-100%}
-#trainScene[data-car="1"] .tree-line .tree-next{left:100%}
+#trainScene:is([data-car="1"],[data-car="2"]) .tree-line .tree-prev{left:-100%}
+#trainScene:is([data-car="1"],[data-car="2"]) .tree-line .tree-next{left:100%}
 @keyframes crossClearWindow{from{transform:translateX(100%)}to{transform:translateX(0)}}
 .window-bars{position:absolute;top:0;left:0;right:0;bottom:0;pointer-events:none;z-index:5}
 .window-bars::before,.window-bars::after{content:'';position:absolute;top:0;bottom:0;width:4px;background:rgba(0,0,0,.4)}
@@ -241,37 +228,9 @@ button:focus-visible,[data-scene-interactive]:focus-visible{outline:2px solid #e
 .backpack-items{min-width:0;display:flex;flex-direction:column;gap:8px}
 .backpack-portrait{min-width:0;display:grid;grid-template-columns:148px minmax(0,1fr);align-items:center;gap:10px;border:1px solid #4b3929;border-radius:8px;background:linear-gradient(180deg,#241b16,#120d0a);padding:12px 10px;align-self:start}
 .backpack-portrait-figure{width:148px;margin:0 auto;text-align:center}
-.einstein-figure{position:relative;width:148px;height:188px;margin:0 auto;overflow:hidden;background:radial-gradient(ellipse at 50% 42%,rgba(175,140,85,.12),transparent 70%)}
-.einstein-figure .hair-back{position:absolute;z-index:1;left:24px;top:12px;width:100px;height:103px;border-radius:47% 53% 42% 42%;background:radial-gradient(circle at 28% 25%,#f3eee2 0 12%,transparent 13%),radial-gradient(circle at 71% 18%,#e8e2d7 0 16%,transparent 17%),radial-gradient(circle at 86% 54%,#c9c5bc 0 18%,transparent 19%),radial-gradient(circle at 10% 55%,#e0ddd5 0 19%,transparent 20%),#c7c2b8;box-shadow:-8px 7px 0 -2px #d9d6ce,8px 6px 0 -3px #dedbd1}
-.einstein-figure .face{position:absolute;z-index:2;left:43px;top:46px;width:62px;height:78px;border-radius:42% 42% 46% 46%;background:linear-gradient(100deg,#b88e72,#e0bba0 44%,#c99c7b);box-shadow:inset -6px -4px 9px rgba(82,46,30,.25)}
-.einstein-figure .face::before,.einstein-figure .face::after{content:"";position:absolute;top:30px;width:11px;height:18px;border-radius:50%;background:#bd9378}
-.einstein-figure .face::before{left:-7px}.einstein-figure .face::after{right:-7px}
-.einstein-figure .hair-front{position:absolute;z-index:3;left:36px;top:31px;width:76px;height:32px;border-radius:55% 45% 40% 40%;background:linear-gradient(135deg,#f1eee5,#c4bfb6);transform:rotate(-6deg);clip-path:polygon(0 20%,18% 0,35% 17%,51% 0,73% 17%,100% 0,94% 90%,67% 63%,41% 100%,20% 68%,0 96%)}
-.einstein-figure .eyes{position:absolute;z-index:4;left:49px;top:79px;width:50px;height:11px;background:radial-gradient(circle at 26% 58%,#3d3029 0 2px,transparent 3px),radial-gradient(circle at 74% 58%,#3d3029 0 2px,transparent 3px)}
-.einstein-figure .eyes::before,.einstein-figure .eyes::after{content:"";position:absolute;top:-3px;width:16px;height:3px;border-radius:50%;background:#786453}
-.einstein-figure .eyes::before{left:5px;transform:rotate(-7deg)}.einstein-figure .eyes::after{right:5px;transform:rotate(7deg)}
-.einstein-figure .nose{position:absolute;z-index:5;left:71px;top:88px;width:8px;height:18px;border-radius:40%;background:#bf9378}
-.einstein-figure .moustache{position:absolute;z-index:6;left:57px;top:103px;width:34px;height:12px;border-radius:45% 45% 60% 60%;background:linear-gradient(90deg,#dcd9d1,#f5f1e6 50%,#cac5bb);clip-path:polygon(0 0,45% 13%,50% 0,55% 13%,100% 0,95% 100%,50% 64%,5% 100%)}
-.einstein-figure .work-cap,.einstein-figure .face-cloth{display:none}
-.einstein-figure[data-outfit="cleaning"] .hair-back,.einstein-figure[data-outfit="cleaning"] .hair-front,.einstein-figure[data-outfit="cleaning"] .moustache{display:none}
-.einstein-figure[data-outfit="cleaning"] .work-cap{display:block;position:absolute;z-index:7;left:32px;top:22px;width:84px;height:53px;border:2px solid #a0a99e;border-radius:48% 48% 18% 18%;background:linear-gradient(140deg,#8d998d,#68736d 65%,#4c5954);transform:rotate(-3deg);box-shadow:inset 8px -6px 12px rgba(28,35,31,.26)}
-.einstein-figure[data-outfit="cleaning"] .work-cap::after{content:"";position:absolute;left:-8px;bottom:-3px;width:96px;height:13px;border-radius:50%;background:#758176;border-bottom:2px solid #4f5a51}
-.einstein-figure[data-outfit="cleaning"] .face-cloth{display:block;position:absolute;z-index:7;left:47px;top:97px;width:54px;height:28px;background:linear-gradient(160deg,#929c91,#6a776d);clip-path:polygon(0 12%,50% 0,100% 12%,91% 100%,50% 91%,9% 100%);border-radius:5px;box-shadow:inset 0 -5px 5px rgba(29,38,31,.18)}
-.einstein-figure .body{position:absolute;z-index:2;left:14px;bottom:-20px;width:120px;height:92px;border-radius:43% 43% 8% 8%;background:#4b3c33;border:2px solid #756151;box-shadow:inset 0 12px 18px rgba(0,0,0,.22)}
-.einstein-figure .body::before,.einstein-figure .body::after{content:"";position:absolute;top:4px;width:36px;height:56px;background:#6b5546;clip-path:polygon(0 0,100% 0,55% 100%,0 38%)}
-.einstein-figure .body::before{left:16px}.einstein-figure .body::after{right:16px;transform:scaleX(-1)}
-.einstein-figure .shirt{position:absolute;z-index:3;left:55px;bottom:0;width:38px;height:61px;background:#d8c7ae;clip-path:polygon(0 0,50% 32%,100% 0,78% 100%,22% 100%)}
-.einstein-figure .shirt::after{content:"";position:absolute;left:16px;top:19px;width:6px;height:45px;background:#584638;clip-path:polygon(0 0,100% 0,80% 100%,20% 100%)}
-.einstein-figure[data-outfit="motorcycle"] .body{background:#23211f;border-color:#665b4b;box-shadow:inset 0 10px 20px rgba(0,0,0,.45)}
-.einstein-figure[data-outfit="motorcycle"] .body::before,.einstein-figure[data-outfit="motorcycle"] .body::after{background:#3b332d}
-.einstein-figure[data-outfit="motorcycle"] .shirt{background:#302a27}
-.einstein-figure[data-outfit="motorcycle"] .shirt::after{background:#9b8065}
-.einstein-figure[data-outfit="cleaning"] .body{background:#68716c;border-color:#919c90}
-.einstein-figure[data-outfit="cleaning"] .body::before,.einstein-figure[data-outfit="cleaning"] .body::after{background:#8b968b}
-.einstein-figure[data-outfit="cleaning"] .shirt{background:#5b6660}
-.einstein-figure[data-outfit="cleaning"] .shirt::after{background:#aeb7a9}
-.einstein-figure .outfit-number{position:absolute;z-index:4;right:22px;bottom:20px;padding:1px 4px;background:#c1bba3;color:#3f413a;font-size:9px;font-family:serif;display:none}
-.einstein-figure[data-outfit="cleaning"] .outfit-number{display:block}
+#einsteinFigure{width:100%;aspect-ratio:.697;background:#362318 url("scenes/ui-portraits.png") left center/300% 100% no-repeat;box-shadow:inset 0 0 0 1px #eac08277,inset 0 0 18px #150a058c,0 2px 7px #110702}
+#einsteinFigure[data-outfit="motorcycle"]{background-position:center}
+#einsteinFigure[data-outfit="cleaning"]{background-position:right center}
 .backpack-portrait-name{color:#d4c5b5;font-size:13px;letter-spacing:1px;margin-top:2px}
 .backpack-equipped-label{color:#8a7a6a;font-size:11px;letter-spacing:1px;white-space:nowrap}
 .backpack-portrait-outfit{color:#c8a83a;font-size:14px;line-height:1.6;margin-top:8px;overflow-wrap:normal;word-break:keep-all}
@@ -759,7 +718,8 @@ body:has(#armarioHideOverlay.active){overflow:hidden}
   backdrop-filter:blur(2px);-webkit-backdrop-filter:blur(2px);
   mask-image:radial-gradient(ellipse 70% 62%,#000 30%,transparent)
 }
-.l4-focus-target.beam-focused{backdrop-filter:contrast(1.22) brightness(1.18);-webkit-backdrop-filter:contrast(1.22) brightness(1.18)}
+/* 对焦只恢复通道细节，避免在光晕之下再把积雪提亮一次。 */
+.l4-focus-target.beam-focused{backdrop-filter:none;-webkit-backdrop-filter:none}
 .l4-area-return{left:1%;top:36%;width:14%;bottom:15%}
 .l4-fallen-workers{left:19%;top:47%;width:30%;bottom:15%}
 .l4-service-refuse{left:54.8%;top:55%;width:24%;bottom:15%}
@@ -777,9 +737,8 @@ body:has(#armarioHideOverlay.active){overflow:hidden}
 .l4-weak-lamp .l4-scene-label{bottom:3%}
 .l4-weak-lamp.l4-obtained .l4-scene-label{bottom:51%}
 .l4-area :is(.l4-forward,.l4-area-return) .l4-scene-label{bottom:27%}
-.l4-area :is(.l4-camera-crate,.l4-motorcycle,.l4-fallen-workers,.l4-service-refuse) .l4-scene-label{opacity:.65;transition:opacity .3s}
-#nightExteriorStage:is(.lamp-full,.lamp-focused,.lamp-convex,.lamp-concave) .l4-scene-label,
-.night-exterior-stage .l4-area [onclick]:is(:hover,:focus-visible) .l4-scene-label{opacity:1}
+#nightExteriorStage .light-dependent:not(.in-light) .l4-scene-label{visibility:hidden}
+#nightExteriorStage:not(.lamp-active) .light-dependent{cursor:default}
 .night-exterior-kicker,.l4-lamp-hint{
   position:absolute;top:4%;left:50%;transform:translateX(-50%);pointer-events:none;
   font-size:clamp(11px,1.14cqw,15px);color:#ead5ae;letter-spacing:.24em;
@@ -788,16 +747,34 @@ body:has(#armarioHideOverlay.active){overflow:hidden}
 .l4-lamp-hint{display:none;padding:4px 13px;letter-spacing:.1em;background:linear-gradient(90deg,transparent,#08090bcc 10% 90%,transparent)}
 .lamp-active .l4-lamp-hint{display:block}
 .lamp-active .night-exterior-kicker{display:none}
+/* 场景取空状态由物品来源决定。局部换景保留原热区，且在夜色与灯光之下。 */
+.search-art{position:absolute;inset:0;pointer-events:none;display:none;background:center/100% 100% no-repeat}
+.winter-car .scene:has(#watchFloat.active) .bench-cleared{display:block;background-image:url("scenes/car10-bench.png");clip-path:inset(71% 74% 18.5% 8%)}
+.winter-car .scene:has(#watchFloat.active) .watch{visibility:hidden}
+.sleeper-car .scene:has(#coat.searched-out) .coat-cleared{display:block;background-image:url("scenes/car9-searched.png");clip-path:polygon(59% 37%,71.6% 37%,71.6% 79%,75.1% 83%,75.1% 96%,59% 96%);-webkit-mask-image:linear-gradient(transparent 37%,#000 48% 92%,transparent 96%);mask-image:linear-gradient(transparent 37%,#000 48% 92%,transparent 96%)}
+.level3-stage:has(#l3LifeCabinet.searched-out) .drawers-cleared{display:block;background-image:url("scenes/car8-drawers.png");clip-path:inset(58% 62.3% 4% 19.6%)}
+.l4-arrival-area .search-art{background-image:url("scenes/square-searched.png")}
+.l4-service-yard .search-art{background-image:url("scenes/service-searched.png")}
+.l4-area:has(#l4Debris.searched-out) .debris-cleared{display:block;clip-path:inset(66% 63% 12% 19%)}
+.l4-area:has(#l4Motorcycle.searched-out) .motorcycle-cleared{display:block;clip-path:inset(44% 34.2% 15% 38.5%)}
+.l4-area:has(#l4CameraCrate.searched-out) .crate-cleared{display:block;clip-path:inset(46% 16.2% 10% 66%)}
+.l4-area:has(#l4FallenWorkers.searched-out) .worker-cleared{display:block;clip-path:inset(46% 64% 17% 18%)}
+.l4-area:has(#l4ServiceRefuse.searched-out) .refuse-cleared{display:block;clip-path:inset(31% 20% 16% 53.5%)}
+.searched-label::after{content:" · 已空";font-size:.88em;color:#d6bc93;letter-spacing:0}
+.soldier-label.searched-label::after{content:" · 内袋已空"}
+.l4-fallen-workers .searched-label::after{content:" · 已查看"}
+@media(max-width:740px){.l4-area .searched-label::after,.soldier-label.searched-label::after{display:block;line-height:1.3}}
 /* 灯光随舞台宽度等比缩放。蒙版只作用于场景，不压暗文字或拦截点击。 */
 .l4-darkness{
-  z-index:2;background:linear-gradient(180deg,#01050c20,#01050c45 36%,transparent 70%),
-    linear-gradient(105deg,#00050a2b 15%,#00061073 34%,#01050dd4 69%,#00030af7 92%);
+  z-index:2;
+  background:radial-gradient(ellipse 45% 60% at 73% 69%,#02050a 68%,transparent 97%),
+    linear-gradient(96deg,#01040a51 8%,#01040a92 26%,#03060bf6 39%,#02050be4 100%);
   --light-mask:linear-gradient(#000,#000);
   -webkit-mask-image:var(--light-mask);mask-image:var(--light-mask)
 }
 .night-exterior-stage:has(.l4-service-yard.active) .l4-darkness{
-  background:linear-gradient(100deg,#01050f35,#0005107a 28% 65%,#01050f16 89%),
-    radial-gradient(ellipse 47% 71% at 42% 56%,#0406105c,transparent)
+  background:radial-gradient(ellipse 40% 86% at 88% 22%,#03071333 8%,#02050bed 80%,transparent 100%),
+    linear-gradient(100deg,#02050ca1,#02050bf9 21% 72%,#02050b4d 85%)
 }
 .lamp-active .l4-darkness{--light-mask:radial-gradient(circle 11cqw at var(--lamp-x) var(--lamp-y),#0005,#000b 45%,#000)}
 .lamp-full .l4-darkness{--light-mask:radial-gradient(circle 18cqw at var(--lamp-x) var(--lamp-y),#0002 8%,#0008 53%,#000)}
@@ -808,7 +785,7 @@ body:has(#armarioHideOverlay.active){overflow:hidden}
   --light-mask:radial-gradient(circle var(--l4-spot-radius) at var(--lamp-x) var(--lamp-y),transparent 0 var(--l4-spot-core),#0006 68%,#000)
 }
 .lamp-focused .l4-darkness{
-  --light-mask:radial-gradient(circle var(--l4-spot-radius) at var(--lamp-x) var(--lamp-y),transparent 0 61%,#0003 77%,#000)
+  --light-mask:radial-gradient(circle var(--l4-spot-radius) at var(--lamp-x) var(--lamp-y),transparent 0 46%,#0002 63%,#0007 80%,#000)
 }
 .l4-light-glow{z-index:3;mix-blend-mode:screen;transition:opacity .26s;opacity:0}
 .lamp-active .l4-light-glow{
@@ -822,7 +799,8 @@ body:has(#armarioHideOverlay.active){overflow:hidden}
   opacity:var(--l4-glow-opacity);background:radial-gradient(circle var(--l4-spot-radius) at var(--lamp-x) var(--lamp-y),#ffdf91a3,#efa74550 46%,transparent)
 }
 .lamp-focused .l4-light-glow{
-  background:radial-gradient(circle var(--l4-spot-radius) at var(--lamp-x) var(--lamp-y),#fff0b9c4,#ffda80a8 36%,#ffe5a477 64%,#f8bb544a 78%,transparent)
+  opacity:var(--l4-glow-opacity);
+  background:radial-gradient(circle var(--l4-spot-radius) at var(--lamp-x) var(--lamp-y),#ffe1a3b8,#ffda8c9c 33%,#ffd78b62 60%,#edab4e29 79%,transparent)
 }
 @container(max-width:635px){
   .l4-scene-label,.level3-stage .object-caption{font-size:clamp(10px,2.2cqw,12px);letter-spacing:.04em;padding-inline:.4em}
@@ -1337,18 +1315,14 @@ body.winter-car .window-inner::after{
   background:linear-gradient(116deg, #4959673d 20%,#eefaff10 20.4%,#fff1 29%,#43576621 29.4%,#1c395426 70%,#b3c3cd1e);
   transition:opacity .4s
 }
-body.winter-car .rain-layer,
-body.winter-car .water-streak,
-body.winter-car .raindrop-static,
-body.winter-car .fog-layer{display:none}
 body.winter-car .window-inner.open::after{opacity:0}
 body.winter-car .window:hover{box-shadow:inset 0 0 0 1px #fff9,0 0 9px #fae5bb80}
-body.winter-car #trainScene[data-car="1"] .tree-line .tree{
+body:is(.winter-car,.sleeper-car) #trainScene[data-car] .tree-line .tree{
   top:6%;height:84%;width:auto;aspect-ratio:384/448;border-radius:0;
   background:var(--winter-tree) center/100% 100% no-repeat;opacity:.94;
 }
-body.winter-car .tree::before{display:none}
-body.winter-car .tree::after{content:"";position:absolute;left:22%;width:60%;height:4%;bottom:3%;
+body:is(.winter-car,.sleeper-car) .tree::before{display:none}
+body:is(.winter-car,.sleeper-car) .tree::after{content:"";position:absolute;left:22%;width:60%;height:4%;bottom:3%;
   background:radial-gradient(ellipse,#34435680,transparent 70%)}
 body.winter-car .hat,
 body.winter-car .note,
@@ -1472,7 +1446,7 @@ body:is(.winter-car,.night-journey,.sleeper-car) .top-actions{width:auto;flex:1;
 /* 从车厢原画的净窗内取景（1820×864 中的 x609 y134，宽630 高326），留出木框和玻璃边缘。
    各层沿雪线过渡，只移动布景；树干仍单独走原来的 6 秒计时轨道。 */
 .winter-band{display:none}
-body.winter-car .winter-band{
+body:is(.winter-car,.sleeper-car) .winter-band{
   display:block;position:absolute;inset:0;pointer-events:none;overflow:hidden;
   mask-image:linear-gradient(to bottom,transparent var(--fade-start),#000 var(--fade-end));
   -webkit-mask-image:linear-gradient(to bottom,transparent var(--fade-start),#000 var(--fade-end))
@@ -1483,7 +1457,7 @@ body.winter-car .winter-band{
 .winter-band.grass{--fade-start:80%;--fade-end:87%;--crossing:7.5s}
 /* 每张景片宽 1.25 窗，位移 80% 刚好一个窗宽。相邻景片的 1/5 交叠渐隐，首尾同帧。 */
 .winter-band i,.winter-band i::before,.winter-band i::after{
-  position:absolute;top:0;height:100%;background:var(--winter-painting) 51.17647% 24.90706% / 288.88889% 265.03067% no-repeat
+  position:absolute;top:0;height:100%;background:var(--winter-painting) var(--valley-crop,51.17647% 24.90706% / 288.88889% 265.03067%) no-repeat
 }
 .winter-band i{
   left:-25%;width:125%;animation:passWinterValley var(--crossing) linear infinite
@@ -1495,15 +1469,15 @@ body.winter-car .winter-band{
 }
 .winter-band i::after{left:160%}
 @keyframes passWinterValley{from{transform:translateX(0)}to{transform:translateX(-80%)}}
-@media(prefers-reduced-motion:reduce){body.winter-car .winter-band{display:none}}
+@media(prefers-reduced-motion:reduce){body:is(.winter-car,.sleeper-car) .winter-band{display:none}}
 /* 三个不同深度的雪层独立平移。远雪在树后，近雪从车窗前掠过。 */
 .snow-sheet{display:none}
 body.winter-car .window-inner{isolation:isolate;background:linear-gradient(#19345142,#41536b23 53%,#8ba0ae0e)}
-body.winter-car .snow-sheet{
+body:is(.winter-car,.sleeper-car) .snow-sheet{
   display:block;position:absolute;left:0;top:0;width:200%;height:200%;pointer-events:none;
   background-size:50% 50%;animation:carSnow var(--sweep) linear infinite;z-index:2;
 }
-body.winter-car .snow-sheet.far{z-index:0}
+body:is(.winter-car,.sleeper-car) .snow-sheet.far{z-index:0}
 @keyframes carSnow{from{transform:translate(0,-50%)}to{transform:translate(-50%,0)}}
 body.winter-car .window-inner::before{
   content:"";pointer-events:none;position:absolute;inset:0;z-index:4;
@@ -1514,7 +1488,7 @@ body.winter-car .window-inner::before{
 }
 body.winter-car .window-inner.open::before{opacity:0}
 @media(prefers-reduced-motion:reduce){
-  body.winter-car .snow-sheet{animation:none;opacity:.65}
+  body:is(.winter-car,.sleeper-car) .snow-sheet{animation:none;opacity:.65}
 }
 /* 第 9、10 节 · 车门锁面。四个字轮只反映实际按下的数字。 */
 .lock-stamp,.lock-plate,.watch-number,.watch-hand-hour{display:none}
@@ -1752,14 +1726,34 @@ body.sleeper-car #trainScene .scene::before{
   mask-image:linear-gradient(to right,#000 27%,transparent 31%);opacity:0
 }
 body.sleeper-car #trainScene .scene:has(.soldier-dead)::before{opacity:1}
-body.sleeper-car #trainScene :is(.wall,.floor,.door-handle,.door-lock,.window-bars,.tree-scene,.hat,.win-plate,.spec-plate,.note,.watch){display:none}
+body.sleeper-car #trainScene :is(.wall,.floor,.door-handle,.door-lock,.window-bars,.hat,.win-plate,.spec-plate,.note,.watch){display:none}
 body.sleeper-car #trainScene .window{
   left:30.63%;top:14.5%;width:26.65%;height:39.45%;transform:none;border:0;
   border-radius:5.8% / 8%;background:none;box-shadow:inset 0 0 16px #0715249c
 }
-body.sleeper-car .window-inner{background:linear-gradient(120deg,transparent 20%,#ebf7ff10 21% 28%,transparent 29%)}
-body.sleeper-car .rain-layer{opacity:.46;transform:skewX(-12deg) scaleX(1.18)}
-body.sleeper-car .window-inner :is(.water-streak,.raindrop-static,.fog-layer){filter:opacity(.6)}
+/* 第九节用原画净窗中不含近树的夜色山谷。玻璃、反光和木框固定，窗外各层向左。 */
+body.sleeper-car .window-inner{
+  --winter-painting:var(--sleeper-room);
+  --valley-crop:46.62% 24.73% / 544.77612% 272.78481%;
+  isolation:isolate;background:transparent
+}
+body.sleeper-car .window-inner::after{
+  content:"";position:absolute;inset:0;z-index:4;pointer-events:none;
+  background:linear-gradient(120deg,transparent 20%,#ebf7ff0c 21% 28%,transparent 29%),
+    linear-gradient(0deg,#aac4db69,transparent 5%,transparent 82%,#091c354d);
+  box-shadow:inset 0 0 13px #07152487,inset 0 -2px 4px #9db5c45c
+}
+body.sleeper-car .winter-band.ridge{mask-image:none;-webkit-mask-image:none}
+body.sleeper-car .winter-band.woods{--fade-start:52%;--fade-end:64%}
+body.sleeper-car .winter-band.plain{--fade-start:73%;--fade-end:79%}
+body.sleeper-car .winter-band.grass{--fade-start:83%;--fade-end:90%}
+body.sleeper-car .tree-scene{filter:brightness(.5) sepia(.35) hue-rotate(165deg) saturate(1.8)}
+body.sleeper-car .snow-sheet{opacity:.76}
+body.sleeper-car .snow-sheet.far{opacity:.51}
+/* 到站折返时保留原画，飘雪改为向下落。 */
+body.sleeper-car .at-station :is(.tree-scene,.winter-band){display:none}
+body.sleeper-car .at-station .snow-sheet{animation-name:stationSnow}
+@keyframes stationSnow{from{transform:translateY(-50%)}to{transform:translateY(0)}}
 body.sleeper-car #trainScene .door{
   left:83.3%;top:8.6%;width:15.2%;height:83%;border:0;transform:none;z-index:4;background:none;box-shadow:none
 }
@@ -1851,7 +1845,8 @@ body.sleeper-car :is(#coatModal,#soldierModal) button:is(:hover,:focus-visible){
   body.sleeper-car #trainScene #l2Nameplate .car-nameplate-line1{font-size:min(.78cqw,7px)}
 }
 @media(prefers-reduced-motion:reduce){
-  body.sleeper-car .rain-layer,body.sleeper-car .water-streak{display:none}
+  body.sleeper-car .tree-scene{display:none}
+  body.sleeper-car .at-station .snow-sheet{animation:none}
 }
 
 /* 延续车厢画框、铭牌与下方独白。在窄屏保留物件尺寸。 */
@@ -1970,13 +1965,440 @@ body.night-journey .car-nameplate-line1{font-size:min(.72cqw,9px)}
   .night-journey #l3Nameplate .car-nameplate-line1{font-size:0}
   .night-journey #l3Nameplate .car-nameplate-line1::before{content:"DR";font-size:7px;letter-spacing:.16em}
 }
+
+/* 随身物件。物品在抽屉、背包、工作台和通知上使用同一套九格图。 */
+:root{
+  --hide-grain:url("scenes/ui-materials.png");
+  --binding:linear-gradient(118deg,#2a191093,#160e0be0 66%,#1a100ce6),var(--hide-grain) center top/100% 202% no-repeat;
+  --leaf:linear-gradient(95deg,#935a261e,transparent 12% 90%,#99602a18),var(--hide-grain) center bottom/100% 202% no-repeat;
+  --edge:inset 0 0 0 3px #170e09,inset 0 0 0 4px #c2955869,inset 0 0 35px #0b050595,0 20px 54px #000b;
+  --brass-btn:linear-gradient(180deg,#644526,#49301b 55%,#392615)
+}
+.item-art{
+  display:inline-block;position:relative;width:var(--art,48px);height:var(--art,48px);flex:none;
+  vertical-align:middle;background-size:300% 300%;background-repeat:no-repeat;
+  filter:drop-shadow(0 2px 2px #070401ab);pointer-events:none;clip-path:inset(1.7%);
+}
+.sheet-essentials{background-image:url("scenes/ui-essentials.png")}
+.sheet-optics{background-image:url("scenes/ui-optics.png")}
+.sheet-outfits{background-image:url("scenes/ui-outfits.png")}
+.item-art .mounted-lens{position:absolute;bottom:18%;right:8%;height:54%;width:17%;background:linear-gradient(100deg,#bdd3c466,#c8f6ffbd,#65888857);border:1px solid #facb83;border-radius:50%;box-shadow:inset 1px 0 1px #fff9,0 0 5px #d4faff66}
+.mounted-lens.concave{border-radius:2px;clip-path:polygon(0 0,100% 0,70% 50%,100% 100%,0 100%,30% 50%)}
+.item-art.boot-knife svg{display:block;width:100%;height:100%;overflow:visible}
+:is(#backpackOverlay,#knowledgeOverlay,#experienceOverlay,#personalityOverlay,#infoOverlay) .knowledge-panel,
+body :is(#craftingModal,#opticalLampModal,#coatModal,#soldierModal,#l3LifeCabinetModal,#l4ObjectModal,#armarioOpenModal) .modal,
+:is(#captureDebateOverlay,#citizenOverlay,#failOverlay,#circuitOverlay,#daggerKillOverlay) .knowledge-modal,
+#endingCreditsModal .ending-panel{
+  background:var(--binding);background-blend-mode:normal;border:1px solid #ac834f!important;border-radius:5px;
+  box-shadow:var(--edge);scrollbar-width:thin;scrollbar-color:#88633d #1c120c;overscroll-behavior:contain
+}
+:is(.modal,.knowledge-panel,.knowledge-modal) .panel-close-x{min-width:44px;min-height:44px}
+#backpackOverlay,#craftingModal{padding:8px;overflow:hidden}
+#backpackOverlay .backpack-panel,#craftingModal .crafting-modal{
+  --frame:clamp(14px,2vw,28px);padding:18px var(--frame) var(--frame);
+  max-height:calc(100dvh - 28px);position:relative;overflow:hidden;display:flex;flex-direction:column
+}
+#backpackOverlay .backpack-panel{width:min(1090px,100%);max-width:1090px}
+:is(#backpackOverlay,#craftingModal) .panel-close-x{position:absolute;right:var(--frame);top:18px;margin:0;border-radius:4px}
+#backpackOverlay .backpack-title-row{
+  justify-content:space-between;flex:none;margin:0;padding:0 58px 13px 3px;min-height:56px;border-bottom:1px solid #a5794685
+}
+#backpackOverlay .backpack-title-row h2,#craftingModal h2{font:normal 22px var(--font-story);color:#f3d8aa!important;letter-spacing:.19em;margin:0}
+#backpackOverlay #craftingEntryBtn,.item-actions button,#circuitOpenBackpackBtn{
+  background:var(--brass-btn)!important;color:#ffe3a9!important;border:1px solid #bf9356!important;border-radius:3px!important;
+  box-shadow:inset 0 0 0 2px #2f2115,inset 0 0 0 3px #ac804644,0 2px 4px #12080680;
+  min-height:44px;padding:7px 22px!important;font:15px var(--font-story)!important;letter-spacing:.1em
+}
+#backpackOverlay .backpack-layout{
+  min-height:0;margin:16px 0 0;grid-template-columns:118px minmax(0,1fr) 300px;gap:17px;overflow:hidden
+}
+#backpackCategories{border:0;padding:0;gap:7px}
+.backpack-cat{
+  position:relative;cursor:pointer;border:1px solid transparent;display:flex;gap:7px;min-height:54px;
+  align-items:center;padding:10px 11px;background:#140d094d;color:#ddcaac;
+  font:15px var(--font-story);text-align:left;letter-spacing:.05em;white-space:nowrap
+}
+.backpack-cat b{font:13px Georgia;color:#c9a56c;margin-left:auto}
+.backpack-cat small{position:absolute;left:10px;bottom:4px;font-size:10px;letter-spacing:0;color:#edc788}
+.backpack-cat:has(small){padding-bottom:19px}
+.backpack-cat[aria-pressed=true]{border-color:#a47c4f;background:linear-gradient(90deg,#654226b8,#573c2070);color:#ffe2ac;box-shadow:inset 3px 0 #dbb474}
+.backpack-cat:hover,#backpackOverlay #craftingEntryBtn:hover,.item-actions button:hover{filter:brightness(1.24)}
+#backpackItems{gap:6px;min-height:0;overflow:auto;scrollbar-width:thin;scrollbar-color:#916d40 #140e09;overscroll-behavior:contain}
+#backpackItems>.backpack-item-row,#craftingItems .crafting-item{
+  position:relative;display:flex;flex:none;width:100%;align-items:center;gap:14px;padding:5px 15px 5px 10px;
+  border:1px solid #77573888;border-radius:3px;cursor:pointer;text-align:left;color:#ecd8b6;
+  font:15px var(--font-story);letter-spacing:.05em;background:linear-gradient(100deg,#120c08c9,#251a12bc 60%,#3926198c);
+  box-shadow:inset 0 1px #d7996414;min-height:52px
+}
+#backpackItems .backpack-item-row{--art:clamp(47px,7.5vh,63px)}
+#backpackItems>.backpack-item-row:is(:hover,:focus-visible),#craftingItems .crafting-item:is(:hover,:focus-visible,.selected){
+  border-color:#c09758;background:linear-gradient(105deg,#52341d,#352518da);color:#ffeac2
+}
+.bag-name,.crafting-item-name{flex:1;line-height:1.45}
+:is(#backpackItems,#craftingItems) .backpack-new-badge{
+  border-radius:2px;background:#652c20aa;border:1px solid #9d5740;color:#f1b798;
+  font:11px var(--font-story);letter-spacing:.08em;padding:2px 5px;white-space:nowrap
+}
+.inspect-arrow{font:23px Georgia;color:#c6a271}
+#backpackItems .backpack-page-nav{flex:none;margin:2px 0 0;padding:0;border:0}
+#backpackOverlay .backpack-portrait{
+  width:100%;min-width:0;grid-column:auto;grid-template-columns:minmax(0,1fr) 92px;align-items:center;
+  padding:16px;gap:14px;background:#120c0996;box-shadow:inset 0 0 18px #0006;border:1px solid #765333;border-radius:3px
+}
+#backpackOverlay .backpack-portrait-figure{width:100%;max-width:165px}
+#backpackOverlay .backpack-portrait-name{color:#eedaba;letter-spacing:.21em;margin-top:11px;font-size:15px}
+.backpack-portrait-copy{text-align:center;--art:78px}
+#equippedArt{margin:0 auto 9px}
+.backpack-equipped-label{color:#c0aa8b;font-size:12px}
+#einsteinOutfitName{color:#e7bf7c;margin:4px 0 0;white-space:nowrap}
+#backpackItems .item-detail{min-width:0;padding:14px 16px 16px;border:1px solid #845f398a;background:#110b08a6;box-shadow:inset 0 0 24px #0a04038a}
+.item-detail-head{display:flex;align-items:center;gap:14px;--art:112px;border-bottom:1px solid #966f414d;padding-bottom:10px;margin-bottom:14px}
+#backpackItems .item-detail-head>div>div:first-child{color:#f2ce91!important;font:17px var(--font-story)!important}
+#backpackItems .item-detail-head>div>div:last-child,.item-source{color:#c2a886!important;font-size:12px!important}
+.item-source{padding:12px 0 1px;margin-top:12px;border-top:1px dashed #84694766;line-height:1.6}
+.item-detail-head button,#memoPageNav button{min-height:44px;white-space:nowrap;font:13px var(--font-story)!important;color:#dfc6a4!important}
+.item-actions{display:flex;gap:8px;flex-wrap:wrap;margin:16px 0 0}
+.item-actions:empty{display:none}
+#memoPageContent,#infoOverlay .author-info-card,#endingCreditsModal .ending-style-card{
+  padding:clamp(14px,2vw,26px);background:var(--leaf);border:1px solid #b38a56;
+  border-radius:1px;box-shadow:inset 0 0 22px #9358244a,0 4px 8px #0005;color:#392515!important
+}
+#memoPageContent :is(p,div,span,strong,b,em,li),#infoOverlay .author-info-card *{color:#412a18!important}
+#memoPageContent :is(p,div){font-size:14px!important;line-height:1.8!important}
+#memoPageContent :is(strong,b),#infoOverlay .author-info-card a{color:#762f1e!important}
+#memoPageNav button:disabled{opacity:.52}
+#craftingModal .crafting-modal{width:min(880px,100%);max-width:880px;gap:10px}
+#craftingModal h2{flex:none;min-height:44px;display:flex;justify-content:center;align-items:center;padding:0 45px}
+#craftingModal .crafting-selection{
+  background:#120c09b8;border:1px dashed #805a34;min-height:50px;padding:5px 8px;gap:6px;
+  max-height:20vh;overflow-y:auto;flex:none;border-radius:3px
+}
+.crafting-selection-empty{color:#c3a884}
+#craftingSelection .crafting-chip{border-radius:2px;display:inline-flex;align-items:center;gap:5px;--art:28px;color:#f6d89d;padding:3px 8px;font-size:13px}
+#craftingItems{margin:0;max-height:none;min-height:0;overflow:auto;padding:0 3px 0 0;scrollbar-width:thin;scrollbar-color:#926e47 #160f09;overscroll-behavior:contain}
+#craftingItems .crafting-item{--art:48px;gap:10px;padding-block:4px}
+#craftingItems .crafting-item-name{font-size:14px}
+#craftingItems .selected{box-shadow:inset 3px 0 #d1ad73}
+#craftingItems .selected::after{content:"✓";color:#ffde92;font-size:17px}
+#craftingItems .selected .backpack-new-badge,#craftingPageNav:empty,#craftingResult:empty{display:none}
+#craftingModal :is(.crafting-page-nav,.crafting-actions,.crafting-result){flex:none;margin:0}
+#craftingModal .crafting-result.fail{font-size:14px;color:#ffb097;min-height:0}
+#craftingModal .crafting-actions button{padding:7px 12px;font-size:14px;text-align:center}
+#craftingConfirmBtn{background:var(--brass-btn);border:1px solid #b8935b}
+@media(max-width:980px){
+  #backpackOverlay .backpack-layout{grid-template-columns:96px minmax(0,1fr) 224px;gap:10px}
+  #backpackOverlay .backpack-portrait{grid-template-columns:minmax(0,1fr) 80px;gap:8px;padding:9px}
+  .backpack-portrait-copy{--art:65px}
+  #backpackItems .item-detail-head{--art:75px;gap:7px}
+}
+@media(max-width:770px){
+  #backpackOverlay .backpack-layout{grid-template-columns:82px minmax(0,1fr) 130px;gap:8px}
+  #backpackCategories{flex-direction:column}
+  #backpackOverlay .backpack-portrait{display:flex;flex-direction:column;gap:7px}
+  .backpack-cat{padding-inline:6px;gap:2px;font-size:13px}
+  .backpack-portrait-copy{--art:0px}
+  #equippedArt,.backpack-equipped-label{display:none}
+  #backpackOverlay .backpack-portrait-name,#einsteinOutfitName{margin-top:3px;font-size:13px}
+  #backpackItems>.backpack-item-row{gap:7px;padding-inline:6px;font-size:14px}
+  #backpackItems .item-detail{padding:9px}
+  #backpackItems .item-detail-head{--art:59px}
+  #backpackItems .item-detail-head>div>div:first-child{font-size:15px!important}
+}
+@media(max-height:550px){
+  #backpackOverlay .backpack-panel,#craftingModal .crafting-modal{--frame:14px;padding-block:8px 12px;max-height:calc(100dvh - 12px)}
+  :is(#backpackOverlay,#craftingModal) .panel-close-x{top:8px;right:12px}
+  #backpackOverlay .backpack-title-row{min-height:44px;padding-bottom:4px}
+  #backpackOverlay .backpack-layout{margin-top:6px}
+  #backpackItems .backpack-item-row{--art:39px;min-height:44px;padding-block:2px}
+  #backpackItems{gap:4px}
+  #backpackOverlay .backpack-portrait-figure{max-width:min(128px,34vh)}
+  #backpackOverlay .backpack-portrait{padding:7px}
+  #backpackItems .item-detail-head{--art:58px;padding-bottom:4px;margin-bottom:7px}
+  #backpackItems .item-detail{padding:7px 10px 10px}
+  .item-actions,.item-source{margin-top:7px}
+  .item-source{padding-top:6px}
+  #backpackOverlay .backpack-title-row h2,#craftingModal h2{font-size:17px}
+  #craftingModal .crafting-modal{gap:5px}
+  #craftingModal .crafting-selection{flex-wrap:nowrap;overflow-x:auto;white-space:nowrap;padding:3px;min-height:35px}
+  #craftingSelection .crafting-chip{flex:none;--art:22px;font-size:12px;padding:2px 5px}
+  #craftingItems{grid-template-columns:repeat(2,minmax(0,1fr));gap:5px}
+  #craftingItems .crafting-item{--art:36px;padding:3px 8px;min-height:44px;gap:6px}
+  #craftingItems .crafting-item-name{font-size:13px}
+  #craftingModal .crafting-actions{padding-left:5px}
+  #craftingModal .crafting-actions button{padding:6px 2px;font-size:13px}
+  #craftingModal .crafting-actions{gap:6px}
+  #craftingModal:has(#craftingPageNav:not(:empty)) .crafting-modal{display:grid;grid-template-columns:1fr 1.35fr;grid-template-rows:auto auto minmax(52px,1fr) auto auto}
+  #craftingModal :is(h2,#craftingItems,#craftingSelection,#craftingResult){grid-column:1/-1}
+}
+@media(max-width:620px){
+  #backpackOverlay .backpack-layout{grid-template-columns:78px minmax(0,1fr) 96px}
+  #backpackItems .item-detail-head{--art:47px;flex-wrap:wrap}
+  #backpackItems .item-detail-head button{font-size:12px!important;padding-inline:6px!important}
+  #backpackItems .item-detail-head>div>div:first-child{font-size:14px!important;letter-spacing:0!important}
+  #backpackItems .inspect-arrow{display:none}
+  #backpackItems .backpack-item-row{--art:36px}
+  #backpackItems .backpack-page-nav button{padding-inline:6px}
+  #backpackItems .item-detail-head button{min-height:44px}
+  #craftingPageNav button{padding-inline:6px;font-size:12px}
+}
+@media(max-width:520px){
+  #backpackOverlay .backpack-layout{grid-template-columns:1fr;grid-template-rows:auto auto minmax(0,1fr)}
+  #backpackCategories{flex-direction:row;grid-row:2}
+  #backpackCategories .backpack-cat{flex:1;gap:4px}
+  #backpackOverlay .backpack-portrait{grid-row:1;flex-direction:row;justify-content:center;padding:6px;gap:18px}
+  #backpackOverlay .backpack-portrait-figure{width:74px;margin:0}
+  #equippedArt,.backpack-equipped-label{display:block}
+  .backpack-portrait-copy{--art:54px}
+  #craftingItems{grid-template-columns:1fr}
+}
+
+
+/* 车票式铭文和记录本。索引符号只出现在已经发现的条目上。 */
+.line-icon{width:1.18em;height:1.18em;vertical-align:-.18em;display:inline-block;fill:none;stroke:currentColor;stroke-width:1.55;stroke-linecap:round;stroke-linejoin:round;margin-right:.45em;pointer-events:none;flex:none}
+#infoBtn .line-icon{margin:0}
+.top-actions .line-icon{width:1.12em;height:1.12em}
+.top-actions .knowledge-btn .line-icon{stroke-width:1.8}
+#toast{background:var(--binding);box-shadow:var(--edge);border-color:#aa834e}
+#toastIcon{--art:43px;color:#e5ba7c}
+#toastIcon .line-icon{margin:0;display:block}
+
+#knowledgeOverlay .knowledge-panel,#experienceOverlay .knowledge-panel,#personalityOverlay .knowledge-panel{
+  width:min(640px,96vw);max-width:640px;padding:24px 28px;max-height:calc(100dvh - 36px);
+  --journal-ink:#e7c080
+}
+#personalityOverlay .knowledge-panel{--journal-ink:#bad6b4}
+:is(#knowledgeOverlay,#experienceOverlay,#personalityOverlay,#infoOverlay) .knowledge-panel h2{
+  text-align:left;color:#efd6ab!important;font:normal 21px var(--font-story);letter-spacing:.14em;
+  padding:5px 46px 16px 3px;border-bottom:1px solid #866137;margin:0 0 14px
+}
+:is(#knowledgeOverlay,#experienceOverlay,#personalityOverlay) .knowledge-category-title{
+  display:flex;align-items:center;gap:12px;margin:18px 0 9px;color:#cfa776;letter-spacing:.28em;
+  font-size:13px;border:0;padding:0
+}
+#knowledgeEntries .knowledge-category-title::before{content:"";width:6px;height:6px;background:#bb935c;transform:rotate(45deg);margin:0 0 0 4px}
+#knowledgeEntries .knowledge-category-title::after{content:"";height:1px;flex:1;background:linear-gradient(90deg,#b68a4863,transparent)}
+:is(#knowledgeEntries,#experienceEntries,#personalityEntries) .knowledge-entry{
+  border:1px solid #805d3e8c!important;border-radius:3px;background:#170f0ad4;margin:6px 0
+}
+:is(#knowledgeEntries,#experienceEntries,#personalityEntries) .knowledge-entry-header{
+  font:inherit;width:100%;text-align:left;border:0;padding:10px 16px;color:var(--journal-ink);
+  background:linear-gradient(105deg,#5b3e2644,#3626192e);min-height:53px
+}
+:is(#knowledgeEntries,#experienceEntries,#personalityEntries) .knowledge-entry-header .label{font:15px var(--font-story);color:#f0ddbf!important;letter-spacing:.08em}
+.knowledge-entry-header .icon{color:var(--journal-ink);vertical-align:middle}
+.knowledge-entry-header .icon .line-icon{margin:0 .17em 0 0;vertical-align:-.16em}
+:is(#knowledgeEntries,#experienceEntries,#personalityEntries) .arrow{font-size:19px;line-height:1;color:var(--journal-ink)}
+:is(#knowledgeEntries,#experienceEntries,#personalityEntries) .knowledge-entry-header:is(:hover,[aria-expanded=true]){background:linear-gradient(100deg,#61452c8f,#3827157a)}
+:is(#knowledgeEntries,#experienceEntries,#personalityEntries) .knowledge-entry-body{
+  border-top:1px solid #89654366;padding:13px 19px 17px;line-height:1.85;color:#e1cdb5;letter-spacing:.018em;
+  overflow-wrap:anywhere;background:linear-gradient(110deg,#19110b80,#2719104a)
+}
+:is(#knowledgeEntries,#experienceEntries,#personalityEntries) .knowledge-entry-body p+p{margin-top:.64em}
+:is(#knowledgeEntries,#experienceEntries,#personalityEntries)>p{color:#cdb393!important}
+#personalityOverlay .knowledge-panel>p{margin:3px 0 14px!important;color:#b1c7ad!important}
+#experienceEntries button{min-height:44px}
+#infoOverlay .author-info-kicker{font:11px Georgia;letter-spacing:.26em;margin:4px 0 8px;color:#ceaa74}
+#infoOverlay .author-info-row{border-color:#65432155}
+#infoOverlay .author-info-card{padding:6px 18px}
+#infoOverlay .author-info-card a{text-decoration:underline;text-underline-offset:4px;text-decoration-color:#91573f85}
+#l4ObjectModal .modal,#l3LifeCabinetModal .modal,#coatModal .modal,#soldierModal .modal,#opticalLampModal .modal,#armarioOpenModal .modal{
+  background:var(--binding)!important;background-blend-mode:normal!important
+}
+:is(#coatModal,#soldierModal,#l3LifeCabinetModal,#l4ObjectModal) h2:has(.item-art){
+  display:flex;align-items:center;justify-content:center;gap:13px;--art:94px;
+  padding:0 24px 11px;font:normal 19px var(--font-story);color:#efd0a0;letter-spacing:.07em
+}
+:is(#l4ObjectModalChoices,#l3LifeCabinetChoices,#opticalLampControls) button:has(.item-art){
+  --art:57px;display:flex;align-items:center;gap:14px;padding:5px 12px;letter-spacing:.06em
+}
+:is(#l4ObjectModalDescription,#l3LifeCabinetDescription)>span:first-child{color:#d9af70!important}
+:is(#l4ObjectModal,#l3LifeCabinetModal) .modal:has(h2 .item-art) .ui-choice-list{display:grid;grid-template-columns:1fr 1fr}
+:is(#l4ObjectModal,#l3LifeCabinetModal) .modal:has(h2 .item-art) .ui-choice-btn{text-align:center}
+:is(#l4ObjectModal,#l3LifeCabinetModal) button[onclick^="pickup"]{background:var(--brass-btn);border-color:#b79157}
+#l3LifeCabinetChoices>p{color:#c5b298!important}
+#l4ObjectModal .ui-choice-list:empty{display:none}
+#opticalBench .bench-lamp{position:absolute;--art:98px;left:0;top:6px;z-index:1}
+#opticalBench #opticalBenchFlame{top:48px!important;left:44px!important;z-index:2;opacity:.65;transform:scale(.62);mix-blend-mode:screen}
+#opticalBench #opticalBenchFlame::before{display:none}
+#opticalBench #opticalBenchBeam{background:linear-gradient(90deg,#ffd377c9,#ffcf6a22)!important}
+#opticalBench .optical-rule{
+  position:absolute;bottom:9px;height:9px;left:18px;right:16px;box-shadow:0 1px 2px #000,inset 0 1px #f4db9780;
+  background:repeating-linear-gradient(90deg,#211815 0 1px,transparent 1px 10px) left bottom/100% 4px no-repeat,
+    repeating-linear-gradient(90deg,#271705 0 1px,transparent 1px 50px),linear-gradient(#9d743e,#c9a765 50%,#805b32)
+}
+#opticalBenchLens{z-index:2}
+#opticalLampControls button[onclick*="activateL4LampMode"]{background:var(--brass-btn)!important}
+#opticalLampControls .optical-move-btn{font-weight:normal}
+#circuitOverlay .knowledge-modal{gap:16px!important;max-height:calc(100dvh - 20px);width:min(94vw,920px)}
+#circuitModalTitle{font:normal 21px var(--font-story);letter-spacing:.1em!important;color:#ebcf9b!important;white-space:nowrap}
+#circuitOverlay .panel-close-x{top:-10px;right:-6px}
+#circuitModalTitle+div{color:#bfa47e!important}
+#circuitOverlay #circuitSVGContainer,.graphite-diagram{border:1px solid #b48a55!important;border-radius:2px!important;background:var(--leaf)!important;padding:10px;text-align:center;color:#614022;font-size:12px}
+:is(.graphite-diagram,#circuitSVGContainer) img{mix-blend-mode:multiply;border:0!important}
+:is(#circuitOverlay,#buzzerNameplateModal) .instrument-plate{
+  background:repeating-linear-gradient(0deg,#fff4b109 0 1px,#663a180d 1px 3px),linear-gradient(125deg,#a77f45,#e2c587 24%,#b68d56 65%,#836238)!important;
+  border:1px solid #dfc083;box-shadow:inset 0 0 0 3px #815e34,inset 0 0 15px #532a0d88,0 4px 8px #100705!important
+}
+#circuitOverlay .instrument-plate td{font-size:13px!important}
+#circuitOverlay .instrument-plate>div:last-child div{color:#ffc2a0!important;font-size:11px!important}
+.circuit-bp-item{width:100%;min-height:44px;--art:41px;font:14px var(--font-story);text-align:left}
+#circuitBackpackUse button,#graphiteInputBody button{min-height:44px}
+#graphiteInputModal .modal-content{border-radius:4px!important;background:var(--binding)!important;border-color:#a8804b!important;box-shadow:var(--edge);width:min(94vw,700px)}
+#graphiteInputModal .modal-content>div:has(#graphiteInputTitle){background:#261a1199!important;border-color:#896a40!important;padding:14px 18px!important}
+#graphiteInputTitle{color:#f0d09f!important;font:16px var(--font-story)!important}
+#graphiteInputModal .panel-close-x{top:3px;right:6px}
+#graphiteInputBody{min-width:0;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#80613a #19100a}
+#graphiteInputL{min-width:0;min-height:44px;color:#f5ddb0!important;font:18px Georgia!important}
+#graphiteInputBody :is(label,div[onclick]){font-size:14px!important;color:#dfbc82!important}
+#graphiteInputBody>div:first-child div,#graphiteParamBox div{font-size:13px!important}
+#graphiteInputBody #graphiteInputFeedback:empty{display:none}
+#graphiteInputBody #graphiteInputFeedback:not(:empty){font-size:14px!important}
+#graphiteInputBody button[onclick="confirmGraphiteInput()"]{color:#ffe4ac!important;background:var(--brass-btn)!important}
+#endingCreditsModal .ending-hero{background:linear-gradient(90deg,#0b0907cc,#0e0c0ada 42%,#0807088a),var(--service-art) center 66%/cover;text-shadow:0 2px 6px #090502}
+#endingCreditsModal :is(.ending-kicker,.ending-section-title){font-size:12px;color:#d5b07d}
+#endingCreditsModal .ending-status{background:#180e0ac9;border-color:#aa824c;border-radius:3px;color:#f6d79e}
+#endingCreditsModal .ending-style-name{color:#783618;font-weight:bold}
+#endingCreditsModal .ending-style-text{color:#392314}
+#endingCreditsModal .ending-card{border-radius:3px;border-color:#88634488;background:#160f0aca}
+#endingCreditsModal .ending-chip{border-radius:3px;color:#deceb4}
+#endingCreditsModal .ending-chip .line-icon{color:#bccfad}
+#endingCreditsModal .ending-return-btn,#failOverlay button{min-height:44px;font-family:var(--font-story)!important}
+#failOverlay .knowledge-modal{border-color:#a35f46!important;padding:22px 12px 0}
+#failOverlay h2{color:#f3ce98!important;font-weight:normal}
+#failOverlay :is(#failDetail,#failHistoryLocked,#failSubtitle,em){color:#c3aa91!important;white-space:pre-line}
+#failOverlay #failNarrative{color:#e7d5bd}
+#failOverlay .knowledge-modal>div:last-child{position:sticky;bottom:0;background:linear-gradient(transparent,#170e0a 18%);padding-block:18px 12px!important}
+#captureDebateTitle{color:#b8dbc4!important}
+:is(#citizenOverlay,#captureDebateOverlay) .cd-bubble{border-radius:3px;line-height:1.8}
+@media(max-height:550px),(max-width:640px){
+  .top-actions .line-icon{margin-right:.26em}
+  :is(#knowledgeOverlay,#experienceOverlay,#personalityOverlay) .knowledge-panel{padding:14px 16px;max-height:calc(100dvh - 16px)}
+  :is(#knowledgeOverlay,#experienceOverlay,#personalityOverlay,#infoOverlay) .knowledge-panel h2{font-size:18px;padding-bottom:12px}
+  :is(#knowledgeEntries,#experienceEntries,#personalityEntries) .knowledge-entry-header{min-height:44px;padding:8px 12px}
+  :is(#knowledgeEntries,#experienceEntries,#personalityEntries) .knowledge-entry-body{padding:10px 13px 15px}
+  :is(#coatModal,#soldierModal,#l3LifeCabinetModal,#l4ObjectModal) h2:has(.item-art){--art:58px;font-size:17px;gap:8px;margin-bottom:7px}
+  :is(#l4ObjectModalChoices,#l3LifeCabinetChoices,#opticalLampControls) button:has(.item-art){--art:37px;padding-block:3px}
+  #l4ObjectModalDescription br+br,#l3LifeCabinetDescription br+br{display:none}
+  #l4ObjectModal .modal #l4ObjectModalDescription,#l3LifeCabinetModal .modal #l3LifeCabinetDescription{line-height:1.55!important;font-size:14px!important}
+  #circuitOverlay .knowledge-modal{padding:14px 15px;gap:12px!important}
+  #circuitModalTitle{font-size:17px;letter-spacing:.05em!important}
+  #circuitOverlay .instrument-plate{width:180px!important}
+  #circuitOverlay .instrument-plate td{font-size:12px!important}
+  #opticalBench .bench-lamp{--art:80px;left:3px;top:15px}
+  #opticalBench #opticalBenchFlame{left:37px!important}
+  #endingCreditsModal .ending-hero{padding-block:18px}
+}
+@media(orientation:landscape) and (max-height:620px){
+  #graphiteInputModal .modal-content{
+    display:grid!important;width:min(95vw,960px)!important;max-width:960px!important;height:94dvh;max-height:94dvh!important;
+    grid-template-columns:44% minmax(0,1fr);grid-template-rows:auto minmax(0,1fr)
+  }
+  #graphiteInputModal .modal-content>div:has(#graphiteInputTitle){grid-column:1/-1}
+  .graphite-diagram{align-self:center;max-height:100%;overflow:auto;margin:0 0 0 8px;padding:6px}
+  #graphiteInputBody{padding:9px 12px!important}
+}
+@media(max-width:490px){
+  #circuitOverlay .knowledge-modal{flex-direction:column}
+  #circuitOverlay .instrument-plate{width:100%!important;margin:0!important}
+  #infoOverlay .author-info-card{padding:8px}
+  #infoOverlay .author-info-row{grid-template-columns:52px minmax(0,1fr);gap:6px;font-size:13px}
+  #failOverlay .knowledge-modal>div{margin-inline:4px!important;padding-inline:6px!important}
+}
+@media(max-width:660px){.top-actions .knowledge-btn:not(#infoBtn) .line-icon{display:none}}
+@media(prefers-reduced-motion:reduce){.search-art,.item-art,.knowledge-entry-header,#opticalBenchBeam,#opticalBenchLens{transition:none!important}}
+
+/* 同一个地点的取空状态也要能在灯灭后重新检查。 */
+.pocket-lining{display:none;position:absolute;top:25.8%;left:43%;width:13.5%;transform:rotate(-10deg);filter:drop-shadow(0 2px 2px #170905);pointer-events:none}
+.soldier.searched-out .pocket-lining{display:block}
+.soldier.soldier-dead .pocket-lining{filter:sepia(.55) brightness(.74) drop-shadow(0 2px 2px #160504);transform:rotate(-17deg)}
+#backpackUseHint{--art:34px;top:6px;padding:5px 14px;max-width:96vw;width:max-content;background:var(--binding);border-color:#ac8149;box-shadow:var(--edge);border-radius:3px;font-size:clamp(11px,1.4vw,14px);line-height:1.4}
+#buzzerNameplateModal .modal-content{background:var(--binding)!important;border-radius:4px!important;border-color:#b79254!important;box-shadow:var(--edge);max-height:94dvh;display:flex;flex-direction:column}
+#buzzerNameplateModal .modal-content>div:has(#buzzerNameplateTitle){flex:none;background:#221508aa!important;border-color:#856337!important;color:#d5ba8e}
+#buzzerNameplateModal .panel-close-x{top:4px;right:6px}
+#buzzerNameplateTitle{color:#f3d4a0!important}
+#buzzerNameplateBody{min-height:0;overflow:auto;scrollbar-width:thin}
+#buzzerNameplateBody>div{background:none!important;padding:15px!important}
+#buzzerNameplateBody .instrument-plate{max-width:100%}
+#buzzerNameplateBody .instrument-plate td{font-size:13px!important}
+#buzzerNameplateBody .instrument-plate>div:last-child>div:last-child div{color:#ffb69a!important;font-size:12px!important}
+#circuitOverlay .instrument-plate>div:last-child div{white-space:nowrap;letter-spacing:0!important}
+#graphiteParamBox span:first-child,#graphiteParamBox div[style*="color:#8a7a6a"]{color:#cbb498!important}
+#graphiteInputBody .graphite-params{font:14px var(--font-story);display:flex;align-items:center;justify-content:space-between;width:100%;padding:6px 12px;margin-top:6px;border-radius:3px;background:#3c2918;border:1px solid #9e7946;color:#f2d799;cursor:pointer}
+#graphiteInputBody .graphite-params[aria-expanded=true] span{transform:rotate(180deg)}
+#graphiteInputBody [style*="color:#a04040"]{color:#e99a83!important}
+@media(max-height:550px){
+  #graphiteInputBody>div{margin-bottom:8px!important}
+  #graphiteInputBody .graphite-params{padding-block:2px}
+  #graphiteInputBody>div:first-child{padding:6px!important}
+}
+body:has(#failOverlay.active) #toast{visibility:hidden!important}
+#failUnlock{color:#e8c481;text-align:center;font-size:13px;margin:-7px 0 12px}
+#failOverlay .knowledge-modal{max-height:calc(100dvh - 18px)}
+#failOverlay button:nth-child(2){color:#ddc8ad!important;font-size:13px!important}
+#failOverlay button svg{width:1.25em;height:1.25em;vertical-align:middle}
+@media(orientation:landscape) and (max-height:550px){
+  #failOverlay .knowledge-modal{padding-top:10px;max-width:660px!important}
+  #failOverlay h2{font-size:19px}
+  #failOverlay #failSubtitle{margin-bottom:10px!important}
+  #failOverlay .knowledge-modal>div:has(#failOutcome){padding:7px 12px!important;margin-bottom:6px!important}
+  #failOverlay .knowledge-modal>div:last-child{padding-block:8px!important}
+}
 </style>
 <!-- BGM:aimili.mp3 循环 -->
 <audio id="bgmAudio" loop preload="auto" src="aimili.mp3"></audio>
 
-<script>window.__EINSTEIN_RELEASE__=true;window.__EINSTEIN_ALLOW_DEV_TOOLS__=true;</script>
 </head>
 <body>
+<svg width="0" height="0" style="position:absolute;pointer-events:none" aria-hidden="true" xmlns="http://www.w3.org/2000/svg"><defs>
+<!-- 小尺寸物品与检查大图共用同一枚矢量图标。 -->
+<linearGradient id="steel-sheen" x1="0" y1="0" x2=".1" y2="1">
+  <stop stop-color="#edf0e5"/><stop offset=".12" stop-color="#8d9291"/><stop offset=".48" stop-color="#4c5153"/>
+  <stop offset=".56" stop-color="#bcc3c2"/><stop offset=".91" stop-color="#fff2d4"/><stop offset="1" stop-color="#958468"/>
+</linearGradient>
+<linearGradient id="walnut-grip" x2="0" y2="1">
+  <stop stop-color="#e6b97c"/><stop offset=".22" stop-color="#995530"/><stop offset=".7" stop-color="#582f1d"/><stop offset="1" stop-color="#281611"/>
+</linearGradient>
+<linearGradient id="old-brass" x2=".22" y2="1">
+  <stop stop-color="#ffdf9f"/><stop offset=".28" stop-color="#8d6b44"/><stop offset=".5" stop-color="#eec584"/><stop offset=".8" stop-color="#5b4634"/><stop offset="1" stop-color="#b7956b"/>
+</linearGradient>
+<symbol id="boot-knife" viewBox="0 0 100 100">
+  <g transform="rotate(-44 50 50)" stroke-linejoin="round">
+    <path d="M33 42L92 42L109 47Q100 56 84 59H33Z" fill="url(#steel-sheen)" stroke="#413a34" stroke-width="1.3"/>
+    <path d="M37 43H92L108 47L91 45H37Z" fill="#fff3da" opacity=".8"/>
+    <path d="M38 47H92L83 50H39Z" fill="#242c32" opacity=".65"/>
+    <path d="M36 58H83Q96 56 108 47" stroke="#fffde9" stroke-width="1.4" fill="none"/>
+    <path d="M-5 41Q12 43 30 41V59Q10 56 -5 59Z" fill="url(#walnut-grip)" stroke="#24170f" stroke-width="1.4"/>
+    <path d="M-2 44L25 46M-1 53L24 55M-2 48L15 49" stroke="#ffe2a0" stroke-width=".8" opacity=".35"/>
+    <path d="M-9 40H-3V59L-9 62Q-12 48 -9 40ZM27 35H34V65H29L27 58Z" fill="url(#old-brass)" stroke="#382818" stroke-width="1.2"/>
+    <path d="M28 36H33M-8 41H-4" stroke="#fff5d3" stroke-width="1.7"/>
+    <g fill="url(#old-brass)" stroke="#422813"><circle cx="3" cy="49" r="2.6"/><circle cx="20" cy="50" r="2.6"/></g>
+  </g>
+</symbol>
+<symbol id="boot-knife-stain" viewBox="0 0 100 100">
+  <g transform="rotate(-44 50 50)" fill="#741b13">
+    <path opacity=".88" d="M39 48L59 47L52 50L69 53L48 52L44 57L36 55L33 45Z M77 55L87 49L101 49L93 53Z"/>
+    <circle cx="65" cy="46" r="1.9"/><circle cx="71" cy="49" r="1.2"/><circle cx="56" cy="55" r="1.5"/>
+  </g>
+</symbol>
+<symbol id="etch-book" viewBox="0 0 24 24"><path d="M12 6Q7 2 2 5V20Q7 17 12 21Q17 17 22 20V5Q17 2 12 6V21M5 9L9 10M15 10L19 9M5 13L9 14"/></symbol>
+<symbol id="etch-bag" viewBox="0 0 24 24"><path d="M8 6V4Q8 2 10 2H14Q16 2 16 4V6M4 6H20L22 20Q22 22 20 22H4Q2 22 2 20ZM4 7L5 13H19L20 7M8 11V16M16 11V16M9 8H15"/></symbol>
+<symbol id="etch-craft" viewBox="0 0 24 24"><path d="M4 3L20 19L17 22L2 6ZM5 8L7 6M8 11L10 9M11 14L13 12M10 15L5 20L2 21L3 18L8 13M13 8L18 3L21 6L16 11M16 5L19 8"/></symbol>
+<symbol id="etch-heart" viewBox="0 0 24 24"><path d="M12 21L3 12A5.6 5.6 0 0 1 12 5A5.6 5.6 0 0 1 21 12ZM5 11H9L11 8L13 14L15 11H19"/></symbol>
+<symbol id="etch-star" viewBox="0 0 24 24"><path d="M12 1L14.7 9.3L23 12L14.7 14.7L12 23L9.3 14.7L1 12L9.3 9.3ZM4 4L6 6M18 18L20 20M4 20L6 18M18 6L20 4"/></symbol>
+<symbol id="etch-info" viewBox="0 0 24 24"><path d="M22 12A10 10 0 1 1 2 12A10 10 0 1 1 22 12M9 10H12V17M9 17H15M12 6V7"/></symbol>
+<symbol id="etch-lens" viewBox="0 0 24 24"><path d="M12 2Q5 12 12 22Q19 12 12 2M2 7H10L22 13M2 17H10L22 11M1 12H23"/></symbol>
+<symbol id="etch-lines" viewBox="0 0 24 24"><path d="M3 3V21H22M6 16L11 11L14 13L21 5M15 5H21V11"/></symbol>
+<symbol id="etch-eye" viewBox="0 0 24 24"><path d="M1 12Q12 -2 23 12Q12 26 1 12M16 12A4 4 0 1 1 8 12A4 4 0 1 1 16 12M12 9V11"/></symbol>
+<symbol id="etch-circuit" viewBox="0 0 24 24"><path d="M2 8H7V5H17V11H7V8M17 8H22V18H15M15 14V22M11 16V20M11 18H2V8"/></symbol>
+<symbol id="etch-hourglass" viewBox="0 0 24 24"><path d="M4 2H20M4 22H20M6 2C6 11 18 13 18 22M18 2C18 11 6 13 6 22M7 18H17M7 6H17"/></symbol>
+<symbol id="etch-compass" viewBox="0 0 24 24"><path d="M22 12A10 10 0 1 1 2 12A10 10 0 1 1 22 12M7 17L10 10L17 7L14 14ZM10 10L14 14"/></symbol>
+<symbol id="etch-world" viewBox="0 0 24 24"><path d="M22 12A10 10 0 1 1 2 12A10 10 0 1 1 22 12M12 2C6 7 6 17 12 22C18 17 18 7 12 2M3 8H21M3 16H21"/></symbol>
+<symbol id="etch-snow" viewBox="0 0 24 24"><path d="M12 2V22M3 7L21 17M3 17L21 7M9 4L12 7L15 4M9 20L12 17L15 20M4 11L7 9L6 5M20 13L17 15L18 19"/></symbol>
+<symbol id="etch-shield" viewBox="0 0 24 24"><path d="M12 2Q16 5 21 5Q22 16 12 22Q2 16 3 5Q8 5 12 2M7 11L11 15L17 9"/></symbol>
+<symbol id="etch-skip" viewBox="0 0 24 24"><path d="M3 4L12 12L3 20ZM12 4L21 12L12 20ZM22 4V20"/></symbol>
+<symbol id="etch-flame" viewBox="0 0 24 24"><path d="M12 22C-1 20 6 9 9 7L10 13Q16 9 12 2C25 12 19 22 12 22M12 22Q8 19 13 15Q17 20 12 22"/></symbol>
+<symbol id="etch-atom" viewBox="0 0 24 24"><path d="M2 7C7 1 24 14 22 17S1 11 2 7M2 17C1 12 19 3 22 7S4 22 2 17M12 1C18 1 18 23 12 23S6 1 12 1"/></symbol>
+</defs></svg>
 
 <!-- 移动端首次进入时可选择横屏；方向锁定失败时仍可手动旋转或继续竖屏。 -->
 <div class="mobile-orientation-gate" id="mobileOrientationGate" role="dialog" aria-modal="true" aria-labelledby="mobileOrientationTitle">
@@ -2017,7 +2439,7 @@ body.night-journey .car-nameplate-line1{font-size:min(.72cqw,9px)}
 
 <div class="top-bar">
 <div class="title" id="levelTitle">✦ 爱因斯坦的密室</div>
-<div class="top-actions"><button class="bgm-btn" id="bgmBtn" onclick="toggleBGM()" aria-label="背景音乐">♩</button><button class="knowledge-btn" id="knowledgeBtn" onclick="toggleKnowledge()" style="display:none">▤ 知识</button><button class="knowledge-btn" onclick="toggleExperience()" style="border-color:#6a5a3a;color:#c8a83a">✦ 能力</button><button class="knowledge-btn" onclick="togglePersonality()" style="border-color:#4a6a5a;color:#8ac8a8">◇ 人格</button><button class="knowledge-btn" id="backpackBtn" onclick="toggleBackpack()" style="display:none;border-color:#5a4a3a;color:#d4c5b5">▣ 背包</button><button class="knowledge-btn info-btn" id="infoBtn" onclick="toggleInfo()" aria-label="作品信息" title="作品信息">ⓘ</button></div></div>
+<div class="top-actions"><button class="bgm-btn" id="bgmBtn" onclick="toggleBGM()" aria-label="背景音乐">♩</button><button class="knowledge-btn" id="knowledgeBtn" onclick="toggleKnowledge()" style="display:none"><svg class="line-icon" aria-hidden="true"><use href="#etch-book"/></svg>知识</button><button class="knowledge-btn" onclick="toggleExperience()" style="border-color:#6a5a3a;color:#c8a83a"><svg class="line-icon" aria-hidden="true"><use href="#etch-star"/></svg>能力</button><button class="knowledge-btn" onclick="togglePersonality()" style="border-color:#4a6a5a;color:#8ac8a8"><svg class="line-icon" aria-hidden="true"><use href="#etch-heart"/></svg>人格</button><button class="knowledge-btn" id="backpackBtn" onclick="toggleBackpack()" style="display:none;border-color:#5a4a3a;color:#d4c5b5"><svg class="line-icon" aria-hidden="true"><use href="#etch-bag"/></svg>背包</button><button class="knowledge-btn info-btn" id="infoBtn" onclick="toggleInfo()" aria-label="作品信息" title="作品信息"><svg class="line-icon" aria-hidden="true"><use href="#etch-info"/></svg></button></div></div>
 
 <!-- ===== 第零关:最后的课堂 ===== -->
 <div class="lecture-scene seminar" id="lectureScene">
@@ -2039,6 +2461,7 @@ body.night-journey .car-nameplate-line1{font-size:min(.72cqw,9px)}
 <!-- ===== 第一关:火车车厢 ===== -->
 <div class="train-scene" id="trainScene">
 <div class="scene">
+<i class="search-art bench-cleared" aria-hidden="true"></i><i class="search-art coat-cleared" aria-hidden="true"></i>
 <div class="wall"></div><div class="floor"></div>
 
 <!-- [v20 阶段 6] 第一关·车厢铭牌(第 10 节车厢) -->
@@ -2113,7 +2536,13 @@ body.night-journey .car-nameplate-line1{font-size:min(.72cqw,9px)}
 <div class="car-nameplate-line3">DRG · 1937 · DEUTSCHLAND</div>
 </div>
 <!-- 床铺、衣物和门旁装置共用原画的坐标。 -->
-<div class="soldier" onclick="checkSoldier()"><div class="soldier-label">看守的士兵</div></div>
+<div class="soldier" onclick="checkSoldier()">
+<svg class="pocket-lining" aria-hidden="true" viewBox="0 0 38 52">
+<path d="M2 10L34 4 35 11 6 16Z" fill="#140e09"/>
+<path d="M5 12L10 6 29 4 33 9 29 20 33 34 28 46 13 41 12 28 5 22Z" fill="#9b8060"/>
+<path d="M5 12L16 9 13 17 20 37 14 30 7 22ZM32 9L24 16 27 38 21 21 18 17Z" fill="#4c3828"/>
+<path d="M8 12L13 8 29 6M14 28L16 37 28 42M28 19L30 34" fill="none" stroke="#c0a482" stroke-width="1.6"/>
+</svg><div class="soldier-label">看守的士兵</div></div>
 <div class="door-buzzer" id="doorBuzzer" onclick="checkDoorBuzzer()"><div class="buzzer-label">蜂鸣器</div></div>
 <div class="circuit-icon" id="circuitIcon" onclick="openCircuitHint()"><div class="circuit-label">电路</div></div>
 <div class="coat" id="coat" onclick="openCoatModal()"><div class="coat-label">脱下的物品</div></div>
@@ -2124,6 +2553,7 @@ body.night-journey .car-nameplate-line1{font-size:min(.72cqw,9px)}
 <!-- ===== 第三关：继续沿用同一节车厢画布 ===== -->
 <div class="level3-scene" id="level3Scene">
 <div class="scene level3-stage">
+<i class="search-art drawers-cleared" aria-hidden="true"></i>
 <div class="l3-alarm-wash" id="l3AlarmWash"></div>
 <div class="l3-alarm-beacon" id="l3AlarmBeacon"></div>
 <div class="level3-elements" id="level3Elements">
@@ -2163,18 +2593,23 @@ body.night-journey .car-nameplate-line1{font-size:min(.72cqw,9px)}
 <div class="l4-item-layer l4-reflector" aria-hidden="true"></div>
 <div class="l4-item-layer l4-jacket" aria-hidden="true"></div>
 <div class="l4-item-layer l4-paper" aria-hidden="true"></div>
+<i class="search-art debris-cleared" aria-hidden="true"></i>
+<i class="search-art motorcycle-cleared" aria-hidden="true"></i>
+<i class="search-art crate-cleared" aria-hidden="true"></i>
 <div class="l4-train-door" id="l4Train" onclick="returnToLevel3FromSquare()"><div class="l4-scene-label l4-train-door-label">火车门<br><span>返回火车</span></div></div>
 <div class="l4-object l4-weak-lamp" id="l4WeakLamp" onclick="inspectL4WeakLamp()"><div class="l4-scene-label">列车旁的挂钩</div></div>
 <div class="l4-object l4-debris" id="l4Debris" onclick="inspectL4Debris()"><div class="l4-scene-label">废弃物品堆</div></div>
-<div class="l4-object l4-motorcycle" id="l4Motorcycle" onclick="inspectL4Motorcycle()"><div class="l4-scene-label">损坏的军用摩托车</div></div>
-<div class="l4-object l4-camera-crate" id="l4CameraCrate" onclick="inspectL4CameraCrate()"><div class="l4-scene-label">器材箱</div></div>
+<div class="l4-object l4-motorcycle light-dependent" id="l4Motorcycle" onclick="inspectL4Motorcycle()"><div class="l4-scene-label">损坏的军用摩托车</div></div>
+<div class="l4-object l4-camera-crate light-dependent" id="l4CameraCrate" onclick="inspectL4CameraCrate()"><div class="l4-scene-label">器材箱</div></div>
 <div class="l4-focus-target" id="l4FocusTarget" role="img" aria-label="墙后通道入口的砖缝与地面边缘"></div>
 <div class="l4-forward" id="l4Forward" onclick="l4MoveForward()"><div class="l4-scene-label">前进</div></div>
 </div>
 <div class="l4-area l4-service-yard" id="l4ServiceArea">
+<i class="search-art worker-cleared" aria-hidden="true"></i>
+<i class="search-art refuse-cleared" aria-hidden="true"></i>
 <div class="l4-area-return" id="l4AreaReturn" onclick="l4ReturnToArrivalArea()"><div class="l4-scene-label">返回广场</div></div>
-<div class="l4-object l4-fallen-workers" id="l4FallenWorkers" onclick="inspectL4FallenWorkers()"><div class="l4-scene-label">倒下的清洁工</div></div>
-<div class="l4-object l4-service-refuse" id="l4ServiceRefuse" onclick="inspectL4ServiceRefuse()"><div class="l4-scene-label">清洁垃圾堆</div></div>
+<div class="l4-object l4-fallen-workers light-dependent" id="l4FallenWorkers" onclick="inspectL4FallenWorkers()"><div class="l4-scene-label">倒下的清洁工</div></div>
+<div class="l4-object l4-service-refuse light-dependent" id="l4ServiceRefuse" onclick="inspectL4ServiceRefuse()"><div class="l4-scene-label">清洁垃圾堆</div></div>
 <div class="l4-service-door" id="l4ServiceDoor" onclick="l4EnterServiceDoor()"><div class="l4-scene-label">后勤小门</div></div>
 </div>
 <div class="l4-darkness" id="l4Darkness"></div>
@@ -2206,7 +2641,7 @@ body.night-journey .car-nameplate-line1{font-size:min(.72cqw,9px)}
 <div class="modal-overlay" id="l3LifeCabinetModal" onclick="if(event.target===this)closeL3LifeCabinet()">
 <div class="modal" style="max-width:470px">
 <button class="panel-close-x" onclick="closeL3LifeCabinet()" aria-label="关闭生活柜">×</button>
-<h2 id="l3LifeCabinetTitle">🗄️ 生活用品柜</h2>
+<h2 id="l3LifeCabinetTitle">生活用品柜</h2>
 <p id="l3LifeCabinetDescription" style="color:#8a7a6a;font-size:12px;line-height:1.7"></p>
 <div class="ui-choice-list" id="l3LifeCabinetChoices"></div>
 </div></div>
@@ -2227,10 +2662,11 @@ body.night-journey .car-nameplate-line1{font-size:min(.72cqw,9px)}
 <h2 id="opticalLampTitle">◉ 煤油探灯</h2>
 <p id="opticalLampStateText" style="color:#a99a87;font-size:13px;line-height:1.7"></p>
 <div id="opticalBench" style="height:116px;margin:14px 0;border:1px solid #4c3c2c;border-radius:6px;background:linear-gradient(180deg,#17110d,#090705);position:relative;overflow:hidden">
+<span class="item-art sheet-outfits bench-lamp" style="background-position:0% 100%" aria-hidden="true"></span>
 <div id="opticalBenchBeam" style="position:absolute;left:51px;right:0;top:18px;height:80px;clip-path:polygon(0 43%,100% 0,100% 100%,0 57%);background:linear-gradient(90deg,rgba(239,188,86,.34),rgba(230,173,72,.07));transition:clip-path .25s,filter .25s,opacity .25s"></div>
 <div id="opticalBenchFlame" style="position:absolute;left:38px;top:42px;width:14px;height:28px;border-radius:50% 50% 46% 46%;background:radial-gradient(circle at 50% 68%,#fff4ad,#edb94d 35%,#9e4e1f 68%,transparent 72%);filter:drop-shadow(0 0 8px #d79032)"></div>
 <div id="opticalBenchLens" style="position:absolute;left:235px;top:20px;width:13px;height:76px;border:2px solid #89a7ad;border-radius:50%;background:rgba(150,194,203,.16);transition:left .25s"></div>
-<div style="position:absolute;left:25px;right:24px;bottom:13px;height:3px;background:#765b35;box-shadow:0 0 0 1px #2e2115"></div>
+<div class="optical-rule" aria-hidden="true"></div>
 </div>
 <div class="ui-choice-list" id="opticalLampControls"></div>
 </div></div>
@@ -2367,7 +2803,7 @@ body.night-journey .car-nameplate-line1{font-size:min(.72cqw,9px)}
 <!-- ===== 大衣选项弹窗(关卡 2)===== -->
 <div class="modal-overlay" id="coatModal" onclick="if(event.target===this)closeCoatModal()">
 <div class="modal" style="max-width:380px">
-<h2>🎽 脱下的物品</h2>
+<h2>脱下的物品</h2>
 <p style="color:#8a7a6a;font-size:12px;line-height:1.6">门边的衣帽钩上挂着一件德军军大衣,<br>地上是一双脱下的军靴。</p>
 <div class="ui-choice-list">
 <button class="ui-choice-btn" onclick="coatChoose('pocket')">1 察看大衣口袋</button>
@@ -2387,7 +2823,7 @@ body.night-journey .car-nameplate-line1{font-size:min(.72cqw,9px)}
 <div class="knowledge-overlay" id="knowledgeOverlay" onclick="if(event.target===this)closeKnowledge()">
 <div class="knowledge-panel">
 <button class="panel-close-x" onclick="closeKnowledge()" aria-label="关闭物理知识">×</button>
-<h2>📖 物理知识</h2>
+<h2><svg class="line-icon" aria-hidden="true"><use href="#etch-book"/></svg>物理知识</h2>
 <div id="knowledgeEntries"></div>
 </div></div>
 
@@ -2395,7 +2831,7 @@ body.night-journey .car-nameplate-line1{font-size:min(.72cqw,9px)}
 <div class="knowledge-overlay" id="experienceOverlay" onclick="if(event.target===this)closeExperience()">
 <div class="knowledge-panel" style="border-color:#6a5a3a">
 <button class="panel-close-x" onclick="closeExperience()" aria-label="关闭能力面板">×</button>
-<h2 style="color:#c8a83a">🧠 能力</h2>
+<h2 style="color:#c8a83a"><svg class="line-icon" aria-hidden="true"><use href="#etch-star"/></svg>能力</h2>
 <div id="experienceEntries"></div>
 </div></div>
 
@@ -2404,7 +2840,7 @@ body.night-journey .car-nameplate-line1{font-size:min(.72cqw,9px)}
 <div class="knowledge-panel author-info-panel">
 <button class="panel-close-x" onclick="closeInfo()" aria-label="关闭作品信息">×</button>
 <div class="author-info-kicker">EINSTEIN ESCAPE</div>
-<h2>ⓘ 作品信息</h2>
+<h2><svg class="line-icon" aria-hidden="true"><use href="#etch-info"/></svg>作品信息</h2>
 <div class="author-info-card">
 <div class="author-info-row"><span class="author-info-label">作者</span><strong class="author-info-value">secret</strong></div>
 <div class="author-info-row"><span class="author-info-label">邮箱</span><span class="author-info-value"><a href="mailto:51274700011@stu.ecnu.edu.cn">51274700011@stu.ecnu.edu.cn</a></span></div>
@@ -2416,7 +2852,7 @@ body.night-journey .car-nameplate-line1{font-size:min(.72cqw,9px)}
 <div class="knowledge-overlay" id="backpackOverlay" onclick="if(event.target===this)closeBackpack()">
 <div class="knowledge-panel backpack-panel" style="border-color:#5a4a3a">
 <button class="panel-close-x" onclick="closeBackpack()" aria-label="关闭背包">×</button>
-<div class="backpack-title-row"><h2 style="color:#d4c5b5">🎒 背包</h2><button class="backpack-craft-entry" id="craftingEntryBtn" onclick="openCrafting()">⚒ 合成</button></div>
+<div class="backpack-title-row"><h2 style="color:#d4c5b5"><svg class="line-icon" aria-hidden="true"><use href="#etch-bag"/></svg>背包</h2><button class="backpack-craft-entry" id="craftingEntryBtn" onclick="openCrafting()"><svg class="line-icon" aria-hidden="true"><use href="#etch-craft"/></svg>合成</button></div>
 <div class="backpack-layout">
 <!-- 左列:分类 -->
 <div id="backpackCategories" class="backpack-categories"></div>
@@ -2424,8 +2860,8 @@ body.night-journey .car-nameplate-line1{font-size:min(.72cqw,9px)}
 <div id="backpackItems" class="backpack-items"></div>
 <!-- 右列:当前服装 -->
 <div class="backpack-portrait">
-<div class="backpack-portrait-figure"><div id="einsteinFigure" class="einstein-figure" data-outfit="default" role="img" aria-label="爱因斯坦穿着押运囚服"><div class="hair-back"></div><div class="body"></div><div class="shirt"></div><div class="face"></div><div class="hair-front"></div><div class="eyes"></div><div class="nose"></div><div class="moustache"></div><div class="work-cap"></div><div class="face-cloth"></div><div class="outfit-number">084</div></div><div class="backpack-portrait-name">爱因斯坦</div></div>
-<div class="backpack-portrait-copy"><div class="backpack-equipped-label">已装备</div><div id="einsteinOutfitName" class="backpack-portrait-outfit" aria-live="polite">押运囚服</div></div>
+<div class="backpack-portrait-figure"><div id="einsteinFigure" class="einstein-figure" data-outfit="default" role="img" aria-label="爱因斯坦穿着押运囚服"></div><div class="backpack-portrait-name">爱因斯坦</div></div>
+<div class="backpack-portrait-copy"><div id="equippedArt"></div><div class="backpack-equipped-label">已装备</div><div id="einsteinOutfitName" class="backpack-portrait-outfit" aria-live="polite">押运囚服</div></div>
 </div>
 </div>
 </div></div>
@@ -2434,8 +2870,8 @@ body.night-journey .car-nameplate-line1{font-size:min(.72cqw,9px)}
 <div class="modal-overlay" id="craftingModal" onclick="if(event.target===this)closeCrafting()">
 <div class="modal crafting-modal">
 <button class="panel-close-x" onclick="closeCrafting()" aria-label="关闭合成界面">×</button>
-<h2>⚒ 合成</h2>
-<p class="crafting-intro">从背包中选择要放在一起尝试的物品。</p>
+<h2><svg class="line-icon" aria-hidden="true"><use href="#etch-craft"/></svg>合成</h2>
+
 <div class="crafting-selection" id="craftingSelection"></div>
 <div class="crafting-items" id="craftingItems"></div>
 <div class="crafting-page-nav" id="craftingPageNav"></div>
@@ -2450,7 +2886,7 @@ body.night-journey .car-nameplate-line1{font-size:min(.72cqw,9px)}
 <div class="knowledge-overlay" id="personalityOverlay" onclick="if(event.target===this)closePersonality()">
 <div class="knowledge-panel" style="border-color:#4a6a5a">
 <button class="panel-close-x" onclick="closePersonality()" aria-label="关闭人格面板">×</button>
-<h2 style="color:#8ac8a8">⚖️ 人格</h2>
+<h2 style="color:#8ac8a8"><svg class="line-icon" aria-hidden="true"><use href="#etch-heart"/></svg>人格</h2>
 <p style="color:#6a8a7a;font-size:13px;margin-top:-8px;margin-bottom:12px">爱因斯坦在故事中展现的品格光辉</p>
 <div id="personalityEntries"></div>
 </div></div>
@@ -2672,7 +3108,34 @@ gameState._keyCancelHandler = null;
 }
 
 // 统一场景骨架：课堂、前两节车厢和第三节车厢只切换内容，不改变主容器比例。
+// 只从现场拾取标志判定是否翻空，背包中的物品即使被拆解、合成也不会重新出现。
+function syncSearchSites(){
+var coatEmpty=gameState.pocketChecked && gameState.pocketRightChecked && gameState.daggerTaken;
+var cabinetEmpty=gameState.l3ReadingGlassesTaken && gameState.l3MyopiaGlassesTaken && gameState.l3CabinetFileTaken;
+function empty(el,flag){
+if(!el) return;
+el.classList.toggle('searched-out',!!flag);
+var tag=el.querySelector('.object-caption,.coat-label,.soldier-label,.l4-scene-label');
+if(tag){
+  tag.classList.toggle('searched-label',!!flag);
+  if(!el.classList.contains('light-dependent')){
+    var state=el.classList.contains('soldier')?'内袋已空':'已空';
+    el.setAttribute('aria-label',tag.textContent+(flag?'，'+state:''));
+  }
+}
+}
+empty(document.querySelector('#level2Elements .coat'),coatEmpty);
+empty(document.querySelector('#level2Elements .soldier'),gameState.soldierKeyTaken);
+empty(document.getElementById('l3LifeCabinet'),cabinetEmpty);
+empty(document.getElementById('l4WeakLamp'),gameState.l4LampSceneTaken);
+empty(document.getElementById('l4Debris'),gameState.l4DebrisSearched);
+empty(document.getElementById('l4Motorcycle'),gameState.l4ReflectorTaken && gameState.l4MotorcycleUniformTaken);
+empty(document.getElementById('l4CameraCrate'),gameState.l4RailTaken && gameState.l4EquipmentListTaken);
+empty(document.getElementById('l4ServiceRefuse'),gameState.l4ProcurementListTaken);
+empty(document.getElementById('l4FallenWorkers'),gameState.l4CleaningUniformTaken);
+}
 function setActiveScene(sceneName){
+syncSearchSites();
 var lecture = document.getElementById('lectureScene');
 var train = document.getElementById('trainScene');
 var level3 = document.getElementById('level3Scene');
@@ -2734,11 +3197,11 @@ makeSceneInteractive(students[k], (name ? name.textContent : '学生') + '，发
 }
 }
 
-var modalFocusOrigin = null;
+// 合成可以叠在背包上方，各弹窗记住自己的返回焦点。
 function openPanelOverlay(id){
 var overlay = document.getElementById(id);
 if(!overlay) return;
-modalFocusOrigin = document.activeElement;
+overlay._origin = document.activeElement;
 overlay.classList.add('active');
 setTimeout(function(){
 var firstFocus = id==='doorModal' ? document.getElementById('keypadDisplay') : overlay.querySelector('.panel-close-x');
@@ -2750,8 +3213,10 @@ var overlay = document.getElementById(id);
 if(!overlay) return;
 var shouldRestoreFocus = overlay.contains(document.activeElement);
 overlay.classList.remove('active');
-if(shouldRestoreFocus && modalFocusOrigin && document.contains(modalFocusOrigin)){
-setTimeout(function(){ modalFocusOrigin.focus(); }, 0);
+var origin = overlay._origin;
+overlay._origin=null;
+if(shouldRestoreFocus && origin && document.contains(origin)){
+setTimeout(function(){ if(origin.offsetParent!==null && !overlay.classList.contains('active')) origin.focus({preventScroll:true}); }, 0);
 }
 }
 
@@ -2782,16 +3247,18 @@ else if(!evt.shiftKey && document.activeElement === last){ evt.preventDefault();
 setupSceneAccessibility();
 
 // 前两关共用同一车厢舞台；只保留当前关卡的序号铭牌，避免 №10 与 №9 重叠。
+function hasTrainArrived(){
+  return gameState.l3ExitDoorOpen || gameState.nightExteriorEntered;
+}
+
 function setTrainCarNameplate(level){
 var train = document.getElementById('trainScene');
 train.dataset.car = String(level);
 document.body.classList.toggle('winter-car',level===1 && train.classList.contains('active'));
 document.body.classList.toggle('sleeper-car',level===2 && train.classList.contains('active'));
-if(level===2){
-  syncSleeperVisuals();
-  initRainEffect();
-}
-if(level===1) initWinterWindow();
+train.classList.toggle('at-station',level===2 && hasTrainArrived());
+if(level===2) syncSleeperVisuals();
+if(level===1 || level===2) initWinterWindow();
 var l1 = document.getElementById('l1Nameplate');
 var l2 = document.getElementById('l2Nameplate');
 if(l1) l1.style.display = level === 1 ? '' : 'none';
@@ -3341,64 +3808,6 @@ function frameWindowAndWatch(){
   }
 }
 
-// 第二关仍使用雨幕与玻璃水痕。
-function initRainEffect(){
-var inner = document.querySelector('.window-inner');
-if(!inner || inner.dataset.rainInit === '1') return;
-inner.dataset.rainInit = '1';
-
-// 1) 动态雨滴层(70 条)
-var rainLayer = document.createElement('div');
-rainLayer.className = 'rain-layer';
-var drops = 70;
-for(var i=0;i<drops;i++){
-var d = document.createElement('div');
-d.className = 'rain-drop';
-d.style.left = (Math.random()*100) + '%';
-d.style.animationDelay = (Math.random()*1.2) + 's';
-d.style.animationDuration = (0.7 + Math.random()*0.6) + 's';
-d.style.opacity = (0.4 + Math.random()*0.5).toFixed(2);
-rainLayer.appendChild(d);
-}
-// 底部雨溅
-for(var j=0;j<8;j++){
-var s = document.createElement('div');
-s.className = 'rain-splash';
-s.style.left = (Math.random()*100) + '%';
-s.style.animationDelay = (Math.random()*1.2) + 's';
-rainLayer.appendChild(s);
-}
-inner.appendChild(rainLayer);
-
-// 2) 玻璃水痕(6 条不同位置/速度的水流)
-var streakCount = 6;
-for(var k=0;k<streakCount;k++){
-var st = document.createElement('div');
-st.className = 'water-streak';
-st.style.left = (5 + Math.random()*90) + '%';
-st.style.height = (20 + Math.random()*60) + 'px';
-st.style.animationDelay = (Math.random()*5) + 's';
-st.style.animationDuration = (4 + Math.random()*4) + 's';
-inner.appendChild(st);
-}
-
-// 3) 玻璃上的静止水珠(8 个)
-for(var m=0;m<8;m++){
-var dot = document.createElement('div');
-dot.className = 'raindrop-static';
-dot.style.top = (5 + Math.random()*85) + '%';
-dot.style.left = (5 + Math.random()*90) + '%';
-dot.style.width = (2 + Math.random()*2.5) + 'px';
-dot.style.height = dot.style.width;
-inner.appendChild(dot);
-}
-
-// 4) 雾层(玻璃内侧的氤氤)
-var fog = document.createElement('div');
-fog.className = 'fog-layer';
-inner.appendChild(fog);
-}
-
 function startTrainGame(){
 gameState.level = 1;
 setActiveScene('train');
@@ -3603,9 +4012,8 @@ say('<span class="rail-note"><b>门锁密码备忘</b>Scheiße！列车那帮蠢
 
 function toggleWindow(){
 if(keyInteract('窗户')) return;
-// [v20 阶段 7] 第二关·点窗·只说雨·不复用第一关树距文本
 if(gameState.level === 2){
-  say('窗外下着雨。玻璃上的水痕一道道流下。');
+  say(hasTrainArrived() ? '列车已经停了。我看着雪花一片片落在窗沿上。' : '雪还在下。我望着窗外，一棵棵树从眼前掠过。');
   return;
 }
 if(gameState.inertia){
@@ -3680,6 +4088,8 @@ openPanelOverlay('doorModal');document.getElementById('modalResult').innerHTML='
 } else if(gameState.level===2){
 // [v20 阶段 4] 通关后·门变成「下一节车厢」的入口·点门直入第三关(不再弹密码锁)
 if(gameState.levelCompleted[2]){
+  // 返回第九节补拿东西后，下一次折返也要看到取空后的现场。
+  snapshotLevel2();
   if(gameState.nightExteriorEntered) resumeLevel3FromLevel2();
   else enterLevel3();
   return;
@@ -4017,7 +4427,8 @@ var html = '<div class="knowledge-overlay" id="failOverlay" onclick="if(event.ta
 '<div class="knowledge-modal" style="max-width:480px;border-color:#a04040">'+
 '<h2 style="color:#c8a83a;text-align:center;letter-spacing:6px;margin-bottom:6px">历史被锁定</h2>'+
 '<div id="failSubtitle" style="text-align:center;color:#8a7a6a;font-size:12px;margin-bottom:18px">'+failSubtitleText+'</div>'+ 
-// 重点块:被逮捕
+'<div id="failUnlock" role="status" hidden></div>'+
+ // 重点块:被逮捕
 '<div style="margin:0 24px 18px 24px;padding:14px 16px;background:rgba(160,64,64,0.12);border:1px solid #a04040;border-left:4px solid #a04040;border-radius:4px">'+
 '<div style="color:#c85050;font-size:11px;letter-spacing:4px;margin-bottom:6px">⚠ 事件结果</div>'+
 '<div id="failOutcome" style="color:#d4c5b5;font-size:15px;line-height:1.6">'+outcomeHtml+'</div>'+
@@ -4027,12 +4438,12 @@ var html = '<div class="knowledge-overlay" id="failOverlay" onclick="if(event.ta
 '<div id="failNarrative">'+narrative+'</div>'+
 '<p id="failHistoryLocked" style="color:#8a7a6a;font-size:12px;margin:18px 0">'+failHistoryText+'</p>'+ 
 '<div style="margin:20px 0;padding:16px;background:rgba(200,168,58,0.06);border-left:3px solid #c8a83a;border-radius:2px">'+
-'<p style="color:#c8a83a;font-size:13px;letter-spacing:1px;margin-bottom:8px">💫 但我记得这一秒。</p>'+
+'<p style="color:#c8a83a;font-size:13px;letter-spacing:1px;margin-bottom:8px">但我记得这一秒。</p>'+
 '<p style="color:#d4c5b5;font-size:13px;line-height:1.7">错误发生在哪里，我已经看见了。\n\n<em style="color:#8a7a6a">穿越光锥，我可以从这一关重新出发；已经学会的知识会保留。</em></p>'+
 '</div>'+
 '</div>'+
 '<div style="padding:0 24px 24px 24px;display:flex;gap:12px">'+
-'<button onclick="useLightcone()" style="flex:1;padding:12px;background:linear-gradient(135deg,#2a1f15,#3a2a1a);border:1px solid #c8a83a;border-radius:6px;color:#c8a83a;cursor:pointer;font-family:Georgia,serif;font-size:14px;letter-spacing:1px">💫 穿越光锥 · 重写历史</button>'+
+'<button onclick="useLightcone()" style="flex:1;padding:12px;background:linear-gradient(135deg,#2a1f15,#3a2a1a);border:1px solid #c8a83a;border-radius:6px;color:#c8a83a;cursor:pointer;font-family:Georgia,serif;font-size:14px;letter-spacing:1px">'+etching({id:'lightcone'})+' 穿越光锥 · 重写历史</button>'+
 '<button onclick="if(confirm(\'从序章开始完整旅程?\\n\\n· 知识图鉴将重置\\n· 能力将重置\\n· 人格将重置\')) location.reload()" style="flex:0.7;padding:12px;background:#1a1410;border:1px solid #5a4a3a;border-radius:6px;color:#8a7a6a;cursor:pointer;font-family:Georgia,serif;font-size:11px">回到起点</button>'+
 '</div>'+
 '</div>'+
@@ -4053,8 +4464,16 @@ if(failSubtitle) failSubtitle.textContent = failSubtitleText;
 if(failHistoryLocked) failHistoryLocked.textContent = failHistoryText;
 overlay.style.display='flex';
 setTimeout(function(){ overlay.classList.add('active'); }, 10);
-// 解锁「光锥」能力(如果还没解锁)
-unlockExperience('lightcone');
+// 首次解锁放进失败面板，在窄屏上为重试操作留出空间。
+var failPanel=overlay.querySelector('.knowledge-modal');
+if(failPanel) failPanel.scrollTop=0;
+var notice=document.getElementById('failUnlock');
+var justEarned=gameState.unlockedExperiences.indexOf('lightcone')===-1;
+if(notice){
+  notice.hidden=!justEarned;
+  notice.textContent=justEarned?'获得了「光锥与重始」'+(gameState.unlockedExperiences.length?'':' · 可在右上角「能力」查看'):'';
+}
+unlockExperience('lightcone',true);
 }
 
 // 第二关到第三关只做空间过渡；保留新版快照，方便从第三关返回。
@@ -4160,7 +4579,7 @@ var html = '';
 for(var i=0;i<personalityIds.length;i++){
 for(var j=0;j<personalities.length;j++){
 if(personalities[j].id === personalityIds[i]){
-html += '<span class="ending-chip">'+personalities[j].icon+' '+personalities[j].label+'</span>';
+html += '<span class="ending-chip">'+etching(personalities[j])+' '+personalities[j].label+'</span>';
 break;
 }
 }
@@ -4223,6 +4642,8 @@ setTimeout(focusEndingStart, 0);
 
 // 使用光锥:重置关卡 2 状态,回到关卡 2 序幕
 function useLightcone(){
+closeExperience();
+pendingSayContinue = null;
 // 关闭失败 modal
 var overlay = document.getElementById('failOverlay');
 if(overlay) overlay.classList.remove('active');
@@ -4340,13 +4761,20 @@ if(_captureDebate) _captureDebate.classList.remove('active');
 captureDebateSteps = [];
 captureDebateStepIndex = 0;
 pendingCaptureFailure = null;
-gameState.l4Area = 'service';
+// 第四关从下车处重新出发，保留已取得的物品与实际走过的路线。
+gameState.l4Area = 'arrival';
+gameState.levelCompleted[4] = false;
+gameState.l4LampResumeOnReturn = false;
+var ending = document.getElementById('endingCreditsModal');
+if(ending && ending.parentNode) ending.remove();
+var stage = document.getElementById('nightExteriorStage');
+if(stage) stage.dataset.area = '';
 setActiveScene('nightExterior');
 refreshL4SceneObjects();
 updateL4VisualState();
-say('光锥收拢。\n\n我仍站在后勤小门外，手还没有碰到门把。');
+say('光锥收拢。\n\n我又站在火车旁。脚下是广场冰冷的石板。');
 setTimeout(function(){
-showToast('💫', '光锥穿越完成', '回到后勤小门前');
+showToast('💫', '光锥穿越完成', '回到无灯广场');
 }, 700);
 } else {
 // 关卡 0(序章)或未定义·重跳序章
@@ -4364,12 +4792,13 @@ obtainedAt:'从车窗旁边拿起来·跳到下一节车厢时顺手揣进了大
 }
 
 function syncSleeperVisuals(){
+  syncSearchSites();
   var soldier=document.querySelector('#level2Elements .soldier');
   if(soldier){
     var label=gameState.soldierDead ? '已死的士兵' : '看守的士兵';
     soldier.classList.toggle('soldier-dead',!!gameState.soldierDead);
     soldier.classList.remove('soldier-awake');
-    soldier.setAttribute('aria-label',label);
+    soldier.setAttribute('aria-label',label+(gameState.soldierKeyTaken?'，内袋已空':''));
     soldier.querySelector('.soldier-label').textContent=label;
   }
   document.getElementById('doorBuzzer').classList.toggle('screws-loosened',!!gameState.buzzerUnscrewed);
@@ -4437,7 +4866,7 @@ say('昏暗的车厢里，一个德国士兵靠在床铺旁，头垂着，像是
 if(!gameState.backpackHintShown){
 gameState.backpackHintShown = true;
 setTimeout(function(){
-showToast('🎒', '背包系统已开启', '怀表也在里面·找到的东西都可以装进背包了', 4500);
+showToast('🎒', '背包系统已开启', '怀表也在里面·找到的东西都可以装进背包了', 4500,'watch');
 }, 1000);
 }
 }, 1500);
@@ -4452,9 +4881,9 @@ if(keyInteract('士兵')) return;
 if(gameState.soldierKeyTaken){
 // 已取走钥匙·按死活区分提示语
 if(gameState.soldierDead){
-say('尸体。体温还没凉透。\n\n他脱下的军衣还挂在门边--内袋依然鼓着。');
+say('他的身体还没有凉透。我摸过的军衣内袋已经空了。');
 } else {
-say('他睡得很沉。呼吸平稳。军装在身。\n\n他脱下的军大衣在门边挂着--那里面应该装着些东西。');
+say('士兵还在熟睡。我已经掏空了他的军衣内袋。');
 }
 return;
 }
@@ -4470,7 +4899,7 @@ var body = document.getElementById('soldierModalBody');
 if(!body) return;
 var dead = !!gameState.soldierDead;
 // [v18d 新增] 按死活区分标题·死后明示这是尸体
-body.innerHTML = '<h2>'+(dead?'💀 士兵的尸体':'🪖 士兵的军衣')+'</h2>'+
+body.innerHTML = '<h2>'+(dead?'士兵的尸体':'士兵的军衣')+'</h2>'+
 '<p style="color:#8a7a6a;font-size:12px;line-height:1.6">'+(dead?'他已经不会醒了。军衣的内袋鼓鼓的,像装着什么东西。':'他睡得很沉。军衣贴身穿着--内袋鼓鼓的,像装着什么东西。\n\n动作必须很轻。')+'</p>'+
 '<div style="display:flex;flex-direction:column;gap:10px;margin:18px 0">'+
 '<button class="btn-comp" onclick="soldierChoose(\'pocket\')" style="padding:12px;font-size:14px;background:#3a2c22;border:1px solid #5a4a3a;border-radius:6px;color:#d4c5b5;cursor:pointer;font-family:Georgia,serif;text-align:left;padding-left:18px">1 察看军衣内袋</button>'+
@@ -4488,16 +4917,18 @@ if(choice!=='pocket') return;
 var body = document.getElementById('soldierModalBody');
 if(!body) return;
 var dead = !!gameState.soldierDead;
-body.innerHTML = '<h2>'+(dead?'🩸 沾血的钥匙':'🔑 黄铜钥匙')+'</h2>'+
+body.innerHTML = '<h2>'+itemArt(dead?'stained_key':'armario_key')+(dead?'沾血的钥匙':'黄铜钥匙')+'</h2>'+
 '<p style="color:#8a7a6a;font-size:12px;line-height:1.6;margin:8px 0">【工具类】</p>'+
 '<p style="color:#d4c5b5;font-size:14px;line-height:1.7;margin:12px 0">'+(dead?'一把沾血的黄铜钥匙。齿形简单，柄上的细麻绳被血浸红了一小截。':'一把黄铜钥匙。齿形简单，柄上缠着一圈细麻绳。')+'</p>'+
 '<div style="display:flex;gap:10px;margin-top:18px">'+
-'<button onclick="soldierPickup()" style="flex:1;padding:12px;background:linear-gradient(135deg,#2a1f15,#3a2a1a);border:1px solid #c8a83a;border-radius:6px;color:#c8a83a;cursor:pointer;font-family:Georgia,serif;font-size:14px;letter-spacing:1px">✋ 拾取</button>'+
+'<button onclick="soldierPickup()" style="flex:1;padding:12px;background:linear-gradient(135deg,#2a1f15,#3a2a1a);border:1px solid #c8a83a;border-radius:6px;color:#c8a83a;cursor:pointer;font-family:Georgia,serif;font-size:14px;letter-spacing:1px">拾取</button>'+
 '<button onclick="closeSoldierModal()" style="flex:1;padding:12px;background:#1a1410;border:1px solid #5a4a3a;border-radius:6px;color:#8a7a6a;cursor:pointer;font-family:Georgia,serif;font-size:14px">离开</button>'+
 '</div>';
 }
 function soldierPickup(){
+if(gameState.soldierKeyTaken) return;
 gameState.soldierKeyTaken = true;
+syncSearchSites();
 // [v18b 新增] 刺杀后搜尸·钥匙名字与描述带血·功能不变(id 仍是 armario_key)
 var dead = !!gameState.soldierDead;
 addToBackpack(getSoldierKeyItem(dead));
@@ -4570,7 +5001,7 @@ div.setAttribute('onclick', 'if(event.target===this)closeBuzzerNameplate()');
 div.innerHTML = '<div class="modal-content" style="max-width:560px;background:#1a1410;border:1px solid #c8a83a;border-radius:10px;padding:0;overflow:hidden;position:relative">'+
 '<button class="panel-close-x panel-close-absolute" onclick="closeBuzzerNameplate()" aria-label="关闭蜂鸣器铭牌">×</button>'+
 '<div style="padding:14px 18px;background:linear-gradient(180deg,#3a2a1a,#2a1a10);border-bottom:2px solid #c8a83a;display:flex;align-items:center;gap:10px">'+
-'<div style="font-size:22px">🔔</div>'+
+'<svg class="line-icon" aria-hidden="true"><use href="#etch-circuit"/></svg>'+
 '<div id="buzzerNameplateTitle" style="flex:1;padding-right:42px;color:#c8a83a;font-size:15px;letter-spacing:2px;font-family:Georgia,serif">蜂鸣器·出厂铭牌</div>'+
 '</div>'+
 '<div id="buzzerNameplateBody" style="padding:0"></div>'+
@@ -4583,7 +5014,7 @@ function renderBuzzerNameplateBody(){
 // v13q: 真实金属铭牌设计 - 1980 工业黄铜色, 浮雕字体, 螺丝, 凹刻
 var html = '<div style="padding:24px;background:#1a1410;display:flex;justify-content:center">' +
 // 铭牌主体: 黄铜金属 + 沉头螺丝 + 凹刻表 + 金属边
-'<div style="position:relative;width:340px;background:linear-gradient(180deg,#5a4a2a 0%,#7a6a3a 8%,#8a7a4a 50%,#6a5a3a 92%,#3a2a1a 100%);border-radius:4px;padding:18px 16px;box-shadow:0 8px 24px rgba(0,0,0,0.8),inset 0 0 1px 1px rgba(0,0,0,0.4);font-family:Georgia,serif">' +
+'<div class="instrument-plate" style="position:relative;width:340px;background:linear-gradient(180deg,#5a4a2a 0%,#7a6a3a 8%,#8a7a4a 50%,#6a5a3a 92%,#3a2a1a 100%);border-radius:4px;padding:18px 16px;box-shadow:0 8px 24px rgba(0,0,0,0.8),inset 0 0 1px 1px rgba(0,0,0,0.4);font-family:Georgia,serif">' +
 // 4 个沉头螺丝
 '<div style="position:absolute;top:6px;left:6px;width:8px;height:8px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#a89a6a,#3a2a1a);box-shadow:inset 0 0 1px rgba(0,0,0,0.8)"></div>' +
 '<div style="position:absolute;top:6px;right:6px;width:8px;height:8px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#a89a6a,#3a2a1a);box-shadow:inset 0 0 1px rgba(0,0,0,0.8)"></div>' +
@@ -4596,7 +5027,7 @@ var html = '<div style="padding:24px;background:#1a1410;display:flex;justify-con
 '</div>' +
 // 标题 - 凹刻
 '<div style="text-align:center;margin-bottom:10px">' +
-'<div style="display:inline-block;color:#1a0a00;font-size:14px;letter-spacing:4px;font-weight:bold;text-shadow:0 1px 0 #c8b878,0 -1px 0 #2a1a0a">⚡ SCHALTPLAN</div>' +
+'<div style="display:inline-block;color:#1a0a00;font-size:14px;letter-spacing:4px;font-weight:bold;text-shadow:0 1px 0 #c8b878,0 -1px 0 #2a1a0a">SCHALTPLAN</div>' +
 '<div style="color:#3a2a1a;font-size:9px;letter-spacing:1px;margin-top:2px">- 电路参数 -</div>' +
 '</div>' +
 // 参数表 - 凹刻效果
@@ -4687,7 +5118,7 @@ var html = '<div class="knowledge-overlay" id="circuitOverlay" role="dialog" ari
 '<div style="flex:1;min-width:0;position:relative">' +
 '<button class="panel-close-x panel-close-absolute" onclick="closeCircuitModal()" aria-label="关闭电路系统">×</button>'+
 // 顶部
-'<h2 id="circuitModalTitle" style="color:#c8a83a;text-align:center;letter-spacing:6px;margin:0 44px 6px">⚡ 电路系统</h2>'+
+'<h2 id="circuitModalTitle" style="color:#c8a83a;text-align:center;letter-spacing:6px;margin:0 44px 6px"><svg class="line-icon" aria-hidden="true"><use href="#etch-circuit"/></svg>电路系统</h2>'+
 '<div style="text-align:center;color:#8a7a6a;font-size:12px;margin-bottom:14px">- 三等车厢·控制柜 -</div>'+
 // === 上窗口:电路图 (按炫爷原图) ===
 '<div id="circuitSVGContainer" style="background:#f0e4c8;border:2px solid #4a3a1a;border-radius:6px;padding:8px;margin-bottom:10px;box-shadow:inset 0 0 20px rgba(74,58,26,0.3);text-align:center">' +
@@ -4695,14 +5126,14 @@ var html = '<div class="knowledge-overlay" id="circuitOverlay" role="dialog" ari
 '</div>'+
 // 说明文案
 '<div style="background:#2a1a10;border-left:3px solid #c8a83a;padding:10px 14px;margin-bottom:12px;border-radius:4px">' +
-'<div style="color:#c8a83a;font-size:12px;font-weight:bold;letter-spacing:1px;margin-bottom:4px">📜 开门发声系统的电路图</div>' +
+'<div style="color:#c8a83a;font-size:12px;font-weight:bold;letter-spacing:1px;margin-bottom:4px">开门发声系统的电路图</div>' +
 '<div style="color:#d4c5b5;font-size:13px;line-height:1.7;font-style:italic">门一开，右侧开关闭合，蜂鸣器便会得电。<br>图画得很乱，但线路关系还算清楚。</div>' +
 '</div>'+
 // === v13l: 下窗口 - 背包 (点开才显示物品 · 点物品 + 出现使用按钮) ===
 '<div style="background:#1a1008;border:1px solid #3a2a1a;border-radius:6px;padding:10px;margin-bottom:12px">' +
 '<div id="circuitBackpackClosed" style="text-align:center">' +
-'<div style="color:#c8a83a;font-size:12px;font-weight:bold;letter-spacing:2px;margin-bottom:8px">🎒 背包</div>' +
-'<button id="circuitOpenBackpackBtn" onclick="openCircuitBackpackPanel()" style="padding:10px 24px;background:linear-gradient(135deg,#3a2a1a,#4a3a1a);border:1px solid #c8a83a;border-radius:6px;color:#c8a83a;cursor:pointer;font-family:Georgia,serif;font-size:13px">📦 打开背包</button>' +
+'' +
+'<button id="circuitOpenBackpackBtn" onclick="openCircuitBackpackPanel()" style="padding:10px 24px;background:linear-gradient(135deg,#3a2a1a,#4a3a1a);border:1px solid #c8a83a;border-radius:6px;color:#c8a83a;cursor:pointer;font-family:Georgia,serif;font-size:13px">打开背包</button>' +
 '</div>' +
 // 物品列表区 (默认隐藏)
 '<div id="circuitBackpackItems" style="display:none;margin-top:10px"></div>' +
@@ -4715,14 +5146,14 @@ var html = '<div class="knowledge-overlay" id="circuitOverlay" role="dialog" ari
 '</div>'+
 // v13q: 右列 - 侧边小铭牌 (只在看过铭牌后出现)
 (gameState.buzzerNameplateShown ?
-'<div style="width:220px;flex-shrink:0;background:linear-gradient(180deg,#5a4a2a 0%,#7a6a3a 8%,#8a7a4a 50%,#6a5a3a 92%,#3a2a1a 100%);border-radius:4px;padding:12px 10px;box-shadow:0 4px 12px rgba(0,0,0,0.6),inset 0 0 1px 1px rgba(0,0,0,0.4);font-family:Georgia,serif;align-self:flex-start;position:sticky;top:10px">' +
+'<div class="instrument-plate" style="width:220px;flex-shrink:0;background:linear-gradient(180deg,#5a4a2a 0%,#7a6a3a 8%,#8a7a4a 50%,#6a5a3a 92%,#3a2a1a 100%);border-radius:4px;padding:12px 10px;box-shadow:0 4px 12px rgba(0,0,0,0.6),inset 0 0 1px 1px rgba(0,0,0,0.4);font-family:Georgia,serif;align-self:flex-start;position:sticky;top:10px">' +
 '<div style="position:absolute;top:4px;left:4px;width:6px;height:6px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#a89a6a,#3a2a1a)"></div>' +
 '<div style="position:absolute;top:4px;right:4px;width:6px;height:6px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#a89a6a,#3a2a1a)"></div>' +
 '<div style="position:absolute;bottom:4px;left:4px;width:6px;height:6px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#a89a6a,#3a2a1a)"></div>' +
 '<div style="position:absolute;bottom:4px;right:4px;width:6px;height:6px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#a89a6a,#3a2a1a)"></div>' +
 '<div style="text-align:center;margin-bottom:8px">' +
 '<div style="color:#1a0a00;font-size:8px;letter-spacing:3px;font-weight:bold;text-shadow:0 1px 0 #c8b878">REICHSBAHN · 1940</div>' +
-'<div style="color:#1a0a00;font-size:11px;letter-spacing:2px;font-weight:bold;margin-top:4px;text-shadow:0 1px 0 #c8b878">⚡ SCHALTPLAN</div>' +
+'<div style="color:#1a0a00;font-size:11px;letter-spacing:2px;font-weight:bold;margin-top:4px;text-shadow:0 1px 0 #c8b878">SCHALTPLAN</div>' +
 '</div>' +
 // v13s: 加大字号 + 数值用金色高亮 - 让玩家一眼看到
 '<table style="width:100%;font-size:11px;border-collapse:collapse;font-family:Georgia,serif">' +
@@ -4734,7 +5165,7 @@ var html = '<div class="knowledge-overlay" id="circuitOverlay" role="dialog" ari
 '</table>' +
 // v13r: 侧边小铭牌 - 抑制器效果用红色突出
 '<div style="margin-top:6px;padding:6px 4px;background:#3a0a0a;border:1px solid #a04040;border-radius:3px;box-shadow:inset 0 0 4px rgba(160,64,64,0.4);text-align:center">' +
-'<div style="color:#e04040;font-size:9px;font-weight:bold;letter-spacing:1px;text-shadow:0 0 3px rgba(224,64,64,0.6)">⚠ 抑制器正常工作电压 3 V</div>' +
+'<div style="color:#e04040;font-size:9px;font-weight:bold;letter-spacing:1px;text-shadow:0 0 3px rgba(224,64,64,0.6)">抑制器工作电压 3&nbsp;V</div>' +
 '<div style="color:#c83030;font-size:8px;margin-top:1px;text-shadow:0 0 2px rgba(200,48,48,0.5)">蜂鸣器锁死</div>' +
 '</div>' +
 '</div>'
@@ -4767,12 +5198,13 @@ return;
 }
 for(var i=0;i<gameState.backpack.length;i++){
 var it = gameState.backpack[i];
-var row = document.createElement('div');
+var row = document.createElement('button');
 row.className = 'circuit-bp-item';
+row.type='button';
 row.style.cssText = 'padding:8px 10px;background:#2a1a10;border:1px solid #3a2a1a;border-radius:4px;margin-bottom:6px;cursor:pointer;display:flex;align-items:center;gap:10px;transition:all .2s';
 row.setAttribute('data-it-id', it.id);
 row.innerHTML =
-'<div style="font-size:20px;line-height:1">'+it.icon+'</div>' +
+itemArt(it) +
 '<div style="flex:1">' +
 '<div style="color:#c8a83a;font-size:13px;font-weight:bold">'+it.name+'</div>' +
 '<div style="color:#8a7a6a;font-size:10px;margin-top:2px">'+it.category+'</div>' +
@@ -4816,7 +5248,7 @@ useWrap.innerHTML = '<button onclick="useCircuitItem(\'graphite\')" style="paddi
 } else {
 // 其他物品 - 显示"好像没什么用"提示
 useWrap.style.display = 'block';
-useWrap.innerHTML = '<div style="background:rgba(160,64,64,0.1);border:1px solid #5a4a3a;padding:8px 14px;border-radius:4px;color:#8a7a6a;font-size:12px;text-align:center">'+it.icon+' '+it.name+' - <span style="color:#a04040">这里用不上这个</span></div>';
+useWrap.innerHTML = '<div style="background:rgba(160,64,64,0.1);border:1px solid #5a4a3a;padding:8px 14px;border-radius:4px;color:#8a7a6a;font-size:12px;text-align:center">'+itemArt(it)+it.name+' - <span style="color:#a04040">这里用不上这个</span></div>';
 }
 }
 
@@ -4829,6 +5261,7 @@ closeCircuitModal(); // 先关电路 modal
 setTimeout(function(){
 var ov = ensureGraphiteInputModal();
 document.getElementById('graphiteInputBody').innerHTML = renderGraphiteInputBody();
+document.getElementById('graphiteInputBody').scrollTop=0;
 openPanelOverlay('graphiteInputModal');
 }, 250);
 return;
@@ -4856,12 +5289,12 @@ div.setAttribute('onclick', 'if(event.target===this)closeGraphiteInput()');
 div.innerHTML = '<div class="modal-content" style="max-width:700px;max-height:92vh;background:#1a1410;border:1px solid #c8a83a;border-radius:10px;padding:0;overflow:hidden;display:flex;flex-direction:column;position:relative">'+
 '<button class="panel-close-x panel-close-absolute" onclick="closeGraphiteInput()" aria-label="关闭石墨接入面板">×</button>'+
 '<div style="padding:12px 16px;background:linear-gradient(180deg,#3a2a1a,#2a1a10);border-bottom:2px solid #c8a83a">'+
-'<div id="graphiteInputTitle" style="padding-right:44px;color:#c8a83a;font-size:14px;letter-spacing:2px;font-family:Georgia,serif">⬛ 接入干路·填入长度</div>'+
+'<div id="graphiteInputTitle" style="padding-right:44px;color:#c8a83a;font-size:14px;letter-spacing:2px;font-family:Georgia,serif"><svg class="line-icon" aria-hidden="true"><use href="#etch-circuit"/></svg>接入干路·填入长度</div>'+
 '</div>'+
 // v13n: 顶部嵌入电路图 (供计算参考)
-'<div style="background:#f0e4c8;border:1px solid #4a3a1a;border-bottom:1px solid #c8a83a;padding:6px;text-align:center;flex-shrink:0">'+
+'<div class="graphite-diagram">'+
 '<img src="circuit_diagram_v2.jpg" alt="电路图" style="max-width:100%;max-height:200px;height:auto;display:block;margin:0 auto;border:1px solid #8a7a6a">'+
-'<div style="color:#5a4a3a;font-size:10px;margin-top:4px;font-style:italic">- 电路图 (参照计算) -</div>'+
+'<div>电路图</div>'+
 '</div>'+
 '<div id="graphiteInputBody" style="padding:16px;overflow-y:auto;flex:1;min-height:0"></div>'+
 '</div>';
@@ -4885,6 +5318,11 @@ function graphiteResistanceForLengthCm(lengthCm){
 return graphiteModel.rho * (lengthCm / 100) / graphiteModel.area;
 }
 
+function toggleGraphiteParams(control){
+var params=document.getElementById('graphiteParamBox');
+params.hidden=!params.hidden;
+control.setAttribute('aria-expanded',String(!params.hidden));
+}
 function renderGraphiteInputBody(){
 var hasPhysics = gameState.unlockedExperiences.indexOf('physics_experience')!==-1;
 // v13n: 爱因斯坦口吻介绍物理参数
@@ -4904,21 +5342,17 @@ var einsteinTip = hasPhysics ?
 '<div style="margin-top:8px;padding-top:8px;border-top:1px dashed #3a2a1a;font-size:11px;line-height:1.8;color:#8a7a6a">我还没有这块石墨的材料参数。</div>';
 var html = '<div style="margin-bottom:12px;padding:8px 10px;background:#0e0a06;border-radius:6px;border:1px solid #5a4a3a">' +
 '<div style="color:#a8b89a;font-size:12px;line-height:1.6">' +
-'把石墨作为电阻接入电路。<br/>' +
-'石墨电阻 R 遵从 <span style="color:#c8a83a;font-family:monospace">R = ρL/S</span>--调整接入长度 L.' +
+'石墨棒的电阻 <span style="color:#ebce95;font-family:monospace;white-space:nowrap">R = ρL/S</span>' +
 '</div>' +
-// v14: 能力提示 + ρ/S 表折成可折叠面板 (默认收起)
-'<div onclick="document.getElementById(\'graphiteParamBox\').style.display=document.getElementById(\'graphiteParamBox\').style.display===\'none\'?\'block\':\'none\'" '+
-'style="margin-top:6px;padding:6px 10px;background:rgba(200,168,58,.06);border:1px solid #5a4a3a;border-radius:4px;color:#c8a83a;font-size:11px;line-height:1.5;cursor:pointer;user-select:none">' +
-'✨ 物理经验 · 提供石墨物理信息 <span id="graphiteParamArrow" style="float:right">▼</span>' +
-'</div>' +
-'<div id="graphiteParamBox" style="display:none;margin-top:4px;padding:6px 10px;background:#0a0805;border:1px solid #3a2a1a;border-radius:4px">' +
+// 材料参数由物理经验提供，默认折起。
+'<button type="button" class="graphite-params" aria-expanded="false" aria-controls="graphiteParamBox" onclick="toggleGraphiteParams(this)">物理经验 · 石墨参数<span aria-hidden="true">⌄</span></button>'+
+'<div id="graphiteParamBox" hidden style="margin-top:4px;padding:6px 10px;background:#0a0805;border:1px solid #3a2a1a;border-radius:4px">' +
 einsteinTip +
 '</div>' +
 '</div>' +
 // 位置选择 A/B/C/D
 '<div style="margin-bottom:12px">' +
-'<label style="display:block;color:#c8a83a;font-size:12px;margin-bottom:6px;letter-spacing:1px">选择接入位置:</label>' +
+'<label style="display:block;color:#c8a83a;font-size:12px;margin-bottom:6px;letter-spacing:1px">接入位置</label>' +
 '<div style="display:grid;grid-template-columns:repeat(4,1fr);gap:8px">' +
 '<button id="posBtnA" onclick="selectGraphitePosition(\'A\')" style="padding:10px 0;background:#1a1008;border:1px solid #5a4a3a;border-radius:6px;color:#c8a83a;cursor:pointer;font-family:Georgia,serif;font-size:18px;font-weight:bold">A</button>' +
 '<button id="posBtnB" onclick="selectGraphitePosition(\'B\')" style="padding:10px 0;background:#1a1008;border:1px solid #5a4a3a;border-radius:6px;color:#c8a83a;cursor:pointer;font-family:Georgia,serif;font-size:18px;font-weight:bold">B</button>' +
@@ -4928,9 +5362,9 @@ einsteinTip +
 '</div>' +
 // 数字输入
 '<div style="margin-bottom:12px">' +
-'<label style="display:block;color:#c8a83a;font-size:12px;margin-bottom:6px;letter-spacing:1px">接入长度 L (厘米):</label>' +
+'<label for="graphiteInputL" style="display:block;color:#c8a83a;font-size:12px;margin-bottom:6px;letter-spacing:1px">接入长度 L</label>' +
 '<div style="display:flex;gap:8px;align-items:center">' +
-'<input type="number" id="graphiteInputL" step="0.01" min="0" max="'+graphiteModel.maxLengthCm+'" placeholder="填入长度..." style="flex:1;padding:8px;background:#0e0a06;border:1px solid #5a4a3a;border-radius:4px;color:#c8a83a;font-size:16px;font-family:monospace;text-align:center" />' +
+'<input type="number" id="graphiteInputL" inputmode="decimal" step="0.01" min="0" max="'+graphiteModel.maxLengthCm+'" placeholder="填入长度..." style="flex:1;padding:8px;background:#0e0a06;border:1px solid #5a4a3a;border-radius:4px;color:#c8a83a;font-size:16px;font-family:monospace;text-align:center" />' +
 '<span style="color:#8a7a6a;font-size:12px">cm</span>' +
 '</div>' +
 '</div>' +
@@ -5102,7 +5536,7 @@ var bootsEmpty = !!gameState.daggerTaken;
 var allEmpty = pocketLeftEmpty && pocketRightEmpty && bootsEmpty;
 if(allEmpty){
 // 全部拾取过
-content.innerHTML = '<h2>🎽 脱下的物品</h2>'+
+content.innerHTML = '<h2>脱下的物品</h2>'+
 '<p style="color:#6a5a4a;font-size:13px;line-height:1.7;margin:14px 0;text-align:center;padding:20px 0">这里已经空了。</p>'+
 '<button class="btn-comp" onclick="closeCoatModal()" style="width:100%;padding:12px;background:#2a1a10;border:1px solid #3a2a1a;border-radius:6px;color:#8a7a6a;cursor:pointer;font-family:Georgia,serif;font-size:14px">离开</button>';
 return;
@@ -5110,7 +5544,7 @@ return;
 var pocketLeftLabel = pocketLeftEmpty ? '1 左侧口袋 <span style="color:#6a5a4a;font-size:11px">(已空)</span>' : '1 察看左侧口袋';
 var pocketRightLabel = pocketRightEmpty ? '2 右侧口袋 <span style="color:#6a5a4a;font-size:11px">(已空)</span>' : '2 察看右侧口袋';
 var bootsLabel = bootsEmpty ? '3 军靴 <span style="color:#6a5a4a;font-size:11px">(已空)</span>' : '3 察看脱下的靴子';
-content.innerHTML = '<h2>🎽 脱下的物品</h2>'+
+content.innerHTML = '<h2>脱下的物品</h2>'+
 '<p style="color:#8a7a6a;font-size:12px;line-height:1.6">门边的衣帽钩上挂着一件德军军大衣,<br>地上是一双脱下的军靴。</p>'+
 '<div style="display:flex;flex-direction:column;gap:10px;margin:18px 0">'+
 '<button class="btn-comp" onclick="coatChoose(\'pocket\')" style="padding:12px;font-size:14px;background:'+(pocketLeftEmpty?'#2a1a10':'#3a2c22')+';border:1px solid '+(pocketLeftEmpty?'#3a2a1a':'#5a4a3a')+';border-radius:6px;color:'+(pocketLeftEmpty?'#5a4a3a':'#d4c5b5')+';cursor:'+(pocketLeftEmpty?'not-allowed':'pointer')+';font-family:Georgia,serif;text-align:left;padding-left:18px">'+pocketLeftLabel+'</button>'+
@@ -5170,7 +5604,7 @@ name: '德军靴刺刀',
 icon: '🗡️',
 category: '工具类',
 desc: '步兵军官标准配发。刃口锐利,柄上带着体温。',
-detail: '用布包着。有人用得很仔细。',
+detail: '我掀开包着它的旧布，露出一截冷光。',
 obtainedAt: '在脱下的军靴靴筒中发现'
 }
 };
@@ -5181,12 +5615,12 @@ var modal = document.getElementById('coatModal');
 if(!modal) return;
 var content = modal.querySelector('.modal');
 if(!content) return;
-content.innerHTML = '<h2>'+it.icon+' '+it.name+'</h2>'+
+content.innerHTML = '<h2>'+itemArt(itemId)+it.name+'</h2>'+
 '<p style="color:#8a7a6a;font-size:12px;line-height:1.6;margin:8px 0">【'+it.category+'】</p>'+
 '<p style="color:#d4c5b5;font-size:14px;line-height:1.7;margin:12px 0">'+it.desc+'</p>'+
 '<p style="color:#a8b89a;font-size:12px;line-height:1.7;padding:8px;background:rgba(200,168,58,0.05);border-left:2px solid #5a4a3a;border-radius:2px">'+it.detail+'</p>'+
 '<div style="display:flex;gap:10px;margin-top:18px">'+
-'<button onclick="coatPickup(\''+itemId+'\')" style="flex:1;padding:12px;background:linear-gradient(135deg,#2a1f15,#3a2a1a);border:1px solid #c8a83a;border-radius:6px;color:#c8a83a;cursor:pointer;font-family:Georgia,serif;font-size:14px;letter-spacing:1px">✋ 拾取</button>'+
+'<button onclick="coatPickup(\''+itemId+'\')" style="flex:1;padding:12px;background:linear-gradient(135deg,#2a1f15,#3a2a1a);border:1px solid #c8a83a;border-radius:6px;color:#c8a83a;cursor:pointer;font-family:Georgia,serif;font-size:14px;letter-spacing:1px">拾取</button>'+
 '<button onclick="closeCoatModal()" style="flex:1;padding:12px;background:#1a1410;border:1px solid #5a4a3a;border-radius:6px;color:#8a7a6a;cursor:pointer;font-family:Georgia,serif;font-size:14px">离开</button>'+
 '</div>';
 }
@@ -5251,11 +5685,12 @@ gameState.daggerTaken = true;
 gameState.bootsChecked = true;
 addToBackpack(item);
 closeCoatModal();
-say('我弯腰看那双脱下的军靴——\n\n靴筒里藏着一把<strong style="color:#c8a83a">靴刺刀</strong>。\n\n用布包着。有人用得很仔细。');
+say('我弯腰看那双脱下的军靴——\n\n靴筒里藏着一把<strong style="color:#c8a83a">靴刺刀</strong>。\n\n我把旧布裹回去，收进背包。');
 }
 }
 
 function closeCoatModal(){
+syncSearchSites();
 var modal = document.getElementById('coatModal');
 if(modal) modal.classList.remove('active');
 }
@@ -5308,9 +5743,15 @@ unlockKnowledge('directed_light_path');
 }
 }
 
+function etching(entry){
+  var keys={physics_experience:'atom',lightcone:'hourglass',future_skip:'skip',cold_mind:'snow',brave_soul:'shield',
+    keen_observer:'eye',citizen_of_nowhere:'world',fearful_heart:'heart',any_cost:'flame',visual_ranging:'eye',
+    reference_frame:'compass',speed_displacement:'lines','光学':'lens','电学':'circuit','核物理':'atom'};
+  return '<svg class="line-icon" aria-hidden="true"><use href="#etch-'+(keys[entry.id]||keys[entry.category]||'star')+'"/></svg>';
+}
+
 function renderKnowledge(){
 var c=document.getElementById('knowledgeEntries');c.innerHTML='';
-_openEntry = null;
 // 按 category 分组
 var groups = {};
 for(var i=0;i<knowledge.length;i++){
@@ -5324,13 +5765,13 @@ var renderedIndex = 0;
 for(var cat in groups){
 var title = document.createElement('div');
 title.className = 'knowledge-category-title' + (firstGroup ? ' first' : '');
-title.textContent = '【' + cat + '】';
+title.textContent = cat;
 c.appendChild(title);
 firstGroup = false;
 for(var j=0;j<groups[cat].length;j++){
 var i = groups[cat][j];
 var e=document.createElement('div');e.className='knowledge-entry';
-e.innerHTML='<div class="knowledge-entry-header" onclick="toggleKnowledgeEntry('+renderedIndex+')"><span><span class="icon">'+knowledge[i].icon+'</span><span class="label">'+knowledge[i].label+'</span></span><span class="arrow">▼</span></div><div class="knowledge-entry-body">'+knowledge[i].body+'</div>';
+e.innerHTML='<button type="button" aria-expanded="false" class="knowledge-entry-header" onclick="toggleKnowledgeEntry('+renderedIndex+')"><span><span class="icon">'+etching(knowledge[i])+'</span><span class="label">'+knowledge[i].label+'</span></span><span class="arrow" aria-hidden="true">⌄</span></button><div class="knowledge-entry-body">'+knowledge[i].body+'</div>';
 c.appendChild(e);
 renderedIndex++;
 }
@@ -5355,6 +5796,30 @@ openPanelOverlay('infoOverlay');
 function closeInfo(){closePanelOverlay('infoOverlay');}
 
 // ========== 背包系统 ==========
+// 物品的图与状态在这里统一映射，背包、检查、拾取和合成共用。
+var artAtlas = {
+  essentials:['watch','memo','pencil','graphite','armario_key','stained_key','military_transfer_file','equipment_procurement_list','procurement_list'],
+  optics:['reading_glasses','myopia_glasses','convex_lens','concave_lens','reading_frame','myopia_frame','headlamp_reflector','brass_focus_rail','discarded_kerosene_lamp'],
+  outfits:['escort_uniform','motorcycle_uniform','cleaning_uniform','kerosene_lamp_low','kerosene_lamp_full','rail_kerosene_lamp','reflector_kerosene_lamp','optical_component','optical_kerosene_lamp']
+};
+function itemArt(item){
+  var id = typeof item==='string' ? item : item.id;
+  if(id==='armario_key' && /血/.test(item.name||'')) id='stained_key';
+  if(id==='dagger'){
+    var stain=/血/.test(item.name||'')?'<use href="#boot-knife-stain"></use>':'';
+    return '<span class="item-art boot-knife" aria-hidden="true"><svg viewBox="0 0 100 100"><use href="#boot-knife"></use>'+stain+'</svg></span>';
+  }
+  var lens = id==='adjustable_kerosene_lamp' ? gameState.l4LensInstalled : '';
+  if(id==='adjustable_kerosene_lamp') id='optical_kerosene_lamp';
+  for(var sheet in artAtlas){
+    var slot=artAtlas[sheet].indexOf(id);
+    if(slot<0) continue;
+    return '<span class="item-art sheet-'+sheet+'" style="background-position:'+((slot%3)*50)+'% '+(Math.floor(slot/3)*50)+'%" aria-hidden="true">'+
+      (lens?'<i class="mounted-lens '+lens+'"></i>':'')+'</span>';
+  }
+  return '<span aria-hidden="true" class="item-art">'+(item.icon||'◇')+'</span>';
+}
+
 function normalizeBackpackCategory(item){
 var original = item.category || '';
 if(original === '服装' || item.id === 'cleaning_uniform' || item.id === 'motorcycle_uniform') return '服装';
@@ -5375,7 +5840,7 @@ category:normalizeBackpackCategory(item), desc:item.desc,
 pages:item.pages || null,    // v14: 备忘录等长文本用 pages 数组
 obtainedAt:item.obtainedAt || '', isNew:true
 });
-if(!silent) showToast(item.icon, '已放入背包', item.name);
+if(!silent) showToast(item.icon, '已放入背包', item.name, 2500, item);
 return true;
 }
 
@@ -5402,6 +5867,7 @@ var label = outfit === 'cleaning' ? '清洁工作服' : outfit === 'motorcycle' 
 figure.dataset.outfit = outfit;
 figure.setAttribute('aria-label','爱因斯坦穿着'+label);
 name.textContent = label;
+document.getElementById('equippedArt').innerHTML = itemArt(outfit==='default'?'escort_uniform':outfit+'_uniform');
 }
 
 function renderBackpack(){
@@ -5426,17 +5892,17 @@ for(var c in groups){
 var btn = document.createElement('button');
 btn.className = 'backpack-cat';
 var newCount = groups[c].filter(function(item){return item.isNew;}).length;
-btn.innerHTML = c + ' ('+groups[c].length+')' + (newCount ? '<small style="display:block;color:#d8b84c;white-space:nowrap">新 '+newCount+'</small>' : '');
-btn.style.cssText = 'min-height:44px;padding:8px 6px;background:'+(c===backpackCurrentCategory?'#3a2c22':'transparent')+';border:0;border-radius:4px;cursor:pointer;font-family:var(--font-story);font-size:12px;color:'+(c===backpackCurrentCategory?'#c8a83a':'#8a7a6a')+';text-align:center';
+btn.innerHTML = '<span>'+c+'</span><b>'+groups[c].length+'</b>'+(newCount?'<small>新 '+newCount+'</small>':'');
+btn.setAttribute('aria-pressed',String(c===backpackCurrentCategory));
 btn.dataset.cat = c;
 btn.onclick = (function(catName, btnEl){
 return function(){
 backpackCurrentCategory = catName;
 backpackCurrentPage = 0;
 document.querySelectorAll('.backpack-cat').forEach(function(b){
-b.style.background='transparent';b.style.color='#8a7a6a';
+b.setAttribute('aria-pressed','false');
 });
-btnEl.style.background='#3a2c22';btnEl.style.color='#c8a83a';
+btnEl.setAttribute('aria-pressed','true');
 // 渲染该分类物品列表(不展开详情)
 renderBackpackList(catName,0);
 };
@@ -5451,6 +5917,7 @@ function renderBackpackList(catName,page){
 var items = document.getElementById('backpackItems');
 if(!items) return;
 items.innerHTML = '';
+items.scrollTop=0;
 // 重新按 category 取物品
 var list = gameState.backpack.filter(function(b){ return normalizeBackpackCategory(b)===catName; });
 backpackCurrentCategory = catName;
@@ -5468,13 +5935,9 @@ var row = document.createElement('button');
 row.type = 'button';
 row.className = 'backpack-item-row';
 row.dataset.itemId = it.id;
-row.style.cssText = 'width:100%;padding:10px;background:#2a1a10;border:1px solid #3a2a1a;border-radius:6px;display:flex;gap:10px;align-items:center;text-align:left;font-family:var(--font-story);cursor:pointer;transition:all .2s';
-row.innerHTML = '<div style="font-size:24px;line-height:1">'+it.icon+'</div>'
-+'<div style="flex:1;color:#c8a83a;font-size:13px;font-weight:bold;letter-spacing:1px">'+it.name+'</div>'
+row.innerHTML = itemArt(it)+'<span class="bag-name">'+it.name+'</span>'
 +(it.isNew?'<span class="backpack-new-badge">新获得</span>':'')
-+'<div style="color:#8a7a6a;font-size:11px">查看 ›</div>';
-row.onmouseover = function(){ this.style.background='#3a2a1a'; this.style.borderColor='#5a4a3a'; };
-row.onmouseout = function(){ this.style.background='#2a1a10'; this.style.borderColor='#3a2a1a'; };
++'<span class="inspect-arrow" aria-hidden="true">›</span>';
 row.onclick = (function(item){ return function(){ showBackpackItem(item); }; })(it);
 items.appendChild(row);
 }
@@ -5509,7 +5972,17 @@ if(rows[i].dataset.itemId===itemId){rows[i].focus();break;}
 function showBackpackItem(it, forceReader, markViewed){
 var items = document.getElementById('backpackItems');
 if(!items) return;
-if(markViewed!==false) it.isNew = false;
+items.scrollTop=0;
+if(markViewed!==false && it.isNew){
+  it.isNew=false;
+  var catBtn=document.querySelector('.backpack-cat[data-cat="'+normalizeBackpackCategory(it)+'"]');
+  var counter=catBtn && catBtn.querySelector('small');
+  if(counter){
+    var unread=gameState.backpack.filter(function(b){return b.isNew && normalizeBackpackCategory(b)===normalizeBackpackCategory(it);}).length;
+    if(unread) counter.textContent='新 '+unread;
+    else counter.remove();
+  }
+}
 var itemCategory = normalizeBackpackCategory(it);
 var categoryItems = gameState.backpack.filter(function(b){return normalizeBackpackCategory(b)===itemCategory;});
 var itemIndex = categoryItems.findIndex(function(b){return b.id===it.id;});
@@ -5544,9 +6017,8 @@ descHtml = '<div style="color:#d4c5b5;font-size:13px;line-height:1.7;margin-bott
 '<div style="margin-top:10px;padding:10px;background:rgba(200,168,58,0.06);border:1px solid #5a4a3a;border-radius:6px"><strong style="color:#c8a83a">【物理经验】</strong><br/>· 电阻率 ρ = 10<sup>-5</sup> Ω·m<br/>· 横截面积 S = 10<sup>-8</sup> m<sup>2</sup><br/>· 电阻关系：R = ρL/S<br/>· 公式中的长度 L 使用 m；从 cm 代入时需先除以 100。</div>' : '')
 +'</div>';
 }
-items.innerHTML = '<div style="padding:14px;background:#2a1a10;border:1px solid #c8a83a;border-radius:6px">'+
-'<div style="display:flex;align-items:center;gap:12px;margin-bottom:12px;padding-bottom:10px;border-bottom:1px solid #3a2a1a">'+
-'<div style="font-size:32px;line-height:1">'+it.icon+'</div>'+
+items.innerHTML = '<div class="item-detail">'+
+'<div class="item-detail-head">'+itemArt(it)+
 '<div style="flex:1">'+
 '<div style="color:#c8a83a;font-size:15px;font-weight:bold;letter-spacing:1px">'+it.name+'</div>'+
 '<div style="color:#8a7a6a;font-size:11px;margin-top:2px">【'+itemCategory+'】</div>'+
@@ -5555,8 +6027,8 @@ items.innerHTML = '<div style="padding:14px;background:#2a1a10;border:1px solid 
 '</div>'+
 descHtml+
 pageNav+
-(it.obtainedAt?'<div style="color:#5a4a3a;font-size:10px;margin-top:8px;padding-top:8px;border-top:1px dashed #3a2a1a;font-style:italic">📍 '+it.obtainedAt+'</div>':'')+
-'<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px">'+buttons+'</div>'+
+(it.obtainedAt?'<div class="item-source">'+it.obtainedAt+'</div>':'')+
+'<div class="item-actions">'+buttons+'</div>'+
 '</div>';
 // 初始化页码状态:更新按钮可用性
 if(it.pages && it.pages.length > 0 && forceReader) memoUpdateNav();
@@ -5593,6 +6065,10 @@ if(next) next.disabled = (window.__memoPage >= total);
 }
 
 // 根据物品 ID 与状态生成背包操作按钮
+// 只要灯体仍在就能照明。反光碗和导轨不改变近光的通行权限。
+function isKeroseneLamp(id){
+return ['kerosene_lamp_low','kerosene_lamp_full','rail_kerosene_lamp','reflector_kerosene_lamp','optical_kerosene_lamp','adjustable_kerosene_lamp'].indexOf(id)!==-1;
+}
 function buildBackpackButtons(it){
 var id = it.id;
 var btns = '';
@@ -5604,24 +6080,24 @@ if(id === 'memo' || id === 'military_transfer_file' || id === 'procurement_list'
 var memoIdx = -1;
 for(var mi=0;mi<gameState.backpack.length;mi++){ if(gameState.backpack[mi].id===id){ memoIdx=mi; break; } }
 if(memoIdx >= 0){
-btns += '<button onclick="showBackpackItem(gameState.backpack['+memoIdx+'],true)" style="'+btnStyle+'background:'+darkGold+';border:1px solid '+gold+';color:'+gold+'">📖 阅读</button>';
+btns += '<button onclick="showBackpackItem(gameState.backpack['+memoIdx+'],true)" style="'+btnStyle+'background:'+darkGold+';border:1px solid '+gold+';color:'+gold+'">阅读</button>';
 }
 }
 // 刺刀
 if(id === 'dagger' && gameState.level === 2){
-btns += '<button onclick="useBackpackItem(\'dagger\')" style="'+btnStyle+'background:'+darkGold+';border:1px solid '+gold+';color:'+gold+'">🗡️ 使用</button>';
+btns += '<button onclick="useBackpackItem(\'dagger\')" style="'+btnStyle+'background:'+darkGold+';border:1px solid '+gold+';color:'+gold+'">使用</button>';
 }
 // [v17 新增] 军衣柜钥匙·使用
 if(id === 'armario_key'){
-btns += '<button onclick="useBackpackItem(\'armario_key\')" style="'+btnStyle+'background:'+darkGold+';border:1px solid '+gold+';color:'+gold+'">🔑 使用</button>';
+btns += '<button onclick="useBackpackItem(\'armario_key\')" style="'+btnStyle+'background:'+darkGold+';border:1px solid '+gold+';color:'+gold+'">使用</button>';
 }
 // 怀表(完好状态)- v9:仅保留看时间功能
 if(id === 'watch'){
-btns += '<button onclick="useBackpackItem(\'watch\')" style="'+btnStyle+'background:'+darkGold+';border:1px solid '+gold+';color:'+gold+'">⏱️ 使用</button>';
+btns += '<button onclick="useBackpackItem(\'watch\')" style="'+btnStyle+'background:'+darkGold+';border:1px solid '+gold+';color:'+gold+'">使用</button>';
 }
 // [v10 新增] 铅笔·分解出石墨
 if(id === 'pencil' && !gameState.pencilDissected){
-btns += '<button onclick="useBackpackItem(\'pencil_dissect\')" style="'+btnStyle+'background:transparent;border:1px solid #8a6a3a;color:#c8a878">🔧 分解</button>';
+btns += '<button onclick="useBackpackItem(\'pencil_dissect\')" style="'+btnStyle+'background:transparent;border:1px solid #8a6a3a;color:#c8a878">分解</button>';
 }
 if(id === 'pencil' && gameState.pencilDissected){
 btns += '<div style="font-size:11px;color:#8a7a6a;font-style:italic;align-self:center">已拆解·石墨在另一格</div>';
@@ -5632,7 +6108,7 @@ if(id === 'graphite'){
 if(gameState.circuitRSet){
 btns += '<div style="font-size:11px;color:#8a7a6a;font-style:italic;align-self:center">已接入电路·R_s = '+(gameState.customR||0).toFixed(1)+' Ω</div>';
 } else {
-btns += '<button onclick="useBackpackItem(\'graphite\')" style="'+btnStyle+'background:'+darkGold+';border:1px solid '+gold+';color:'+gold+'">🧪 使用</button>';
+btns += '<button onclick="useBackpackItem(\'graphite\')" style="'+btnStyle+'background:'+darkGold+';border:1px solid '+gold+';color:'+gold+'">使用</button>';
 }
 }
 if(id === 'reading_glasses'){
@@ -5641,18 +6117,11 @@ btns += '<button onclick="disassembleGlasses(\'reading\')" style="'+btnStyle+'ba
 if(id === 'myopia_glasses'){
 btns += '<button onclick="disassembleGlasses(\'myopia\')" style="'+btnStyle+'background:transparent;border:1px solid #8a6a3a;color:#c8a878">拆开镜片</button>';
 }
-if(id === 'kerosene_lamp_low'){
-btns += '<button onclick="useBackpackItem(\'kerosene_lamp_low\')" style="'+btnStyle+'background:'+darkGold+';border:1px solid '+gold+';color:'+gold+'">使用</button>';
-}
-if(id === 'kerosene_lamp_full'){
-btns += '<button onclick="useBackpackItem(\'kerosene_lamp_full\')" style="'+btnStyle+'background:'+darkGold+';border:1px solid '+gold+';color:'+gold+'">使用</button>';
-}
-if(id === 'optical_kerosene_lamp'){
+if(isKeroseneLamp(id)){
+btns += '<button onclick="useBackpackItem(\''+id+'\')" style="'+btnStyle+'background:'+darkGold+';border:1px solid '+gold+';color:'+gold+'">使用</button>';
+if(id === 'optical_kerosene_lamp' || id === 'adjustable_kerosene_lamp'){
 btns += '<button onclick="openOpticalLampModal()" style="'+btnStyle+'background:transparent;border:1px solid #8a6a3a;color:#c8a878">调节光路</button>';
 }
-if(id === 'adjustable_kerosene_lamp'){
-btns += '<button onclick="useBackpackItem(\'adjustable_kerosene_lamp\')" style="'+btnStyle+'background:'+darkGold+';border:1px solid '+gold+';color:'+gold+'">使用</button>';
-btns += '<button onclick="openOpticalLampModal()" style="'+btnStyle+'background:transparent;border:1px solid #8a6a3a;color:#c8a878">调节光路</button>';
 }
 if(id === 'escort_uniform'){
 if(!gameState.l4CleaningUniformWorn && !gameState.l4MotorcycleUniformWorn) btns += '<div style="font-size:11px;color:#a8b89a;font-style:italic;align-self:center">已换上</div>';
@@ -5701,7 +6170,7 @@ closeBackpack();
 activateKeyMode();
 return;
 }
-if(itemId === 'kerosene_lamp_low' || itemId === 'kerosene_lamp_full' || itemId === 'adjustable_kerosene_lamp'){
+if(isKeroseneLamp(itemId)){
 closeBackpack();
 activateL4LampMode(itemId);
 return;
@@ -5711,7 +6180,7 @@ gameState.l4CleaningUniformWorn = false;
 gameState.l4MotorcycleUniformWorn = false;
 renderEinsteinPortrait();
 showBackpackItem(gameState.backpack.find(function(item){return item.id === 'escort_uniform';}), false, false);
-showToast('🧥', '换回了「押运囚服」', '旧大衣仍在身上');
+showToast('🧥', '换回了「押运囚服」', '旧大衣仍在身上',2500,itemId);
 say('我脱下罩在外面的衣服，露出押运时穿的旧大衣。');
 return;
 }
@@ -5720,7 +6189,7 @@ gameState.l4CleaningUniformWorn = true;
 gameState.l4MotorcycleUniformWorn = false;
 renderEinsteinPortrait();
 showBackpackItem(gameState.backpack.find(function(item){return item.id === 'cleaning_uniform';}), false, false);
-showToast('🧥', '换上了「清洁工作服」', '灰帽压住了白发');
+showToast('🧥', '换上了「清洁工作服」', '灰帽压住了白发',2500,itemId);
 say('我把工作服套在大衣外，白发收进灰帽，用旧布巾遮住口鼻。\n\n消毒水、煤灰和血的气味贴着脸。胸前只有编号，没有名字。');
 return;
 }
@@ -5729,7 +6198,7 @@ gameState.l4MotorcycleUniformWorn = true;
 gameState.l4CleaningUniformWorn = false;
 renderEinsteinPortrait();
 showBackpackItem(gameState.backpack.find(function(item){return item.id === 'motorcycle_uniform';}), false, false);
-showToast('🧥', '换上了「摩托服」', '皮革挡住了夜风');
+showToast('🧥', '换上了「摩托服」', '皮革挡住了夜风',2500,itemId);
 say('我把沉重的摩托服罩在大衣外。皮革挡住了风，也让我的动作变得迟缓。');
 return;
 }
@@ -5753,7 +6222,7 @@ addToBackpack(getGraphiteItem());
 closeBackpack();
 say('用指甲刮开木质笔杆。\n\n里面露出一截黑亮的纯石墨棒。\n\n截面很细。\n\n<em style="color:#a8b89a">石墨是<strong style="color:#c8a83a">导体</strong>。电阻不低也不高--介于金属和绝缘体之间。</em>\n\n<em style="color:#a8b89a">遵从 <strong style="color:#c8a83a">R = ρL/S</strong>--长度越长,电阻越大;截面积越大,电阻越小。</em>');
 setTimeout(function(){
-showToast('🎒', '背包里有新物品', '石墨棒 · 可作电阻材料');
+showToast('🎒', '背包里有新物品', '石墨棒 · 可作电阻材料',2500,'graphite');
 }, 3500);
 unlockKnowledge('resistivity_formula');
 }
@@ -5798,7 +6267,7 @@ function showObtainedItemSequence(items){
 for(var i=0;i<items.length;i++){
 (function(item, index){
 setTimeout(function(){
-showToast(item.icon, '获得了「'+item.name+'」', item.category, index === items.length - 1 ? 2500 : 1700);
+showToast(item.icon, '获得了「'+item.name+'」', item.category, index === items.length - 1 ? 2500 : 1700, item);
 }, index * 1900);
 })(items[i], i);
 }
@@ -5886,12 +6355,16 @@ var chosen = gameState.backpack.find(function(item){return item.id===craftingSel
 if(!chosen) continue;
 var chip = document.createElement('span');
 chip.className = 'crafting-chip';
-chip.textContent = chosen.icon+' '+chosen.name;
+chip.innerHTML = itemArt(chosen)+chosen.name;
 selection.appendChild(chip);
 }
 }
 list.innerHTML = '';
 pageNav.innerHTML = '';
+if(list.dataset.page!==String(craftingCurrentPage)){
+  list.scrollTop=0;
+  list.dataset.page=String(craftingCurrentPage);
+}
 var tools = gameState.backpack.filter(function(item){return normalizeBackpackCategory(item)==='工具类';});
 if(!tools.length){
 list.innerHTML = '<div class="crafting-selection-empty" style="padding:24px 0">背包里没有可以尝试组合的物品。</div>';
@@ -5905,7 +6378,7 @@ var button = document.createElement('button');
 button.className = 'crafting-item'+(craftingSelection.indexOf(item.id)!==-1?' selected':'');
 button.dataset.itemId = item.id;
 button.setAttribute('aria-pressed',craftingSelection.indexOf(item.id)!==-1?'true':'false');
-button.innerHTML = '<span class="crafting-item-icon">'+item.icon+'</span><span class="crafting-item-name">'+item.name+'</span>'+(item.isNew?'<span class="backpack-new-badge">新获得</span>':'');
+button.innerHTML = itemArt(item)+'<span class="crafting-item-name">'+item.name+'</span>'+(item.isNew?'<span class="backpack-new-badge">新获得</span>':'');
 button.onclick = (function(id){return function(){toggleCraftingItem(id);};})(item.id);
 list.appendChild(button);
 }
@@ -5975,7 +6448,7 @@ closeCrafting();
 renderBackpack();
 var productItem = gameState.backpack.find(function(item){return item.id===recipe.product.id;});
 if(productItem) showBackpackItem(productItem,false,false);
-showToast(recipe.product.icon,'获得了「'+recipe.product.name+'」','合成成功');
+showToast(recipe.product.icon,'获得了「'+recipe.product.name+'」','合成成功',2500,recipe.product);
 if(gameState.level===4) updateL4VisualState();
 }
 
@@ -6006,7 +6479,7 @@ l4OpticalLensPickerOpen = false;
 l4OpticalLensSelected = true;
 unlockKnowledge(lens==='convex'?'convex_lens_light':'concave_lens_light');
 say('我把镜片固定在细金属架上，再卡进导轨的滑座。\n\n光穿过镜片，形状立刻变了。');
-showToast(lamp.icon,'获得了「'+lamp.name+'」',lens==='convex'?'已安装凸透镜':'已安装凹透镜');
+showToast(lamp.icon,'获得了「'+lamp.name+'」',lens==='convex'?'已安装凸透镜':'已安装凹透镜',2500,lamp);
 renderBackpack();
 renderOpticalLampModal();
 updateL4VisualState();
@@ -6040,7 +6513,7 @@ var controls = document.getElementById('opticalLampControls');
 var lensEl = document.getElementById('opticalBenchLens');
 var beam = document.getElementById('opticalBenchBeam');
 if(!text || !controls || !lensEl || !beam) return;
-if(title) title.textContent = lens ? '◉ 可调式煤油探灯' : '◉ 煤油探灯';
+if(title) title.textContent = lens ? '可调式煤油探灯' : '煤油探灯';
 lensEl.style.left = (31 + step * 8) + '%';
 lensEl.classList.toggle('concave',lens === 'concave');
 lensEl.style.display = lens ? 'block' : 'none';
@@ -6073,8 +6546,8 @@ if(l4OpticalLensPickerOpen){
 html += '<div style="color:#c8a83a;text-align:left;font-size:13px;padding:2px 4px">滑座与背包里的镜片</div>';
 var convexAvailable = lens==='convex' || (hasBackpackItem('convex_lens') && hasBackpackItem('reading_frame'));
 var concaveAvailable = lens==='concave' || (hasBackpackItem('concave_lens') && hasBackpackItem('myopia_frame'));
-if(convexAvailable) html += '<button class="ui-choice-btn" onclick="selectL4Lens(\'convex\')">🔍 凸透镜'+(lens==='convex'?' · 已装在滑座上':'')+'</button>';
-if(concaveAvailable) html += '<button class="ui-choice-btn" onclick="selectL4Lens(\'concave\')">🔎 凹透镜'+(lens==='concave'?' · 已装在滑座上':'')+'</button>';
+if(convexAvailable) html += '<button class="ui-choice-btn" onclick="selectL4Lens(\'convex\')">'+itemArt('convex_lens')+'凸透镜'+(lens==='convex'?' · 已装在滑座上':'')+'</button>';
+if(concaveAvailable) html += '<button class="ui-choice-btn" onclick="selectL4Lens(\'concave\')">'+itemArt('concave_lens')+'凹透镜'+(lens==='concave'?' · 已装在滑座上':'')+'</button>';
 if(!convexAvailable && !concaveAvailable) html += '<div style="color:#b8a99a;text-align:left;font-size:13px;padding:4px">我在背包里找不到可以装进滑座的完整镜片。</div>';
 html += '<button class="ui-choice-btn secondary optical-move-btn" onclick="l4OpticalLensPickerOpen=false;renderOpticalLampModal()">← 返回探灯</button>';
 }else{
@@ -6119,7 +6592,7 @@ unlockKnowledge(lens === 'convex' ? 'convex_lens_light' : 'concave_lens_light');
 renderBackpack();
 renderOpticalLampModal();
 updateL4VisualState();
-showToast(nextParts.lens.icon,'换上了「'+nextParts.lens.name+'」','光路已经改变');
+showToast(nextParts.lens.icon,'换上了「'+nextParts.lens.name+'」','光路已经改变',2500,nextParts.lens);
 }
 
 function adjustL4Focus(delta){
@@ -6180,7 +6653,8 @@ hideBackpackUseHint();
 var el = document.createElement('div');
 el.className = 'backpack-use-hint';
 el.id = 'backpackUseHint';
-el.textContent = icon + ' ' + itemName + '已选中 · 点击场景物品使用 · 点击空白取消';
+var item=gameState.backpack.find(function(b){return b.icon===icon || b.name.indexOf(itemName)!==-1;});
+el.innerHTML=(item?itemArt(item):icon)+' '+itemName+'已选中 · 点击场景物品使用 · 点击空白取消';
 document.body.appendChild(el);
 backpackUseHintEl = el;
 }
@@ -6440,8 +6914,15 @@ if(isFirstExperience) setTimeout(function(){ showToast('✦', '右上角「能�
 }
 }
 var toastTimer=null;
-function showToast(icon, text, sub, duration){
-document.getElementById('toastIcon').textContent=icon;
+function showToast(icon, text, sub, duration, item){
+var badge=document.getElementById('toastIcon');
+if(!item && (icon==='🔑' || icon==='🗡️' || icon==='🏮')){
+  item=gameState.backpack.find(function(b){return icon==='🏮'?isKeroseneLamp(b.id):b.id===(icon==='🔑'?'armario_key':'dagger');});
+}
+var entry=!item && knowledge.concat(experiences,personalities).find(function(t){return t.icon===icon;});
+if(item) badge.innerHTML=itemArt(item);
+else if(entry) badge.innerHTML=etching(entry);
+else badge.textContent=icon;
 document.getElementById('toastText').textContent=text;
 document.getElementById('toastSub').textContent=sub||'';
 var t=document.getElementById('toast');
@@ -6459,9 +6940,9 @@ if(gameState.unlockedExperiences.indexOf(experiences[i].id)===-1) continue;
 shown++;
 var e=document.createElement('div');e.className='knowledge-entry';
 e.style.borderColor='#6a5a3a';
-var cap = experiences[i].capability ? '<p style="color:#c8a83a;font-weight:bold;font-size:14px;margin-bottom:12px;padding:6px 10px;background:rgba(200,168,58,0.08);border-radius:4px">✨ ' + experiences[i].capability + '</p>' : '';
+var cap = experiences[i].capability ? '<p style="color:#c8a83a;font-weight:bold;font-size:14px;margin-bottom:12px;padding:6px 10px;background:rgba(200,168,58,0.08);border-radius:4px">' + experiences[i].capability + '</p>' : '';
 var devOptions = experiences[i].id === 'future_skip' ? '<label style="display:flex;align-items:center;gap:10px;padding:12px;margin:8px 0;border:1px solid #5a4a3a;border-radius:6px;color:#d4c5b5;font-size:13px;cursor:pointer"><input type="checkbox" style="width:18px;height:18px;accent-color:#c8a83a" '+(devJumpAutoItems?'checked ':'')+'onchange="devJumpAutoItems=this.checked">穿越时自动补齐前几关的道具</label><p style="color:#8a7a6a;font-size:12px">只在内部跳关时生效；当前关卡的物品仍需自己拾取。</p>' : '';
-e.innerHTML='<div class="knowledge-entry-header"><span><span class="icon">'+experiences[i].icon+'</span><span class="label" style="color:#c8a83a">'+experiences[i].label+'</span></span><span class="arrow">▼</span></div><div class="knowledge-entry-body">'+cap+experiences[i].body+devOptions+'</div>';
+e.innerHTML='<button type="button" aria-expanded="false" class="knowledge-entry-header"><span><span class="icon">'+etching(experiences[i])+'</span><span class="label" style="color:#c8a83a">'+experiences[i].label+'</span></span><span class="arrow" aria-hidden="true">⌄</span></button><div class="knowledge-entry-body">'+cap+experiences[i].body+devOptions+'</div>';
 (function(idx){e.querySelector('.knowledge-entry-header').onclick=function(){toggleExpEntry(idx);};})(rIdx);
 c.appendChild(e);
 rIdx++;
@@ -6471,13 +6952,19 @@ c.innerHTML='<p style="text-align:center;color:#6a5a4a;padding:30px 0;font-size:
 }
 }
 
-var _openExp=null;
 var devJumpAutoItems = true;
+function toggleRecord(entries,idx){
+if(!entries[idx]) return;
+var expanded=!entries[idx].classList.contains('open');
+entries.forEach(function(entry,index){
+  var current=index===idx && expanded;
+  entry.classList.toggle('open',current);
+  entry.querySelector('.knowledge-entry-header').setAttribute('aria-expanded',String(current));
+});
+}
 function toggleExpEntry(idx){
 var entries=document.querySelectorAll('#experienceEntries .knowledge-entry');
-if(_openExp!==null&&_openExp!==idx){entries[_openExp].classList.remove('open');}
-if(entries[idx].classList.contains('open')){entries[idx].classList.remove('open');_openExp=null;}
-else{entries[idx].classList.add('open');_openExp=idx;}
+toggleRecord(entries,idx);
 }
 
 function toggleExperience(){
@@ -6522,10 +7009,12 @@ gameState.l3ReadingGlassesTaken = true;
 gameState.l3MyopiaGlassesTaken = true;
 gameState.l3CabinetFileTaken = true;
 }
+syncSearchSites();
 return added;
 }
 
 function clearDevJumpTransient(){
+pendingSayContinue=null;
 if(gameState._l3BroadcastTimer){ clearTimeout(gameState._l3BroadcastTimer); gameState._l3BroadcastTimer = null; }
 if(gameState._l3PreSearchTimer){ clearTimeout(gameState._l3PreSearchTimer); gameState._l3PreSearchTimer = null; }
 if(gameState._l3HidingTimer){ clearTimeout(gameState._l3HidingTimer); gameState._l3HidingTimer = null; }
@@ -6758,8 +7247,8 @@ if(gameState.unlockedPersonalities.indexOf(personalities[i].id)===-1) continue;
 shown++;
 var e=document.createElement('div');e.className='knowledge-entry';
 e.style.borderColor='#4a6a5a';
-var cap = personalities[i].capability ? '<p style="color:#8ac8a8;font-weight:bold;font-size:14px;margin-bottom:12px;padding:6px 10px;background:rgba(138,200,168,0.08);border-radius:4px">✨ ' + personalities[i].capability + '</p>' : '';
-e.innerHTML='<div class="knowledge-entry-header"><span><span class="icon">'+personalities[i].icon+'</span><span class="label" style="color:#8ac8a8">'+personalities[i].label+'</span></span><span class="arrow">▼</span></div><div class="knowledge-entry-body">'+cap+personalities[i].body+'</div>';
+var cap = personalities[i].capability ? '<p style="color:#8ac8a8;font-weight:bold;font-size:14px;margin-bottom:12px;padding:6px 10px;background:rgba(138,200,168,0.08);border-radius:4px">' + personalities[i].capability + '</p>' : '';
+e.innerHTML='<button type="button" aria-expanded="false" class="knowledge-entry-header"><span><span class="icon">'+etching(personalities[i])+'</span><span class="label" style="color:#8ac8a8">'+personalities[i].label+'</span></span><span class="arrow" aria-hidden="true">⌄</span></button><div class="knowledge-entry-body">'+cap+personalities[i].body+'</div>';
 (function(idx){e.querySelector('.knowledge-entry-header').onclick=function(){togglePersonalityEntry(idx);};})(rIdx);
 c.appendChild(e);
 rIdx++;
@@ -6769,20 +7258,9 @@ c.innerHTML='<p style="text-align:center;color:#6a8a7a;padding:30px 0;font-size:
 }
 }
 
-var _openPers = null;
 function togglePersonalityEntry(idx){
 var entries=document.querySelectorAll('#personalityEntries .knowledge-entry');
-if(!entries[idx]) return;
-if(_openPers!==null && _openPers!==idx){
-if(entries[_openPers]) entries[_openPers].classList.remove('open');
-}
-if(entries[idx].classList.contains('open')){
-entries[idx].classList.remove('open');
-_openPers = null;
-}else{
-entries[idx].classList.add('open');
-_openPers = idx;
-}
+toggleRecord(entries,idx);
 }
 
 function togglePersonality(){
@@ -6792,20 +7270,9 @@ renderPersonalities();openPanelOverlay('personalityOverlay');
 }
 function closePersonality(){closePanelOverlay('personalityOverlay');}
 // ==================================
-var _openEntry = null;
 function toggleKnowledgeEntry(idx){
 var entries=document.querySelectorAll('#knowledgeEntries .knowledge-entry');
-if(!entries[idx]) return;
-if(_openEntry!==null && _openEntry!==idx){
-if(entries[_openEntry]) entries[_openEntry].classList.remove('open');
-}
-if(entries[idx].classList.contains('open')){
-entries[idx].classList.remove('open');
-_openEntry = null;
-}else{
-entries[idx].classList.add('open');
-_openEntry = idx;
-}
+toggleRecord(entries,idx);
 }
 
 document.getElementById('doorModal').addEventListener('click',function(e){if(e.target===this)closeDoorLock();});
@@ -6863,6 +7330,7 @@ function returnToLevel2FromL3(){
 // 设计原则：不存整个 gameState·只列第二关关卡层字段·防 level=3 混入
 function snapshotLevel2(){
   gameState.level2Snapshot = {
+    memoFound:gameState.memoFound, memoOpened:gameState.memoOpened,
     // 关卡 1 状态（通关后不变·防止第一关被重置）
     inertia: gameState.inertia,
     noteFound: gameState.noteFound,
@@ -7049,6 +7517,8 @@ enterNightExterior();
 }
 
 function resetLevel4(){
+var oldReport=document.getElementById('endingCreditsModal');
+if(oldReport && oldReport.parentNode) oldReport.remove();
 gameState.l4LampSceneTaken = false;
 gameState.l4DebrisSearched = false;
 gameState.l4LampMode = false;
@@ -7093,6 +7563,7 @@ return true;
 }
 
 function refreshL4SceneObjects(){
+syncSearchSites();
 var lamp = document.getElementById('l4WeakLamp');
 var debris = document.getElementById('l4Debris');
 var motorcycle = document.getElementById('l4Motorcycle');
@@ -7116,6 +7587,10 @@ if(kicker) kicker.textContent = gameState.l4Area === 'service' ? '深夜 · 后�
 var stage=document.getElementById('nightExteriorStage');
 if(stage && stage.dataset.area!==gameState.l4Area){
   stage.dataset.area=gameState.l4Area;
+  if(gameState.l4Area==='service' && gameState.l4LampMode){
+    var bounds=stage.getBoundingClientRect();
+    syncDarkLabels(bounds.width*.59,bounds.height*.62);
+  }else syncDarkLabels();
   stage.style.setProperty('--lamp-x',gameState.l4Area==='service'?'59%':'29%');
   stage.style.setProperty('--lamp-y','62%');
   document.getElementById('nightExteriorScene').scrollLeft=0;
@@ -7143,8 +7618,8 @@ openL4ObjectModal('debris');
 
 function inspectL4Motorcycle(){
 if(gameState.level !== 4) return;
-if(!gameState.l4LampMode || gameState.l4LampState === 'low'){
-say('黑暗里伏着一团金属轮廓。我看不清它的结构。');
+if(!l4HasUsableNearLight()){
+say('光线太弱了。我看不清面前有什么。');
 return;
 }
 if(gameState.l4ReflectorTaken && gameState.l4MotorcycleUniformTaken) say('我再次看向撞歪的摩托车。车灯壳和座垫上都空了。');
@@ -7156,8 +7631,8 @@ openL4ObjectModal('motorcycle');
 
 function inspectL4CameraCrate(){
 if(gameState.level !== 4) return;
-if(!gameState.l4LampMode || gameState.l4LampState === 'low'){
-say('木箱上搁着一件器材。光太弱，我只看见几道细长的金属边。');
+if(!l4HasUsableNearLight()){
+say('那边太暗了。我看不清地上有什么。');
 return;
 }
 if(gameState.l4RailTaken && gameState.l4EquipmentListTaken) say('我再看箱盖上的折叠相机，伸缩架仍歪向一侧。箱里的纸也已经取走。');
@@ -7212,7 +7687,7 @@ item:{id:'cleaning_uniform',name:'清洁工作服',icon:'🧥',category:'服装'
 if(context === 'camera') return {
 title:'📦 器材箱',
 description:gameState.l4RailTaken ? '我看见折叠相机少了一侧导轨。箱内还压着一张清单。' : gameState.l4EquipmentListTaken ? '我取走了箱内的纸。镜头碎裂的折叠相机仍搁在箱盖上。' : '我看见木箱盖没有扣紧。上面搁着一台镜头碎裂的折叠相机，箱内压着一张清单。',
-empty:'我再打开箱盖，相机仍在，伸缩架少了一侧导轨。箱内的纸已被取走。',
+empty:'木箱敞着，里面已经空了。折叠相机还在上面，伸缩架缺了一侧导轨。',
 items:[
 {key:'camera_rail',taken:gameState.l4RailTaken,item:{id:'brass_focus_rail',name:'黄铜调焦导轨',icon:'📏',category:'工具类',desc:'一根带滑座的黄铜直轨。表面磨得发亮，滑座仍能前后移动。',detail:'侧面的卡簧可以把滑座停在任意位置。',obtainedAt:'从器材箱上的损坏相机拆下'}},
 {key:'camera_file',taken:gameState.l4EquipmentListTaken,item:{id:'equipment_procurement_list',name:'实验器材清单',icon:'📋',category:'文件类',desc:'一张折在箱底的器材采购清单。纸上有入库戳记，收货地点被墨线涂去。',pages:[
@@ -7251,16 +7726,16 @@ var entries = getL4ObjectEntries(info);
 if(itemKey) l4ObjectItemKey = itemKey;
 var selected = entries.find(function(entry){return entry.key===l4ObjectItemKey;});
 if(view === 'detail' && selected && !selected.taken){
-title.textContent = selected.item.icon + ' ' + selected.item.name;
+title.innerHTML = itemArt(selected.item) + selected.item.name;
 desc.innerHTML = '<span style="color:#8a7a6a">【'+selected.item.category+'】</span><br><br><span style="color:#d4c5b5">'+selected.item.desc+'</span><br><br><span style="color:#a8b89a">'+selected.item.detail+'</span>';
-choices.innerHTML = '<button class="ui-choice-btn" onclick="pickupL4ObjectItem()">✋ 拾取</button>'+
+choices.innerHTML = '<button class="ui-choice-btn" onclick="pickupL4ObjectItem()">拾取</button>'+
 '<button class="ui-choice-btn secondary" onclick="renderL4ObjectModal(\'list\')">← 返回</button>';
 return;
 }
-title.textContent = info.title;
+title.textContent = info.title.replace(/^[^\u4e00-\u9fff]+/,'');
 var available = entries.filter(function(entry){return !entry.taken;});
 desc.textContent = available.length ? info.description : info.empty;
-choices.innerHTML = available.map(function(entry){return '<button class="ui-choice-btn" onclick="renderL4ObjectModal(\'detail\',\''+entry.key+'\')"><span style="font-size:20px;margin-right:8px">'+entry.item.icon+'</span>'+entry.item.name+'</button>';}).join('');
+choices.innerHTML = available.map(function(entry){return '<button class="ui-choice-btn" onclick="renderL4ObjectModal(\'detail\',\''+entry.key+'\')">'+itemArt(entry.item)+''+entry.item.name+'</button>';}).join('');
 }
 
 function pickupL4ObjectItem(){
@@ -7305,7 +7780,7 @@ return;
 }
 gameState.l4LampMode = true;
 if(itemId === 'kerosene_lamp_low') gameState.l4LampState = 'low';
-else if(itemId === 'kerosene_lamp_full') gameState.l4LampState = 'full';
+else if(itemId !== 'adjustable_kerosene_lamp' || !gameState.l4LensInstalled) gameState.l4LampState = 'full';
 else if(gameState.l4LensInstalled === 'concave') gameState.l4LampState = 'concave';
 else if(gameState.l4LensInstalled === 'convex' && gameState.l4FocusStep === 3) gameState.l4LampState = 'focused';
 else gameState.l4LampState = 'convex';
@@ -7339,21 +7814,22 @@ stage.style.setProperty('--l4-glow-opacity',['.48','.42','.36','.3','.24'][step]
 }else if(gameState.l4LensInstalled === 'convex'){
 stage.style.setProperty('--l4-spot-radius',[23,20,16.5,12.2,18][step]+'cqw');
 stage.style.setProperty('--l4-spot-core',['12%','20%','28%','54%','18%'][step]);
-stage.style.setProperty('--l4-glow-opacity',['.66','.75','.84','1','.74'][step]);
+stage.style.setProperty('--l4-glow-opacity',['.44','.50','.55','.62','.52'][step]);
 }
+syncDarkLabels();
 if(!gameState.l4LampMode){
 if(focusTarget) focusTarget.classList.remove('beam-near','beam-focused');
 return;
 }
 var state = gameState.l4LampState;
-if(gameState.l4OpticalAssembled){
+if(gameState.l4OpticalAssembled && gameState.l4LensInstalled){
 if(gameState.l4LensInstalled === 'concave') state = 'concave';
 else if(gameState.l4LensInstalled === 'convex' && gameState.l4FocusStep === 3) state = 'focused';
 else state = 'convex';
 gameState.l4LampState = state;
 }
 stage.classList.add('lamp-active');
-document.getElementById('l4LampHint').textContent=(gameState.l4OpticalAssembled?'煤油探灯':'煤油灯')+'已取出 · 移动光源观察 · 点击空白收起';
+document.getElementById('l4LampHint').textContent=((gameState.l4OpticalAssembled || hasBackpackItem('optical_kerosene_lamp'))?'煤油探灯':'煤油灯')+'已取出 · 移动光源观察 · 点击空白收起';
 if(state === 'full') stage.classList.add('lamp-full');
 if(state === 'concave') stage.classList.add('lamp-concave');
 if(state === 'convex') stage.classList.add('lamp-convex');
@@ -7374,6 +7850,21 @@ target.classList.toggle('beam-near', !!(convexLight && near));
 target.classList.toggle('beam-focused', !!(convexLight && near && gameState.l4FocusStep === 3));
 }
 
+// 名签和物体共用照明条件。焦点落在暗处时，键盘与触摸采用同一束光。
+function syncDarkLabels(x,y){
+var stage=document.getElementById('nightExteriorStage');
+if(!stage) return;
+var rect=stage.getBoundingClientRect();
+stage.querySelectorAll('.l4-area.active .light-dependent').forEach(function(node){
+  var r=node.getBoundingClientRect();
+  var lit=l4HasUsableNearLight() && Number.isFinite(x) &&
+    x>=r.left-rect.left-rect.width*.04 && x<=r.right-rect.left+rect.width*.04 &&
+    y>=r.top-rect.top-rect.width*.07 && y<=r.bottom-rect.top+rect.width*.04;
+  node.classList.toggle('in-light',lit);
+  var suffix=node.classList.contains('searched-out') ? (node.id==='l4FallenWorkers'?'，已查看':'，已空') : '';
+  node.setAttribute('aria-label', lit ? node.querySelector('.l4-scene-label').textContent+suffix : '暗处');
+});
+}
 function setupL4LampPointer(){
 var stage = document.getElementById('nightExteriorStage');
 if(!stage || stage.dataset.lampPointerReady === 'true') return;
@@ -7385,6 +7876,7 @@ var x = Math.max(0,Math.min(rect.width,evt.clientX-rect.left));
 var y = Math.max(0,Math.min(rect.height,evt.clientY-rect.top-(evt.pointerType==='touch'?28:0)));
 stage.style.setProperty('--lamp-x',x+'px');
 stage.style.setProperty('--lamp-y',y+'px');
+syncDarkLabels(x,y);
 updateL4FocusTarget(evt.clientX, evt.clientY);
 }
 stage.addEventListener('pointermove',aimLamp);
@@ -7581,21 +8073,21 @@ if(l3CabinetView.indexOf('detail:') === 0){
 var kind = l3CabinetView.split(':')[1];
 var info = getL3CabinetItem(kind);
 var parent = kind === 'file' ? 'drawer2' : 'drawer1';
-title.textContent = info.icon + ' ' + info.name;
+title.innerHTML = itemArt(info.item) + info.name;
 desc.innerHTML = '<span style="color:#8a7a6a">【'+info.category+'】</span><br><br><span style="color:#d4c5b5">'+info.desc+'</span><br><br><span style="color:#a8b89a">'+info.detail+'</span>';
 box.innerHTML = info.taken
 ? '<button class="ui-choice-btn secondary" onclick="renderL3LifeCabinet(\''+parent+'\')">← 返回抽屉</button>'
-: '<button class="ui-choice-btn" onclick="pickupL3CabinetItem(\''+kind+'\')">✋ 拾取</button><button class="ui-choice-btn secondary" onclick="renderL3LifeCabinet(\''+parent+'\')">← 返回抽屉</button>';
+: '<button class="ui-choice-btn" onclick="pickupL3CabinetItem(\''+kind+'\')">拾取</button><button class="ui-choice-btn secondary" onclick="renderL3LifeCabinet(\''+parent+'\')">← 返回抽屉</button>';
 return;
 }
 if(l3CabinetView === 'drawer1'){
 var reading = getL3CabinetItem('reading');
 var myopia = getL3CabinetItem('myopia');
 title.textContent = '▰ 第一个抽屉';
-desc.textContent = '抽屉里放着几副眼镜、针线包和一块叠好的手帕。';
+desc.textContent = reading.taken && myopia.taken ? '两副眼镜都已经取走了。' : '我拨开叠好的手帕，旁边放着眼镜和针线包。';
 var firstDrawer = '';
-if(!reading.taken) firstDrawer += '<button class="ui-choice-btn" onclick="renderL3LifeCabinet(\'detail:reading\')"><span style="font-size:20px;margin-right:8px">👓</span>老花镜</button>';
-if(!myopia.taken) firstDrawer += '<button class="ui-choice-btn" onclick="renderL3LifeCabinet(\'detail:myopia\')"><span style="font-size:20px;margin-right:8px">👓</span>近视眼镜</button>';
+if(!reading.taken) firstDrawer += '<button class="ui-choice-btn" onclick="renderL3LifeCabinet(\'detail:reading\')">'+itemArt(reading.item)+'老花镜</button>';
+if(!myopia.taken) firstDrawer += '<button class="ui-choice-btn" onclick="renderL3LifeCabinet(\'detail:myopia\')">'+itemArt(myopia.item)+'近视眼镜</button>';
 if(!firstDrawer) firstDrawer = '<p style="color:#6f6256;font-size:12px;text-align:center;padding:10px 0">只剩下针线包和叠好的手帕。</p>';
 box.innerHTML = firstDrawer + '<button class="ui-choice-btn secondary" onclick="renderL3LifeCabinet(\'drawers\')">← 返回柜门</button>';
 return;
@@ -7603,15 +8095,17 @@ return;
 if(l3CabinetView === 'drawer2'){
 var file = getL3CabinetItem('file');
 title.textContent = '▰ 第二个抽屉';
-desc.textContent = '抽屉底部压着几张空白勤务表。最下面露出一个牛皮纸文件袋。';
+desc.textContent = file.taken ? '文件袋已经取走了。' : '抽屉底部压着几张空白勤务表。最下面露出一个牛皮纸文件袋。';
 box.innerHTML = (file.taken
 ? '<p style="color:#6f6256;font-size:12px;text-align:center;padding:10px 0">这里只剩下几张空白勤务表。</p>'
-: '<button class="ui-choice-btn" onclick="renderL3LifeCabinet(\'detail:file\')"><span style="font-size:20px;margin-right:8px">📁</span>押运交接文件</button>')+
+: '<button class="ui-choice-btn" onclick="renderL3LifeCabinet(\'detail:file\')">'+itemArt(file.item)+'押运交接文件</button>')+
 '<button class="ui-choice-btn secondary" onclick="renderL3LifeCabinet(\'drawers\')">← 返回柜门</button>';
 return;
 }
-title.textContent = '🗄️ 生活用品柜';
-desc.textContent = '柜门里面是上下两只浅抽屉。木面磨损得很厉害，铜把手上没有锁。';
+title.textContent = '生活用品柜';
+desc.textContent = gameState.l3ReadingGlassesTaken && gameState.l3MyopiaGlassesTaken && gameState.l3CabinetFileTaken
+ ? '两只抽屉都敞着。我已经把能带走的东西都取走了。'
+ : '柜门里面是上下两只浅抽屉。木面磨损得很厉害，铜把手上没有锁。';
 box.innerHTML = '<button class="ui-choice-btn" onclick="renderL3LifeCabinet(\'drawer1\')">▰ 检查第一个抽屉</button>'+
 '<button class="ui-choice-btn" onclick="renderL3LifeCabinet(\'drawer2\')">▰ 检查第二个抽屉</button>';
 }
@@ -7623,6 +8117,7 @@ if(kind === 'reading') gameState.l3ReadingGlassesTaken = true;
 else if(kind === 'myopia') gameState.l3MyopiaGlassesTaken = true;
 else gameState.l3CabinetFileTaken = true;
 addToBackpack(info.item);
+syncSearchSites();
 closeL3LifeCabinet();
 if(kind === 'reading') say('我从第一个抽屉里拿起老花镜。镜片没有裂，细金属镜架也还完整。');
 else if(kind === 'myopia') say('我从第一个抽屉里拿起近视眼镜。镜片没有裂，边缘明显比中央厚。');
