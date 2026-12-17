@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="zh-CN">
+<html lang="zh-CN" class="preparing">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1.0,viewport-fit=cover">
@@ -7,7 +7,7 @@
 <meta name="theme-color" content="#130d09">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%23130d09'/%3E%3Ctext x='32' y='44' text-anchor='middle' font-size='38' fill='%23c8a83a'%3EE%3C/text%3E%3C/svg%3E">
 <title>爱因斯坦逃脱 · Web Demo</title>
-<style>
+<style id="gameStyles">
 *{margin:0;padding:0;box-sizing:border-box}
 :root{
 --font-story:"Songti SC","STSong","Noto Serif CJK SC","Source Han Serif SC","Georgia","Times New Roman",serif;
@@ -228,7 +228,7 @@ button:focus-visible,[data-scene-interactive]:focus-visible{outline:2px solid #e
 .backpack-items{min-width:0;display:flex;flex-direction:column;gap:8px}
 .backpack-portrait{min-width:0;display:grid;grid-template-columns:148px minmax(0,1fr);align-items:center;gap:10px;border:1px solid #4b3929;border-radius:8px;background:linear-gradient(180deg,#241b16,#120d0a);padding:12px 10px;align-self:start}
 .backpack-portrait-figure{width:148px;margin:0 auto;text-align:center}
-#einsteinFigure{width:100%;aspect-ratio:.697;background:#362318 url("scenes/ui-portraits.png") left center/300% 100% no-repeat;box-shadow:inset 0 0 0 1px #eac08277,inset 0 0 18px #150a058c,0 2px 7px #110702}
+#einsteinFigure{width:100%;aspect-ratio:.697;background:#362318 url("scenes/ui-portraits.webp") left center/300% 100% no-repeat;box-shadow:inset 0 0 0 1px #eac08277,inset 0 0 18px #150a058c,0 2px 7px #110702}
 #einsteinFigure[data-outfit="motorcycle"]{background-position:center}
 #einsteinFigure[data-outfit="cleaning"]{background-position:right center}
 .backpack-portrait-name{color:#d4c5b5;font-size:13px;letter-spacing:1px;margin-top:2px}
@@ -422,9 +422,9 @@ button:focus-visible,[data-scene-interactive]:focus-visible{outline:2px solid #e
 .level3-scene.active{display:block}
 /* 原画采用相同的横幅比例，两个开门状态分别取自同一张对位图。 */
 :root{
-  --wagon-eight:url("scenes/car8.png");--wagon-open:url("scenes/car8-open.png");
-  --square-art:url("scenes/square.png");--square-items:url("scenes/square-items.png");
-  --service-art:url("scenes/service.png");--signal-lamp:url("scenes/lantern.png")
+  --wagon-eight:url("scenes/car8.webp");--wagon-open:url("scenes/car8-open.webp");
+  --square-art:url("scenes/square.webp");--square-items:url("scenes/square-items.webp");
+  --service-art:url("scenes/service.webp");--signal-lamp:url("scenes/lantern.webp")
 }
 .level3-stage,.night-exterior-stage{
   position:relative;isolation:isolate;container-type:inline-size;
@@ -516,7 +516,7 @@ button:focus-visible,[data-scene-interactive]:focus-visible{outline:2px solid #e
 /* 门缝取自原图 843–1063 / 1903，人物、灯光及景物共用同一坐标系。窄屏只裁两侧。 */
 .armario-slit-plate{
   position:absolute;top:0;left:50%;height:100%;aspect-ratio:1903/826;transform:translateX(-50%);
-  background:url("scenes/wardrobe.png") center/100% 100% no-repeat
+  background:url("scenes/wardrobe.webp") center/100% 100% no-repeat
 }
 .armario-slit-plate::before,.armario-slit-plate::after{
   content:"";position:absolute;inset:0;pointer-events:none
@@ -749,12 +749,12 @@ body:has(#armarioHideOverlay.active){overflow:hidden}
 .lamp-active .night-exterior-kicker{display:none}
 /* 场景取空状态由物品来源决定。局部换景保留原热区，且在夜色与灯光之下。 */
 .search-art{position:absolute;inset:0;pointer-events:none;display:none;background:center/100% 100% no-repeat}
-.winter-car .scene:has(#watchFloat.active) .bench-cleared{display:block;background-image:url("scenes/car10-bench.png");clip-path:inset(71% 74% 18.5% 8%)}
+.winter-car .scene:has(#watchFloat.active) .bench-cleared{display:block;background-image:url("scenes/car10-bench.webp");clip-path:inset(71% 74% 18.5% 8%)}
 .winter-car .scene:has(#watchFloat.active) .watch{visibility:hidden}
-.sleeper-car .scene:has(#coat.searched-out) .coat-cleared{display:block;background-image:url("scenes/car9-searched.png");clip-path:polygon(59% 37%,71.6% 37%,71.6% 79%,75.1% 83%,75.1% 96%,59% 96%);-webkit-mask-image:linear-gradient(transparent 37%,#000 48% 92%,transparent 96%);mask-image:linear-gradient(transparent 37%,#000 48% 92%,transparent 96%)}
-.level3-stage:has(#l3LifeCabinet.searched-out) .drawers-cleared{display:block;background-image:url("scenes/car8-drawers.png");clip-path:inset(58% 62.3% 4% 19.6%)}
-.l4-arrival-area .search-art{background-image:url("scenes/square-searched.png")}
-.l4-service-yard .search-art{background-image:url("scenes/service-searched.png")}
+.sleeper-car .scene:has(#coat.searched-out) .coat-cleared{display:block;background-image:url("scenes/car9-searched.webp");clip-path:polygon(59% 37%,71.6% 37%,71.6% 79%,75.1% 83%,75.1% 96%,59% 96%);-webkit-mask-image:linear-gradient(transparent 37%,#000 48% 92%,transparent 96%);mask-image:linear-gradient(transparent 37%,#000 48% 92%,transparent 96%)}
+.level3-stage:has(#l3LifeCabinet.searched-out) .drawers-cleared{display:block;background-image:url("scenes/car8-drawers.webp");clip-path:inset(58% 62.3% 4% 19.6%)}
+.l4-arrival-area .search-art{background-image:url("scenes/square-searched.webp")}
+.l4-service-yard .search-art{background-image:url("scenes/service-searched.webp")}
 .l4-area:has(#l4Debris.searched-out) .debris-cleared{display:block;clip-path:inset(66% 63% 12% 19%)}
 .l4-area:has(#l4Motorcycle.searched-out) .motorcycle-cleared{display:block;clip-path:inset(44% 34.2% 15% 38.5%)}
 .l4-area:has(#l4CameraCrate.searched-out) .crate-cleared{display:block;clip-path:inset(46% 16.2% 10% 66%)}
@@ -919,7 +919,7 @@ body{align-items:flex-start;min-height:100svh;overflow-y:auto}
 .l4-light-glow{filter:none!important}
 }
 /* 序章 · 物理系走廊与最后的课堂 */
-:root{--lecture-hall:url("scenes/hall.png");--lecture-room:url("scenes/lecture.png")}
+:root{--lecture-hall:url("scenes/hall.webp");--lecture-room:url("scenes/lecture.webp")}
 .intro-overlay:not(.corridor) .book-title{display:none}
 .corridor::before{
   content:"";position:absolute;top:0;left:0;width:1px;height:1px;
@@ -1281,7 +1281,7 @@ body:is(.winter-car,.night-journey,.sleeper-car) .top-actions button.on{backgrou
 body.winter-car .train-scene{overflow-x:auto;scrollbar-color:#745337 #130e0a}
 body.winter-car #trainScene .scene{
   height:auto;aspect-ratio:1820/864;min-width:660px;container-type:inline-size;
-  --winter-painting:url("scenes/carriage10.png");
+  --winter-painting:url("scenes/carriage10.webp");
   background:#2e1d13 var(--winter-painting) center/100% 100% no-repeat;
   box-shadow:inset 0 0 0 1px #b48a5244,inset 0 0 36px #11080259;
   border:0;outline:1px solid #795c3a;outline-offset:-1px;border-radius:2px;
@@ -1713,7 +1713,7 @@ body:is(.winter-car,.sleeper-car) #doorModal .modal:has(.success) .keypad-grid{p
 /* 第 9 节 · 卧铺。画面、窗玻璃与互动区域共用 1825 × 862 的坐标。 */
 body.sleeper-car #trainScene{overflow-x:auto;scrollbar-color:#745337 #130e0a;overscroll-behavior-x:contain}
 body.sleeper-car #trainScene .scene{
-  --sleeper-room:url("scenes/car9.png");
+  --sleeper-room:url("scenes/car9.webp");
   position:relative;isolation:isolate;aspect-ratio:1825/862;height:auto;min-width:550px;container-type:inline-size;
   background:#24170e var(--sleeper-room) center/100% 100% no-repeat;
   border:0;border-radius:2px;outline:1px solid #795c3a;outline-offset:-1px;
@@ -1721,7 +1721,7 @@ body.sleeper-car #trainScene .scene{
 }
 body.sleeper-car #trainScene .scene::before{
   content:"";position:absolute;inset:0;pointer-events:none;
-  background:url("scenes/car9-after.png") center/100% 100% no-repeat;
+  background:url("scenes/car9-after.webp") center/100% 100% no-repeat;
   -webkit-mask-image:linear-gradient(to right,#000 27%,transparent 31%);
   mask-image:linear-gradient(to right,#000 27%,transparent 31%);opacity:0
 }
@@ -1968,7 +1968,7 @@ body.night-journey .car-nameplate-line1{font-size:min(.72cqw,9px)}
 
 /* 随身物件。物品在抽屉、背包、工作台和通知上使用同一套九格图。 */
 :root{
-  --hide-grain:url("scenes/ui-materials.png");
+  --hide-grain:url("scenes/ui-materials.webp");
   --binding:linear-gradient(118deg,#2a191093,#160e0be0 66%,#1a100ce6),var(--hide-grain) center top/100% 202% no-repeat;
   --leaf:linear-gradient(95deg,#935a261e,transparent 12% 90%,#99602a18),var(--hide-grain) center bottom/100% 202% no-repeat;
   --edge:inset 0 0 0 3px #170e09,inset 0 0 0 4px #c2955869,inset 0 0 35px #0b050595,0 20px 54px #000b;
@@ -1979,9 +1979,9 @@ body.night-journey .car-nameplate-line1{font-size:min(.72cqw,9px)}
   vertical-align:middle;background-size:300% 300%;background-repeat:no-repeat;
   filter:drop-shadow(0 2px 2px #070401ab);pointer-events:none;clip-path:inset(1.7%);
 }
-.sheet-essentials{background-image:url("scenes/ui-essentials.png")}
-.sheet-optics{background-image:url("scenes/ui-optics.png")}
-.sheet-outfits{background-image:url("scenes/ui-outfits.png")}
+.sheet-essentials{background-image:url("scenes/ui-essentials.webp")}
+.sheet-optics{background-image:url("scenes/ui-optics.webp")}
+.sheet-outfits{background-image:url("scenes/ui-outfits.webp")}
 .item-art .mounted-lens{position:absolute;bottom:18%;right:8%;height:54%;width:17%;background:linear-gradient(100deg,#bdd3c466,#c8f6ffbd,#65888857);border:1px solid #facb83;border-radius:50%;box-shadow:inset 1px 0 1px #fff9,0 0 5px #d4faff66}
 .mounted-lens.concave{border-radius:2px;clip-path:polygon(0 0,100% 0,70% 50%,100% 100%,0 100%,30% 50%)}
 .item-art.boot-knife svg{display:block;width:100%;height:100%;overflow:visible}
@@ -2343,12 +2343,60 @@ body:has(#failOverlay.active) #toast{visibility:hidden!important}
   #failOverlay .knowledge-modal>div:has(#failOutcome){padding:7px 12px!important;margin-bottom:6px!important}
   #failOverlay .knowledge-modal>div:last-child{padding-block:8px!important}
 }
+/* 等待画面完全独立于外部素材。准备期间不渲染场景，避免浏览器抢先下载另一份底图。 */
+html.preparing body>div:not(#assetGate){display:none!important}
+#assetGate{
+  --gold:#e8c283;position:fixed;inset:0;z-index:6000;overflow:auto;display:flex;text-align:center;
+  background:radial-gradient(ellipse at 50% 41%,#402b1a66,#110c09d6 62%,#080606 94%),
+    linear-gradient(#120c09a6,#100b08bf),var(--arrival-photo,none) center/cover no-repeat,#170f09;
+  color:#eedcbe;padding:max(16px,env(safe-area-inset-top)) 20px max(16px,env(safe-area-inset-bottom));
+}
+#assetGate[hidden],#assetGate [hidden]{display:none!important}
+.arrival-content{width:min(420px,100%);margin:auto;min-width:0;text-shadow:0 2px 9px #080400}
+.arrival-mark{width:100%;height:clamp(48px,10svh,82px);display:block;color:var(--gold);filter:drop-shadow(0 2px 3px #0007)}
+.arrival-content h1{font-size:clamp(27px,min(5.6vw,6.1svh),46px);font-weight:500;letter-spacing:.18em;text-indent:.18em;line-height:1.45;margin:.35em 0 .82em;color:#f4dfbb}
+.arrival-rail{display:block;width:100%;height:5px;border-block:1px solid #be92546b;background:#110b08;position:relative}
+.arrival-rail::before,.arrival-rail::after{content:"";position:absolute;width:6px;height:6px;transform:rotate(45deg);top:-1.5px;background:#c39a67}
+.arrival-rail::before{left:-1px}.arrival-rail::after{right:-1px}
+#assetFill{display:block;width:0;height:100%;background:linear-gradient(90deg,#a47740,#ffdda0);box-shadow:0 0 9px #efb46269}
+.arrival-meta{display:flex;justify-content:space-between;gap:8px;margin-top:14px;font-size:14px;color:#f0d5ae;letter-spacing:.09em}
+#assetCount{font:15px/1.5 Georgia,serif;font-variant-numeric:tabular-nums;color:#e7bf83}
+#assetMessage{font-size:14px;line-height:1.7;margin-top:12px;white-space:pre-line;color:#dbbfa0}
+.arrival-actions{display:flex;gap:12px;justify-content:center;min-height:46px;margin-top:16px}
+.arrival-actions button{font:15px var(--font-story);letter-spacing:.1em;color:#edd1a8;background:#20160fd9;min-height:46px;padding:8px 20px;cursor:pointer;border:1px solid #a17c4e;border-radius:3px}
+#assetRetry,.arrival-actions button:is(:hover,:focus-visible){color:#ffe1aa;background:#50351e;border-color:#ddb578}
+@media(max-height:400px){
+  .arrival-mark{height:38px}.arrival-content h1{font-size:25px;margin:5px 0 14px}
+  .arrival-meta,#assetMessage,.arrival-actions{margin-top:8px}
+}
 </style>
-<!-- BGM:aimili.mp3 循环 -->
-<audio id="bgmAudio" loop preload="auto" src="aimili.mp3"></audio>
-
+<script>window.__EINSTEIN_RELEASE__=true;window.__EINSTEIN_ALLOW_DEV_TOOLS__=true;</script>
 </head>
 <body>
+<audio id="bgmAudio" loop preload="none" src="aimili.mp3"></audio>
+<div id="assetGate" role="dialog" aria-modal="true" aria-labelledby="assetTitle" aria-describedby="assetMessage">
+  <div class="arrival-content">
+    <svg class="arrival-mark" aria-hidden="true" viewBox="0 0 360 78" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M8 62H352M48 67H312M104 72H256" opacity=".45"/>
+      <path d="M16 57L52 39L61 43L89 27L128 52M231 45L254 28L278 44L302 36L340 57M69 48L89 36L103 46M244 43L254 36L265 44" opacity=".28"/>
+      <path d="M149 18C142 11 152 7 165 10Q182 15 198 8M155 16Q166 13 179 17T215 10" opacity=".54"/>
+      <g stroke-width="1.6">
+        <path d="M126 58L137 47H201V51H135M140 47V34H183V47M144 34V30L141 24H156L153 30V34M163 34V30Q167 23 171 30V34M181 47V24H204V47ZM178 24V21H207V24M186 29H198V38H186ZM140 38H136V44H140M154 35V46M174 35V46"/>
+        <path d="M201 45H209V31H240V50H208M206 31Q206 27 213 27H236Q242 27 243 31ZM213 35H218V41H213ZM222 35H227V41H222ZM231 35H236V41H231Z"/>
+        <circle cx="142" cy="56" r="5"/><circle cx="157" cy="54" r="7"/><circle cx="175" cy="54" r="7"/><circle cx="193" cy="55" r="6"/><circle cx="215" cy="56" r="5"/><circle cx="234" cy="56" r="5"/>
+        <path d="M157 54L175 56L193 55M127 58H135M209 46H240"/>
+      </g>
+    </svg>
+    <h1 id="assetTitle">爱因斯坦逃脱</h1>
+    <div class="arrival-rail" id="assetProgress" role="progressbar" aria-label="游戏加载进度" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><i id="assetFill"></i></div>
+    <div class="arrival-meta"><span id="assetStatus" role="status">正在加载画面</span><span id="assetCount">0%</span></div>
+    <p id="assetMessage" role="status" hidden></p>
+    <div class="arrival-actions">
+      <button type="button" id="assetRetry" hidden>重新加载</button>
+      <button type="button" id="assetQuiet" hidden>静音进入</button>
+    </div>
+  </div>
+</div>
 <svg width="0" height="0" style="position:absolute;pointer-events:none" aria-hidden="true" xmlns="http://www.w3.org/2000/svg"><defs>
 <!-- 小尺寸物品与检查大图共用同一枚矢量图标。 -->
 <linearGradient id="steel-sheen" x1="0" y1="0" x2=".1" y2="1">
@@ -2899,6 +2947,10 @@ body:has(#failOverlay.active) #toast{visibility:hidden!important}
 var isReleaseBuild = window.__EINSTEIN_RELEASE__ === true;
 var devToolsEnabled = !isReleaseBuild || window.__EINSTEIN_ALLOW_DEV_TOOLS__ === true;
 
+var circuitImageURL = 'circuit_diagram_v2.webp';
+var sceneTracks = {lecture:'aimili.mp3', train:'twin.mp3', nightExterior:'chai1.mp3'};
+var preparedTracks = window.__standaloneTracks || Object.create(null);
+var quietStart = false;
 var mobilePortraitAllowed = false;
 function isMobilePortraitViewport(){
 if(!window.matchMedia) return false;
@@ -3303,11 +3355,11 @@ setTimeout(function(){
 document.getElementById('introOverlay').style.display='none';
 document.getElementById('introOverlay').classList.remove('corridor');
 startLevel0();
-if(!gameState.bgmOn) toggleBGM();
+if(!gameState.bgmOn && !quietStart) toggleBGM();
 },1500);
 }
 }
-showIntro(0);
+// 课堂前的首次显示由资源加载完成事件触发。
 
 // =====================================================
 // 课堂对话系统(第零关)
@@ -3830,12 +3882,12 @@ say('我醒了……头很痛。\n\n我在一节上了锁的车厢里。大雪�
 function setSceneBGM(sceneName){
 var a = document.getElementById('bgmAudio');
 if(!a) return;
-var track = sceneName === 'lecture' ? 'aimili.mp3' : sceneName === 'nightExterior' ? 'chai1.mp3' : 'twin.mp3';
-var src = (window.__standaloneTracks && window.__standaloneTracks[track]) || track;
+var track = sceneTracks[sceneName] || sceneTracks.train;
+var src = preparedTracks[track] || track;
 if(a.getAttribute('src') === src) return;
 a.pause();
 a.setAttribute('src', src);
-a.load();
+if(!quietStart || gameState.bgmOn) a.load();
 if(gameState.bgmOn) playBGM();
 }
 
@@ -3858,6 +3910,7 @@ if(a){a.pause();a.currentTime=0;}
 
 function toggleBGM(){
 if(!gameState.bgmOn){
+quietStart=false;
 gameState.bgmOn=true;
 playBGM();
 document.getElementById('bgmBtn').textContent='♫';
@@ -5122,7 +5175,7 @@ var html = '<div class="knowledge-overlay" id="circuitOverlay" role="dialog" ari
 '<div style="text-align:center;color:#8a7a6a;font-size:12px;margin-bottom:14px">- 三等车厢·控制柜 -</div>'+
 // === 上窗口:电路图 (按炫爷原图) ===
 '<div id="circuitSVGContainer" style="background:#f0e4c8;border:2px solid #4a3a1a;border-radius:6px;padding:8px;margin-bottom:10px;box-shadow:inset 0 0 20px rgba(74,58,26,0.3);text-align:center">' +
-'<img src="circuit_diagram_v2.jpg" alt="电路图" style="max-width:100%;max-height:320px;height:auto;display:block;margin:0 auto;border:1px solid #8a7a6a">'+
+'<img src="'+circuitImageURL+'" alt="电路图" style="max-width:100%;max-height:320px;height:auto;display:block;margin:0 auto;border:1px solid #8a7a6a">'+
 '</div>'+
 // 说明文案
 '<div style="background:#2a1a10;border-left:3px solid #c8a83a;padding:10px 14px;margin-bottom:12px;border-radius:4px">' +
@@ -5293,7 +5346,7 @@ div.innerHTML = '<div class="modal-content" style="max-width:700px;max-height:92
 '</div>'+
 // v13n: 顶部嵌入电路图 (供计算参考)
 '<div class="graphite-diagram">'+
-'<img src="circuit_diagram_v2.jpg" alt="电路图" style="max-width:100%;max-height:200px;height:auto;display:block;margin:0 auto;border:1px solid #8a7a6a">'+
+'<img src="'+circuitImageURL+'" alt="电路图" style="max-width:100%;max-height:200px;height:auto;display:block;margin:0 auto;border:1px solid #8a7a6a">'+
 '<div>电路图</div>'+
 '</div>'+
 '<div id="graphiteInputBody" style="padding:16px;overflow-y:auto;flex:1;min-height:0"></div>'+
@@ -8589,6 +8642,188 @@ say('我从衣柜里出来。');
 
 // 调试入口·控制台输入 _L3() 可直接跳入第三关
 window._L3 = enterLevel3;
+
+// 线上按实际 CSS 引用收集资源。成功后只让游戏读取本页的 Blob 地址，
+// 不依赖浏览器能否在切关前一直保留已解码的位图或 HTTP 缓存。
+function startGameLoading(){
+  if(typeof location==='undefined' || !document.documentElement) return;
+  const get = id => document.getElementById(id);
+  const gate=get('assetGate'), retry=get('assetRetry'), quiet=get('assetQuiet');
+  const style=get('gameStyles'), original=style.textContent.replace(/\/\*[\s\S]*?\*\//g,'');
+  const online=/^https?:$/.test(location.protocol);
+  const sceneURL=/url\(\s*["']?(scenes\/[^"')]+?\.(?:png|webp))["']?\s*\)/gi;
+  const images=Array.from(new Set(Array.from(original.matchAll(sceneURL),m=>m[1])));
+  const tracks=Array.from(new Set(Object.values(sceneTracks)));
+  const ready=new Map(), active=new Set(), transfers=new Map();
+  let finished=false, running=false, audioPhase=false, progressFrame=0;
+  const diagram=circuitImageURL;
+  const trackBytes=new Map();
+  const trackTotals=new Map();
+  function enter(silent){
+    if(finished) return;
+    finished=true;
+    quietStart=silent;
+    for(const request of active) request.abort();
+    if(online && !window.__standaloneTracks){
+      style.textContent=original.replace(sceneURL,(_,file)=>'url("'+ready.get(file)+'")');
+      circuitImageURL=ready.get(diagram);
+      for(const track of tracks){
+        if(ready.has(track)) preparedTracks[track]=ready.get(track);
+      }
+    }
+    gate.hidden=true;
+    gate.style.removeProperty('--arrival-photo');
+    document.documentElement.classList.remove('preparing');
+    updateMobileOrientationGate();
+    if(get('introOverlay').classList.contains('corridor')) showIntro(0);
+    if(get('mobileOrientationGate').classList.contains('active')){
+      get('mobileOrientationGate').querySelector('button').focus({preventScroll:true});
+    }else if(get('introOverlay').style.display!=='none' && !get('welcomeMgp')){
+      get('introOverlay').focus({preventScroll:true});
+    }
+  }
+  // 单文件素材已经随网页到达。file: 直接校验本地图片，避免跨域读取本机文件。
+  if(window.__standaloneTracks){enter(false);return;}
+  images.push(diagram);
+  const total=images.length+(online?tracks.length:0);
+  function progress(){
+    // 每个文件占一格。大曲目在传输中也更新格内进度，不凭计时器猜测。
+    let amount=ready.size, received=0;
+    for(const t of transfers.values()){
+      if(t.size) amount+=Math.min(.99,t.bytes/t.size);
+      if(audioPhase) received+=t.bytes;
+    }
+    if(audioPhase) for(const track of tracks) received+=trackBytes.get(track)||0;
+    const percent=Math.floor(100*amount/total);
+    const totalMusic=tracks.reduce((sum,name)=>sum+(trackTotals.get(name)||0),0);
+    const known=tracks.every(name=>trackTotals.get(name)>0);
+    get('assetProgress').setAttribute('aria-valuenow',String(percent));
+    get('assetFill').style.width=(100*amount/total)+'%';
+    get('assetCount').textContent=audioPhase && running && received
+      ? (received/1048576).toFixed(1)+(known?' / '+(totalMusic/1048576).toFixed(1):'')+' MiB'
+      : ready.size+' / '+total;
+  }
+  function status(title,detail=''){
+    get('assetStatus').textContent=title;
+    get('assetMessage').textContent=detail;
+    get('assetMessage').hidden=!detail;
+  }
+  function verifyPicture(url){
+    return new Promise((resolve,reject)=>{
+      const img=new Image();
+      const timer=setTimeout(()=>end(false),15000);
+      function end(ok){
+        clearTimeout(timer);
+        img.onload=img.onerror=null;
+        if(ok && img.naturalWidth && img.naturalHeight) resolve();
+        else reject(new Error('图片无法读取'));
+      }
+      img.onload=()=>{if(img.decode) img.decode().then(()=>end(true),()=>end(false)); else end(true);};
+      img.onerror=()=>end(false);
+      img.src=url;
+    });
+  }
+  // 超时按连续没有收到数据的时间计算，慢速下载只要仍在前进就不会被打断。
+  async function download(file,reload){
+    const request=new AbortController();
+    active.add(request);
+    let timer;
+    function heartbeat(){
+      clearTimeout(timer);
+      timer=setTimeout(()=>request.abort(),25000);
+    }
+    try{
+      heartbeat();
+      const response=await fetch(file,{signal:request.signal,cache:reload?'reload':'default'});
+      if(response.status!==200) throw new Error('HTTP '+response.status);
+      const type=(response.headers.get('content-type')||'').split(';')[0];
+      if(type.startsWith('text/')) throw new Error('返回的是文本页面');
+      const size=Number(response.headers.get('content-length'));
+      if(audioPhase) trackTotals.set(file,size);
+      const transfer={size,bytes:0};
+      transfers.set(file,transfer);
+      let blob;
+      if(response.body && response.body.getReader){
+        const reader=response.body.getReader(), parts=[];
+        while(true){
+          const chunk=await reader.read();
+          if(chunk.done) break;
+          parts.push(chunk.value);
+          transfer.bytes+=chunk.value.byteLength;
+          if(!progressFrame) progressFrame=requestAnimationFrame(()=>{progressFrame=0;if(!finished) progress();});
+          heartbeat();
+        }
+        blob=new Blob(parts,{type:audioPhase?'audio/mpeg':type});
+      }else blob=await response.blob();
+      if(!blob.size || (size && !response.headers.has('content-encoding') && blob.size!==size))
+        throw new Error('文件不完整');
+      if(audioPhase){
+        const b=new Uint8Array(await blob.slice(0,3).arrayBuffer());
+        if(!((b[0]===73 && b[1]===68 && b[2]===51) || (b[0]===255 && (b[1]&224)===224)))
+          throw new Error('音乐文件无法读取');
+        trackBytes.set(file,blob.size);
+      }
+      return URL.createObjectURL(blob);
+    }finally{
+      clearTimeout(timer);
+      active.delete(request);
+      transfers.delete(file);
+    }
+  }
+  async function prepare(file,manual){
+    for(let attempt=0;attempt<3 && !finished;attempt++){
+      let url;
+      try{
+        url=online?await download(file,manual || attempt>0):file;
+        if(!audioPhase) await verifyPicture(url);
+        if(finished){if(online) URL.revokeObjectURL(url);return;}
+        ready.set(file,url);
+        if(/^scenes\/hall[.-]/.test(file)) gate.style.setProperty('--arrival-photo','url("'+url+'")');
+        progress();
+        return;
+      }catch(error){
+        if(online && url) URL.revokeObjectURL(url);
+        if(finished) return;
+        if(attempt<2) await new Promise(resolve=>setTimeout(resolve,550*(attempt+1)));
+        else console.warn('加载失败',file,error.message);
+      }
+    }
+  }
+  async function load(manual=false){
+    if(running || finished) return;
+    running=true;
+    retry.hidden=true;
+    const files=audioPhase?tracks:images;
+    const queue=files.filter(file=>!ready.has(file));
+    status(audioPhase?'正在加载音乐':'正在加载画面',audioPhase?'画面已就绪，可以先静音进入。':'');
+    quiet.hidden=!audioPhase;
+    progress();
+    async function worker(){
+      while(!finished && queue.length) await prepare(queue.shift(),manual);
+    }
+    await Promise.all(Array.from({length:audioPhase?3:4},worker));
+    running=false;
+    if(finished) return;
+    progress();
+    const missing=files.filter(file=>!ready.has(file));
+    if(missing.length){
+      status(audioPhase?'音乐未载入':'画面未载入',
+        (online?'请检查网络后重试。':'请检查游戏文件是否齐全。')+'已加载的内容会保留。');
+      retry.textContent='重试（'+missing.length+'）';
+      retry.hidden=false;
+      retry.focus({preventScroll:true});
+    }else if(online && !audioPhase){
+      audioPhase=true;
+      load();
+    }else enter(false);
+  }
+  retry.onclick=()=>load(true);
+  quiet.onclick=()=>{if(audioPhase) enter(true);};
+  window.addEventListener('online',()=>{if(!finished && !retry.hidden) load(true);});
+  images.sort((a,b)=>Number(/^scenes\/hall[.-]/.test(b))-Number(/^scenes\/hall[.-]/.test(a)));
+  load();
+}
+startGameLoading();
 
 // 本地画面试映。发布版和常规启动均不请求试映素材。
 if(!isReleaseBuild && typeof location !== 'undefined'
