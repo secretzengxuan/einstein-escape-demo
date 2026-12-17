@@ -228,7 +228,7 @@ button:focus-visible,[data-scene-interactive]:focus-visible{outline:2px solid #e
 .backpack-items{min-width:0;display:flex;flex-direction:column;gap:8px}
 .backpack-portrait{min-width:0;display:grid;grid-template-columns:148px minmax(0,1fr);align-items:center;gap:10px;border:1px solid #4b3929;border-radius:8px;background:linear-gradient(180deg,#241b16,#120d0a);padding:12px 10px;align-self:start}
 .backpack-portrait-figure{width:148px;margin:0 auto;text-align:center}
-#einsteinFigure{width:100%;aspect-ratio:.697;background:#362318 url("scenes/ui-portraits.png") left center/300% 100% no-repeat;box-shadow:inset 0 0 0 1px #eac08277,inset 0 0 18px #150a058c,0 2px 7px #110702}
+#einsteinFigure{width:100%;aspect-ratio:.697;background:#362318 url("scenes/ui-portraits.webp") left center/300% 100% no-repeat;box-shadow:inset 0 0 0 1px #eac08277,inset 0 0 18px #150a058c,0 2px 7px #110702}
 #einsteinFigure[data-outfit="motorcycle"]{background-position:center}
 #einsteinFigure[data-outfit="cleaning"]{background-position:right center}
 .backpack-portrait-name{color:#d4c5b5;font-size:13px;letter-spacing:1px;margin-top:2px}
@@ -422,9 +422,9 @@ button:focus-visible,[data-scene-interactive]:focus-visible{outline:2px solid #e
 .level3-scene.active{display:block}
 /* 原画采用相同的横幅比例，两个开门状态分别取自同一张对位图。 */
 :root{
-  --wagon-eight:url("scenes/car8.png");--wagon-open:url("scenes/car8-open.png");
-  --square-art:url("scenes/square.png");--square-items:url("scenes/square-items.png");
-  --service-art:url("scenes/service.png");--signal-lamp:url("scenes/lantern.png")
+  --wagon-eight:url("scenes/car8.webp");--wagon-open:url("scenes/car8-open.webp");
+  --square-art:url("scenes/square.webp");--square-items:url("scenes/square-items.webp");
+  --service-art:url("scenes/service.webp");--signal-lamp:url("scenes/lantern.webp")
 }
 .level3-stage,.night-exterior-stage{
   position:relative;isolation:isolate;container-type:inline-size;
@@ -516,7 +516,7 @@ button:focus-visible,[data-scene-interactive]:focus-visible{outline:2px solid #e
 /* 门缝取自原图 843–1063 / 1903，人物、灯光及景物共用同一坐标系。窄屏只裁两侧。 */
 .armario-slit-plate{
   position:absolute;top:0;left:50%;height:100%;aspect-ratio:1903/826;transform:translateX(-50%);
-  background:url("scenes/wardrobe.png") center/100% 100% no-repeat
+  background:url("scenes/wardrobe.webp") center/100% 100% no-repeat
 }
 .armario-slit-plate::before,.armario-slit-plate::after{
   content:"";position:absolute;inset:0;pointer-events:none
@@ -749,12 +749,12 @@ body:has(#armarioHideOverlay.active){overflow:hidden}
 .lamp-active .night-exterior-kicker{display:none}
 /* 场景取空状态由物品来源决定。局部换景保留原热区，且在夜色与灯光之下。 */
 .search-art{position:absolute;inset:0;pointer-events:none;display:none;background:center/100% 100% no-repeat}
-.winter-car .scene:has(#watchFloat.active) .bench-cleared{display:block;background-image:url("scenes/car10-bench.png");clip-path:inset(71% 74% 18.5% 8%)}
+.winter-car .scene:has(#watchFloat.active) .bench-cleared{display:block;background-image:url("scenes/car10-bench.webp");clip-path:inset(71% 74% 18.5% 8%)}
 .winter-car .scene:has(#watchFloat.active) .watch{visibility:hidden}
-.sleeper-car .scene:has(#coat.searched-out) .coat-cleared{display:block;background-image:url("scenes/car9-searched.png");clip-path:polygon(59% 37%,71.6% 37%,71.6% 79%,75.1% 83%,75.1% 96%,59% 96%);-webkit-mask-image:linear-gradient(transparent 37%,#000 48% 92%,transparent 96%);mask-image:linear-gradient(transparent 37%,#000 48% 92%,transparent 96%)}
-.level3-stage:has(#l3LifeCabinet.searched-out) .drawers-cleared{display:block;background-image:url("scenes/car8-drawers.png");clip-path:inset(58% 62.3% 4% 19.6%)}
-.l4-arrival-area .search-art{background-image:url("scenes/square-searched.png")}
-.l4-service-yard .search-art{background-image:url("scenes/service-searched.png")}
+.sleeper-car .scene:has(#coat.searched-out) .coat-cleared{display:block;background-image:url("scenes/car9-searched.webp");clip-path:polygon(59% 37%,71.6% 37%,71.6% 79%,75.1% 83%,75.1% 96%,59% 96%);-webkit-mask-image:linear-gradient(transparent 37%,#000 48% 92%,transparent 96%);mask-image:linear-gradient(transparent 37%,#000 48% 92%,transparent 96%)}
+.level3-stage:has(#l3LifeCabinet.searched-out) .drawers-cleared{display:block;background-image:url("scenes/car8-drawers.webp");clip-path:inset(58% 62.3% 4% 19.6%)}
+.l4-arrival-area .search-art{background-image:url("scenes/square-searched.webp")}
+.l4-service-yard .search-art{background-image:url("scenes/service-searched.webp")}
 .l4-area:has(#l4Debris.searched-out) .debris-cleared{display:block;clip-path:inset(66% 63% 12% 19%)}
 .l4-area:has(#l4Motorcycle.searched-out) .motorcycle-cleared{display:block;clip-path:inset(44% 34.2% 15% 38.5%)}
 .l4-area:has(#l4CameraCrate.searched-out) .crate-cleared{display:block;clip-path:inset(46% 16.2% 10% 66%)}
@@ -919,7 +919,7 @@ body{align-items:flex-start;min-height:100svh;overflow-y:auto}
 .l4-light-glow{filter:none!important}
 }
 /* 序章 · 物理系走廊与最后的课堂 */
-:root{--lecture-hall:url("scenes/hall.png");--lecture-room:url("scenes/lecture.png")}
+:root{--lecture-hall:url("scenes/hall.webp");--lecture-room:url("scenes/lecture.webp")}
 .intro-overlay:not(.corridor) .book-title{display:none}
 .corridor::before{
   content:"";position:absolute;top:0;left:0;width:1px;height:1px;
@@ -1281,7 +1281,7 @@ body:is(.winter-car,.night-journey,.sleeper-car) .top-actions button.on{backgrou
 body.winter-car .train-scene{overflow-x:auto;scrollbar-color:#745337 #130e0a}
 body.winter-car #trainScene .scene{
   height:auto;aspect-ratio:1820/864;min-width:660px;container-type:inline-size;
-  --winter-painting:url("scenes/carriage10.png");
+  --winter-painting:url("scenes/carriage10.webp");
   background:#2e1d13 var(--winter-painting) center/100% 100% no-repeat;
   box-shadow:inset 0 0 0 1px #b48a5244,inset 0 0 36px #11080259;
   border:0;outline:1px solid #795c3a;outline-offset:-1px;border-radius:2px;
@@ -1713,7 +1713,7 @@ body:is(.winter-car,.sleeper-car) #doorModal .modal:has(.success) .keypad-grid{p
 /* 第 9 节 · 卧铺。画面、窗玻璃与互动区域共用 1825 × 862 的坐标。 */
 body.sleeper-car #trainScene{overflow-x:auto;scrollbar-color:#745337 #130e0a;overscroll-behavior-x:contain}
 body.sleeper-car #trainScene .scene{
-  --sleeper-room:url("scenes/car9.png");
+  --sleeper-room:url("scenes/car9.webp");
   position:relative;isolation:isolate;aspect-ratio:1825/862;height:auto;min-width:550px;container-type:inline-size;
   background:#24170e var(--sleeper-room) center/100% 100% no-repeat;
   border:0;border-radius:2px;outline:1px solid #795c3a;outline-offset:-1px;
@@ -1721,7 +1721,7 @@ body.sleeper-car #trainScene .scene{
 }
 body.sleeper-car #trainScene .scene::before{
   content:"";position:absolute;inset:0;pointer-events:none;
-  background:url("scenes/car9-after.png") center/100% 100% no-repeat;
+  background:url("scenes/car9-after.webp") center/100% 100% no-repeat;
   -webkit-mask-image:linear-gradient(to right,#000 27%,transparent 31%);
   mask-image:linear-gradient(to right,#000 27%,transparent 31%);opacity:0
 }
@@ -1968,7 +1968,7 @@ body.night-journey .car-nameplate-line1{font-size:min(.72cqw,9px)}
 
 /* 随身物件。物品在抽屉、背包、工作台和通知上使用同一套九格图。 */
 :root{
-  --hide-grain:url("scenes/ui-materials.png");
+  --hide-grain:url("scenes/ui-materials.webp");
   --binding:linear-gradient(118deg,#2a191093,#160e0be0 66%,#1a100ce6),var(--hide-grain) center top/100% 202% no-repeat;
   --leaf:linear-gradient(95deg,#935a261e,transparent 12% 90%,#99602a18),var(--hide-grain) center bottom/100% 202% no-repeat;
   --edge:inset 0 0 0 3px #170e09,inset 0 0 0 4px #c2955869,inset 0 0 35px #0b050595,0 20px 54px #000b;
@@ -1979,9 +1979,9 @@ body.night-journey .car-nameplate-line1{font-size:min(.72cqw,9px)}
   vertical-align:middle;background-size:300% 300%;background-repeat:no-repeat;
   filter:drop-shadow(0 2px 2px #070401ab);pointer-events:none;clip-path:inset(1.7%);
 }
-.sheet-essentials{background-image:url("scenes/ui-essentials.png")}
-.sheet-optics{background-image:url("scenes/ui-optics.png")}
-.sheet-outfits{background-image:url("scenes/ui-outfits.png")}
+.sheet-essentials{background-image:url("scenes/ui-essentials.webp")}
+.sheet-optics{background-image:url("scenes/ui-optics.webp")}
+.sheet-outfits{background-image:url("scenes/ui-outfits.webp")}
 .item-art .mounted-lens{position:absolute;bottom:18%;right:8%;height:54%;width:17%;background:linear-gradient(100deg,#bdd3c466,#c8f6ffbd,#65888857);border:1px solid #facb83;border-radius:50%;box-shadow:inset 1px 0 1px #fff9,0 0 5px #d4faff66}
 .mounted-lens.concave{border-radius:2px;clip-path:polygon(0 0,100% 0,70% 50%,100% 100%,0 100%,30% 50%)}
 .item-art.boot-knife svg{display:block;width:100%;height:100%;overflow:visible}
