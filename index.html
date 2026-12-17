@@ -228,7 +228,7 @@ button:focus-visible,[data-scene-interactive]:focus-visible{outline:2px solid #e
 .backpack-items{min-width:0;display:flex;flex-direction:column;gap:8px}
 .backpack-portrait{min-width:0;display:grid;grid-template-columns:148px minmax(0,1fr);align-items:center;gap:10px;border:1px solid #4b3929;border-radius:8px;background:linear-gradient(180deg,#241b16,#120d0a);padding:12px 10px;align-self:start}
 .backpack-portrait-figure{width:148px;margin:0 auto;text-align:center}
-#einsteinFigure{width:100%;aspect-ratio:.697;background:#362318 url("scenes/ui-portraits.webp") left center/300% 100% no-repeat;box-shadow:inset 0 0 0 1px #eac08277,inset 0 0 18px #150a058c,0 2px 7px #110702}
+#einsteinFigure{width:100%;aspect-ratio:.697;background:#362318 url("scenes/ui-portraits.png") left center/300% 100% no-repeat;box-shadow:inset 0 0 0 1px #eac08277,inset 0 0 18px #150a058c,0 2px 7px #110702}
 #einsteinFigure[data-outfit="motorcycle"]{background-position:center}
 #einsteinFigure[data-outfit="cleaning"]{background-position:right center}
 .backpack-portrait-name{color:#d4c5b5;font-size:13px;letter-spacing:1px;margin-top:2px}
@@ -422,9 +422,9 @@ button:focus-visible,[data-scene-interactive]:focus-visible{outline:2px solid #e
 .level3-scene.active{display:block}
 /* 原画采用相同的横幅比例，两个开门状态分别取自同一张对位图。 */
 :root{
-  --wagon-eight:url("scenes/car8.webp");--wagon-open:url("scenes/car8-open.webp");
-  --square-art:url("scenes/square.webp");--square-items:url("scenes/square-items.webp");
-  --service-art:url("scenes/service.webp");--signal-lamp:url("scenes/lantern.webp")
+  --wagon-eight:url("scenes/car8.png");--wagon-open:url("scenes/car8-open.png");
+  --square-art:url("scenes/square.png");--square-items:url("scenes/square-items.png");
+  --service-art:url("scenes/service.png");--signal-lamp:url("scenes/lantern.png")
 }
 .level3-stage,.night-exterior-stage{
   position:relative;isolation:isolate;container-type:inline-size;
@@ -516,7 +516,7 @@ button:focus-visible,[data-scene-interactive]:focus-visible{outline:2px solid #e
 /* 门缝取自原图 843–1063 / 1903，人物、灯光及景物共用同一坐标系。窄屏只裁两侧。 */
 .armario-slit-plate{
   position:absolute;top:0;left:50%;height:100%;aspect-ratio:1903/826;transform:translateX(-50%);
-  background:url("scenes/wardrobe.webp") center/100% 100% no-repeat
+  background:url("scenes/wardrobe.png") center/100% 100% no-repeat
 }
 .armario-slit-plate::before,.armario-slit-plate::after{
   content:"";position:absolute;inset:0;pointer-events:none
@@ -749,12 +749,12 @@ body:has(#armarioHideOverlay.active){overflow:hidden}
 .lamp-active .night-exterior-kicker{display:none}
 /* 场景取空状态由物品来源决定。局部换景保留原热区，且在夜色与灯光之下。 */
 .search-art{position:absolute;inset:0;pointer-events:none;display:none;background:center/100% 100% no-repeat}
-.winter-car .scene:has(#watchFloat.active) .bench-cleared{display:block;background-image:url("scenes/car10-bench.webp");clip-path:inset(71% 74% 18.5% 8%)}
+.winter-car .scene:has(#watchFloat.active) .bench-cleared{display:block;background-image:url("scenes/car10-bench.png");clip-path:inset(71% 74% 18.5% 8%)}
 .winter-car .scene:has(#watchFloat.active) .watch{visibility:hidden}
-.sleeper-car .scene:has(#coat.searched-out) .coat-cleared{display:block;background-image:url("scenes/car9-searched.webp");clip-path:polygon(59% 37%,71.6% 37%,71.6% 79%,75.1% 83%,75.1% 96%,59% 96%);-webkit-mask-image:linear-gradient(transparent 37%,#000 48% 92%,transparent 96%);mask-image:linear-gradient(transparent 37%,#000 48% 92%,transparent 96%)}
-.level3-stage:has(#l3LifeCabinet.searched-out) .drawers-cleared{display:block;background-image:url("scenes/car8-drawers.webp");clip-path:inset(58% 62.3% 4% 19.6%)}
-.l4-arrival-area .search-art{background-image:url("scenes/square-searched.webp")}
-.l4-service-yard .search-art{background-image:url("scenes/service-searched.webp")}
+.sleeper-car .scene:has(#coat.searched-out) .coat-cleared{display:block;background-image:url("scenes/car9-searched.png");clip-path:polygon(59% 37%,71.6% 37%,71.6% 79%,75.1% 83%,75.1% 96%,59% 96%);-webkit-mask-image:linear-gradient(transparent 37%,#000 48% 92%,transparent 96%);mask-image:linear-gradient(transparent 37%,#000 48% 92%,transparent 96%)}
+.level3-stage:has(#l3LifeCabinet.searched-out) .drawers-cleared{display:block;background-image:url("scenes/car8-drawers.png");clip-path:inset(58% 62.3% 4% 19.6%)}
+.l4-arrival-area .search-art{background-image:url("scenes/square-searched.png")}
+.l4-service-yard .search-art{background-image:url("scenes/service-searched.png")}
 .l4-area:has(#l4Debris.searched-out) .debris-cleared{display:block;clip-path:inset(66% 63% 12% 19%)}
 .l4-area:has(#l4Motorcycle.searched-out) .motorcycle-cleared{display:block;clip-path:inset(44% 34.2% 15% 38.5%)}
 .l4-area:has(#l4CameraCrate.searched-out) .crate-cleared{display:block;clip-path:inset(46% 16.2% 10% 66%)}
@@ -919,7 +919,7 @@ body{align-items:flex-start;min-height:100svh;overflow-y:auto}
 .l4-light-glow{filter:none!important}
 }
 /* 序章 · 物理系走廊与最后的课堂 */
-:root{--lecture-hall:url("scenes/hall.webp");--lecture-room:url("scenes/lecture.webp")}
+:root{--lecture-hall:url("scenes/hall.png");--lecture-room:url("scenes/lecture.png")}
 .intro-overlay:not(.corridor) .book-title{display:none}
 .corridor::before{
   content:"";position:absolute;top:0;left:0;width:1px;height:1px;
@@ -1281,7 +1281,7 @@ body:is(.winter-car,.night-journey,.sleeper-car) .top-actions button.on{backgrou
 body.winter-car .train-scene{overflow-x:auto;scrollbar-color:#745337 #130e0a}
 body.winter-car #trainScene .scene{
   height:auto;aspect-ratio:1820/864;min-width:660px;container-type:inline-size;
-  --winter-painting:url("scenes/carriage10.webp");
+  --winter-painting:url("scenes/carriage10.png");
   background:#2e1d13 var(--winter-painting) center/100% 100% no-repeat;
   box-shadow:inset 0 0 0 1px #b48a5244,inset 0 0 36px #11080259;
   border:0;outline:1px solid #795c3a;outline-offset:-1px;border-radius:2px;
@@ -1713,7 +1713,7 @@ body:is(.winter-car,.sleeper-car) #doorModal .modal:has(.success) .keypad-grid{p
 /* 第 9 节 · 卧铺。画面、窗玻璃与互动区域共用 1825 × 862 的坐标。 */
 body.sleeper-car #trainScene{overflow-x:auto;scrollbar-color:#745337 #130e0a;overscroll-behavior-x:contain}
 body.sleeper-car #trainScene .scene{
-  --sleeper-room:url("scenes/car9.webp");
+  --sleeper-room:url("scenes/car9.png");
   position:relative;isolation:isolate;aspect-ratio:1825/862;height:auto;min-width:550px;container-type:inline-size;
   background:#24170e var(--sleeper-room) center/100% 100% no-repeat;
   border:0;border-radius:2px;outline:1px solid #795c3a;outline-offset:-1px;
@@ -1721,7 +1721,7 @@ body.sleeper-car #trainScene .scene{
 }
 body.sleeper-car #trainScene .scene::before{
   content:"";position:absolute;inset:0;pointer-events:none;
-  background:url("scenes/car9-after.webp") center/100% 100% no-repeat;
+  background:url("scenes/car9-after.png") center/100% 100% no-repeat;
   -webkit-mask-image:linear-gradient(to right,#000 27%,transparent 31%);
   mask-image:linear-gradient(to right,#000 27%,transparent 31%);opacity:0
 }
@@ -1968,7 +1968,7 @@ body.night-journey .car-nameplate-line1{font-size:min(.72cqw,9px)}
 
 /* 随身物件。物品在抽屉、背包、工作台和通知上使用同一套九格图。 */
 :root{
-  --hide-grain:url("scenes/ui-materials.webp");
+  --hide-grain:url("scenes/ui-materials.png");
   --binding:linear-gradient(118deg,#2a191093,#160e0be0 66%,#1a100ce6),var(--hide-grain) center top/100% 202% no-repeat;
   --leaf:linear-gradient(95deg,#935a261e,transparent 12% 90%,#99602a18),var(--hide-grain) center bottom/100% 202% no-repeat;
   --edge:inset 0 0 0 3px #170e09,inset 0 0 0 4px #c2955869,inset 0 0 35px #0b050595,0 20px 54px #000b;
@@ -1979,9 +1979,9 @@ body.night-journey .car-nameplate-line1{font-size:min(.72cqw,9px)}
   vertical-align:middle;background-size:300% 300%;background-repeat:no-repeat;
   filter:drop-shadow(0 2px 2px #070401ab);pointer-events:none;clip-path:inset(1.7%);
 }
-.sheet-essentials{background-image:url("scenes/ui-essentials.webp")}
-.sheet-optics{background-image:url("scenes/ui-optics.webp")}
-.sheet-outfits{background-image:url("scenes/ui-outfits.webp")}
+.sheet-essentials{background-image:url("scenes/ui-essentials.png")}
+.sheet-optics{background-image:url("scenes/ui-optics.png")}
+.sheet-outfits{background-image:url("scenes/ui-outfits.png")}
 .item-art .mounted-lens{position:absolute;bottom:18%;right:8%;height:54%;width:17%;background:linear-gradient(100deg,#bdd3c466,#c8f6ffbd,#65888857);border:1px solid #facb83;border-radius:50%;box-shadow:inset 1px 0 1px #fff9,0 0 5px #d4faff66}
 .mounted-lens.concave{border-radius:2px;clip-path:polygon(0 0,100% 0,70% 50%,100% 100%,0 100%,30% 50%)}
 .item-art.boot-knife svg{display:block;width:100%;height:100%;overflow:visible}
@@ -2060,7 +2060,7 @@ body :is(#craftingModal,#opticalLampModal,#coatModal,#soldierModal,#l3LifeCabine
 .item-actions{display:flex;gap:8px;flex-wrap:wrap;margin:16px 0 0}
 .item-actions:empty{display:none}
 #memoPageContent,#infoOverlay .author-info-card,#endingCreditsModal .ending-style-card{
-  padding:clamp(14px,2vw,26px);background:var(--leaf);border:1px solid #b38a56;
+  padding:clamp(14px,2vw,26px);background:var(--leaf),#e4c899;border:1px solid #b38a56;
   border-radius:1px;box-shadow:inset 0 0 22px #9358244a,0 4px 8px #0005;color:#392515!important
 }
 #memoPageContent :is(p,div,span,strong,b,em,li),#infoOverlay .author-info-card *{color:#412a18!important}
@@ -2343,8 +2343,126 @@ body:has(#failOverlay.active) #toast{visibility:hidden!important}
   #failOverlay .knowledge-modal>div:has(#failOutcome){padding:7px 12px!important;margin-bottom:6px!important}
   #failOverlay .knowledge-modal>div:last-child{padding-block:8px!important}
 }
-/* 等待画面完全独立于外部素材。准备期间不渲染场景，避免浏览器抢先下载另一份底图。 */
-html.preparing body>div:not(#assetGate){display:none!important}
+/* 雪夜列车 · 标题和选关共用同一张封面，首屏不依赖关卡图片。 */
+html.preparing body>div:not(#mainMenu,#infoOverlay,#assetGate,#welcomeMgp){display:none!important}
+html.preparing body{overflow:hidden;background:#0e151d}
+html:not(.cover-ready) #mainMenu{--menu-photo:none}
+html.preparing #mobileOrientationGate{display:none!important}
+#assetGate:focus{outline:none}
+html:has(#assetGate:not([hidden])) body{overflow:hidden}
+html.preparing #infoOverlay{z-index:4500}
+html.preparing #infoOverlay .author-info-card{background:linear-gradient(106deg,#c29869,#efd5a5 30%,#dbc198)}
+html.preparing #infoOverlay .knowledge-panel{background:linear-gradient(126deg,#34271d,#17100d)}
+#mainMenu[hidden],#mainMenu [hidden]{display:none!important}
+#mainMenu{
+  position:fixed;inset:0;z-index:4100;isolation:isolate;display:flex;align-items:safe center;
+  color:#f6e4c3;overflow:auto;overscroll-behavior:contain;
+  background:radial-gradient(ellipse at 72% 40%,#414751,#101b25 58%,#080f15)
+}
+:root{--menu-photo:url("scenes/menu.png")}
+#mainMenu::before,#mainMenu::after,.menu-drift{position:fixed;inset:0;content:"";z-index:-1;pointer-events:none}
+#mainMenu::before{
+  background:linear-gradient(90deg,#070b10a8,#0a111a4d 39%,transparent 64%),
+  linear-gradient(0deg,#05091078,transparent 25%),var(--menu-photo) 65% 46%/cover no-repeat
+}
+#mainMenu::after{box-shadow:inset 0 0 14vmin #050b11a6}
+.menu-drift{
+  background-image:radial-gradient(ellipse 1.5px 2px at 18% 41%,#fff9,transparent),
+    radial-gradient(ellipse 1.2px 1.6px at 69% 33%,#e4f4ffad,transparent),
+    radial-gradient(ellipse 1.6px 2.6px at 83% 72%,#ffeacc8a,transparent);
+  background-size:251px 183px,167px 241px,383px 279px;
+  animation:menuFlurry 19s linear infinite;mask-image:linear-gradient(90deg,#0003,#000 63%)
+}
+@keyframes menuFlurry{to{background-position:-502px 732px,-334px 482px,-766px 1116px}}
+@media(prefers-reduced-motion:reduce){.menu-drift{display:none}}
+.menu-stack{
+  --menu-w:min(40vw,650px);width:var(--menu-w);margin:5svh 0 5svh max(6.8vw,env(safe-area-inset-left));
+  text-align:center;display:grid;justify-items:center;line-height:1.4;text-shadow:0 3px 14px #000;
+}
+.menu-stack .arrival-mark{color:#e8bd7c;width:70%;height:auto;max-height:10svh;margin:0 auto 1.6svh}
+.menu-stack h1{
+  font:600 min(5.72vw,93px)/1.3 var(--font-story);letter-spacing:.095em;text-indent:.095em;
+  color:#f6e6c8;white-space:nowrap;text-shadow:0 3px 5px #050506,0 0 25px #c59c622b
+}
+.menu-caption{
+  display:flex;justify-content:center;align-items:center;gap:1.2em;margin:1.5svh 0 clamp(24px,7.5svh,86px);
+  color:#e4bd83;font:normal clamp(12px,1.09vw,18px)/1.25 Georgia,serif;letter-spacing:.33em;white-space:nowrap
+}
+.menu-caption::before,.menu-caption::after{content:"";height:1px;width:4.2em;background:linear-gradient(90deg,transparent,#d8ac68)}
+.menu-caption::after{transform:rotate(180deg)}
+.menu-list{width:clamp(262px,26vw,388px);max-width:100%;display:grid;gap:clamp(10px,1.85svh,20px);justify-items:center}
+#mainMenu button{
+  color:#f6dfb5;font-family:var(--font-story);cursor:pointer;touch-action:manipulation;
+  min-height:44px;transition:color .2s,background-color .2s,border-color .2s,box-shadow .2s
+}
+#mainMenu .menu-choice{
+  --trim:#c39b64a8;position:relative;width:100%;height:clamp(50px,7.5svh,74px);
+  font-size:clamp(19px,1.72vw,29px);letter-spacing:.25em;text-indent:.25em;white-space:nowrap;
+  border:1px solid var(--trim);border-radius:2px;background:linear-gradient(110deg,#7a542822,transparent 50%,#8461391a),#151414bf;
+  box-shadow:0 5px 18px #04050761,inset 0 0 0 3px #120e0b9c,inset 0 0 0 4px #ba8e4e3b;
+  display:flex;align-items:center;justify-content:center;text-shadow:0 1px 5px #080504
+}
+#mainMenu #menuStory{--trim:#e0b474;background-color:#493320e6}
+#mainMenu .menu-choice::after{
+  content:"";position:absolute;right:8.5%;width:.32em;height:.32em;
+  border-top:1px solid #e4c18a;border-right:1px solid #e4c18a;transform:rotate(45deg)
+}
+#mainMenu .menu-choice .line-icon{position:absolute;left:9%;width:1.11em;height:1.11em;margin:0;color:#e9c188}
+#mainMenu .menu-choice:is(:focus-visible,:hover),#mainMenu #menuStory:is(:focus-visible,:hover){
+  color:#fff0cb;background-color:#694626f5;border-color:#ffdb98;box-shadow:inset 0 0 0 3px #27190b,inset 0 0 0 4px #dfb77780,0 3px 15px #090602
+}
+#mainMenu .menu-small{
+  border:0;background:none;color:#d7c6ac;font-size:clamp(15px,1.2vw,20px);letter-spacing:.16em;
+  display:inline-flex;align-items:center;justify-content:center;gap:.65em;margin-top:.7svh;padding:0 16px;text-shadow:0 1px 5px #000
+}
+#mainMenu .menu-small .line-icon{width:1.08em;height:1.08em;margin:0}
+#mainMenu .menu-small:is(:focus-visible,:hover){color:#ffdaa0}
+#mainMenu #menuSound{
+  position:fixed;top:max(20px,env(safe-area-inset-top));right:max(24px,env(safe-area-inset-right));
+  border:1px solid #e6c28a88;border-radius:50%;background:#0c1018b8;width:46px;height:46px;display:grid;place-items:center;
+}
+#mainMenu #menuSound:hover{background-color:#35261a}
+#menuSound svg{width:22px;height:22px;stroke:currentColor;stroke-width:1.45;fill:none;stroke-linecap:round;stroke-linejoin:round}
+#menuSound[aria-pressed="true"] .sound-off,#menuSound[aria-pressed="false"] .sound-on{display:none}
+#mainMenu .menu-stack.selecting h1{font-size:min(4vw,58px);letter-spacing:.18em}
+#mainMenu .menu-stack.selecting .menu-caption{display:none}
+#mainMenu .selecting .arrival-mark{max-height:8svh}
+#menuChapters{margin-top:4svh;gap:clamp(8px,1.35svh,16px);width:clamp(298px,28vw,420px)}
+#mainMenu #menuChapters .menu-choice{height:clamp(48px,7.25svh,70px);font-size:clamp(17px,1.46vw,25px);text-indent:0;letter-spacing:.09em;justify-content:flex-start}
+#menuChapters .menu-choice span{margin:0 8% 0 9%;font-size:.76em;color:#dfba81;border-right:1px solid #bd955f8c;padding-right:7%;line-height:1.2}
+@media(orientation:portrait){
+  #mainMenu{align-items:safe flex-end}
+  #mainMenu::before{background:linear-gradient(0deg,#080e16 36%,#0b121ac9 44%,#0f19233d 58%,transparent 75%),var(--menu-photo) 81% top/auto 65% no-repeat}
+  .menu-stack{--menu-w:92vw;margin:26svh auto max(7svh,env(safe-area-inset-bottom))}
+  .menu-stack h1{font-size:min(12.2vw,7svh,80px)}
+  .menu-stack .arrival-mark{display:none}
+  .menu-caption{font-size:clamp(10px,2.8vw,16px);margin:1.4svh 0 4svh}
+  .menu-list,#menuChapters{width:min(75vw,375px)}
+  #mainMenu .menu-stack.selecting h1{font-size:clamp(28px,7.6vw,52px)}
+  #mainMenu #menuChapters{margin-top:2.4svh}
+  #mainMenu .menu-choice,#mainMenu #menuChapters .menu-choice{height:clamp(46px,6.8svh,68px)}
+  #mainMenu:has(.selecting)::before{background:linear-gradient(0deg,#080e16 36%,#0b121aea 48%,transparent 84%),var(--menu-photo) 81% top/auto 65% no-repeat}
+}
+@media(orientation:landscape) and (max-height:600px){
+  .menu-stack{--menu-w:44vw;margin:14px 0 14px max(4.5vw,env(safe-area-inset-left))}
+  .menu-stack .arrival-mark{max-height:10svh;margin-bottom:1svh}
+  .menu-stack h1{font-size:min(6.2vw,12.5svh)}
+  .menu-caption{font-size:clamp(9px,1.35vw,13px);margin:1svh 0 5svh;gap:.65em}
+  .menu-caption::before,.menu-caption::after{width:2.8em}
+  .menu-list{width:min(34vw,300px);gap:8px}
+  #mainMenu .menu-choice,#mainMenu #menuChapters .menu-choice{height:clamp(44px,11.7svh,58px);font-size:clamp(16px,2.5vw,20px)}
+  #mainMenu .menu-small{font-size:14px;margin:0}
+  #mainMenu #menuSound{top:max(9px,env(safe-area-inset-top));right:max(12px,env(safe-area-inset-right));height:44px;width:44px}
+  #menuChapters{width:min(42vw,320px);margin-top:3svh;gap:6px}
+  .selecting .arrival-mark{display:none}
+  #mainMenu .menu-stack.selecting h1{font-size:clamp(23px,7svh,32px)}
+  #menuChapters .menu-choice span{margin-right:6%}
+}
+@media(max-height:340px) and (orientation:landscape){
+  .menu-stack{margin-block:6px}
+  .menu-list{gap:5px}
+  #menuChapters{margin-top:6px;gap:4px}
+}
 #assetGate{
   --gold:#e8c283;position:fixed;inset:0;z-index:6000;overflow:auto;display:flex;text-align:center;
   background:radial-gradient(ellipse at 50% 41%,#402b1a66,#110c09d6 62%,#080606 94%),
@@ -2370,14 +2488,40 @@ html.preparing body>div:not(#assetGate){display:none!important}
   .arrival-meta,#assetMessage,.arrival-actions{margin-top:8px}
 }
 </style>
-<script>window.__EINSTEIN_RELEASE__=true;window.__EINSTEIN_ALLOW_DEV_TOOLS__=true;</script>
 </head>
 <body>
 <audio id="bgmAudio" loop preload="none" src="aimili.mp3"></audio>
-<div id="assetGate" role="dialog" aria-modal="true" aria-labelledby="assetTitle" aria-describedby="assetMessage">
+<div id="mainMenu" aria-labelledby="menuTitle" role="main">
+  <div class="menu-drift" aria-hidden="true"></div>
+  <div class="menu-stack">
+    <svg class="arrival-mark" aria-hidden="true" viewBox="0 0 360 78" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><use href="#railEmblem"/></svg>
+    <h1 id="menuTitle">爱因斯坦逃脱</h1>
+    <div class="menu-caption" aria-hidden="true">EINSTEIN ESCAPE</div>
+    <nav class="menu-list" id="menuModes" aria-label="主菜单">
+      <button class="menu-choice" id="menuStory"><svg class="line-icon" aria-hidden="true"><use href="#etch-book"/></svg>故事模式</button>
+      <button class="menu-choice" id="menuLevels"><svg class="line-icon" aria-hidden="true"><use href="#etch-compass"/></svg>关卡模式</button>
+      <button class="menu-small" id="menuAuthor" onclick="toggleInfo()"><svg class="line-icon" aria-hidden="true"><use href="#etch-info"/></svg>作者信息</button>
+    </nav>
+    <nav class="menu-list" id="menuChapters" aria-label="选择关卡" hidden>
+      <button class="menu-choice" data-level="1"><span>第一关</span>第 10 节车厢</button>
+      <button class="menu-choice" data-level="2"><span>第二关</span>第 9 节车厢</button>
+      <button class="menu-choice" data-level="3"><span>第三关</span>第 8 节车厢</button>
+      <button class="menu-choice" data-level="4"><span>第四关</span>无灯广场</button>
+      <button class="menu-small" id="menuBack">← 返回主菜单</button>
+    </nav>
+  </div>
+  <button id="menuSound" type="button" aria-label="播放音乐" aria-pressed="false">
+    <svg aria-hidden="true" viewBox="0 0 24 24">
+      <path d="M3 9H7L13 4V20L7 15H3Z"/>
+      <path class="sound-on" d="M16 8Q20 12 16 16M18.7 5Q25.3 12 18.7 19"/>
+      <path class="sound-off" d="M16.5 9.5L22 15M22 9.5L16.5 15"/>
+    </svg>
+  </button>
+</div>
+<div id="assetGate" hidden tabindex="-1" role="dialog" aria-modal="true" aria-labelledby="assetTitle" aria-describedby="assetMessage">
   <div class="arrival-content">
     <svg class="arrival-mark" aria-hidden="true" viewBox="0 0 360 78" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
-      <path d="M8 62H352M48 67H312M104 72H256" opacity=".45"/>
+      <g id="railEmblem"><path d="M8 62H352M48 67H312M104 72H256" opacity=".45"/>
       <path d="M16 57L52 39L61 43L89 27L128 52M231 45L254 28L278 44L302 36L340 57M69 48L89 36L103 46M244 43L254 36L265 44" opacity=".28"/>
       <path d="M149 18C142 11 152 7 165 10Q182 15 198 8M155 16Q166 13 179 17T215 10" opacity=".54"/>
       <g stroke-width="1.6">
@@ -2385,7 +2529,7 @@ html.preparing body>div:not(#assetGate){display:none!important}
         <path d="M201 45H209V31H240V50H208M206 31Q206 27 213 27H236Q242 27 243 31ZM213 35H218V41H213ZM222 35H227V41H222ZM231 35H236V41H231Z"/>
         <circle cx="142" cy="56" r="5"/><circle cx="157" cy="54" r="7"/><circle cx="175" cy="54" r="7"/><circle cx="193" cy="55" r="6"/><circle cx="215" cy="56" r="5"/><circle cx="234" cy="56" r="5"/>
         <path d="M157 54L175 56L193 55M127 58H135M209 46H240"/>
-      </g>
+      </g></g>
     </svg>
     <h1 id="assetTitle">爱因斯坦逃脱</h1>
     <div class="arrival-rail" id="assetProgress" role="progressbar" aria-label="游戏加载进度" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><i id="assetFill"></i></div>
@@ -2393,7 +2537,7 @@ html.preparing body>div:not(#assetGate){display:none!important}
     <p id="assetMessage" role="status" hidden></p>
     <div class="arrival-actions">
       <button type="button" id="assetRetry" hidden>重新加载</button>
-      <button type="button" id="assetQuiet" hidden>静音进入</button>
+      <button type="button" id="assetCancel" hidden>返回</button>
     </div>
   </div>
 </div>
@@ -2487,7 +2631,7 @@ html.preparing body>div:not(#assetGate){display:none!important}
 
 <div class="top-bar">
 <div class="title" id="levelTitle">✦ 爱因斯坦的密室</div>
-<div class="top-actions"><button class="bgm-btn" id="bgmBtn" onclick="toggleBGM()" aria-label="背景音乐">♩</button><button class="knowledge-btn" id="knowledgeBtn" onclick="toggleKnowledge()" style="display:none"><svg class="line-icon" aria-hidden="true"><use href="#etch-book"/></svg>知识</button><button class="knowledge-btn" onclick="toggleExperience()" style="border-color:#6a5a3a;color:#c8a83a"><svg class="line-icon" aria-hidden="true"><use href="#etch-star"/></svg>能力</button><button class="knowledge-btn" onclick="togglePersonality()" style="border-color:#4a6a5a;color:#8ac8a8"><svg class="line-icon" aria-hidden="true"><use href="#etch-heart"/></svg>人格</button><button class="knowledge-btn" id="backpackBtn" onclick="toggleBackpack()" style="display:none;border-color:#5a4a3a;color:#d4c5b5"><svg class="line-icon" aria-hidden="true"><use href="#etch-bag"/></svg>背包</button><button class="knowledge-btn info-btn" id="infoBtn" onclick="toggleInfo()" aria-label="作品信息" title="作品信息"><svg class="line-icon" aria-hidden="true"><use href="#etch-info"/></svg></button></div></div>
+<div class="top-actions"><button class="bgm-btn" id="bgmBtn" onclick="toggleBGM()" aria-label="背景音乐">♩</button><button class="knowledge-btn" id="knowledgeBtn" onclick="toggleKnowledge()" style="display:none"><svg class="line-icon" aria-hidden="true"><use href="#etch-book"/></svg>知识</button><button class="knowledge-btn" onclick="toggleExperience()" style="border-color:#6a5a3a;color:#c8a83a"><svg class="line-icon" aria-hidden="true"><use href="#etch-star"/></svg>能力</button><button class="knowledge-btn" onclick="togglePersonality()" style="border-color:#4a6a5a;color:#8ac8a8"><svg class="line-icon" aria-hidden="true"><use href="#etch-heart"/></svg>人格</button><button class="knowledge-btn" id="backpackBtn" onclick="toggleBackpack()" style="display:none;border-color:#5a4a3a;color:#d4c5b5"><svg class="line-icon" aria-hidden="true"><use href="#etch-bag"/></svg>背包</button><button class="knowledge-btn info-btn" id="infoBtn" onclick="toggleInfo()" aria-label="作者信息" title="作者信息"><svg class="line-icon" aria-hidden="true"><use href="#etch-info"/></svg></button></div></div>
 
 <!-- ===== 第零关:最后的课堂 ===== -->
 <div class="lecture-scene seminar" id="lectureScene">
@@ -2884,11 +3028,11 @@ html.preparing body>div:not(#assetGate){display:none!important}
 </div></div>
 
 <!-- ===== 作品信息 ===== -->
-<div class="knowledge-overlay" id="infoOverlay" onclick="if(event.target===this)closeInfo()">
+<div class="knowledge-overlay" id="infoOverlay" role="dialog" aria-modal="true" aria-label="作者信息" onclick="if(event.target===this)closeInfo()">
 <div class="knowledge-panel author-info-panel">
-<button class="panel-close-x" onclick="closeInfo()" aria-label="关闭作品信息">×</button>
+<button class="panel-close-x" onclick="closeInfo()" aria-label="关闭作者信息">×</button>
 <div class="author-info-kicker">EINSTEIN ESCAPE</div>
-<h2><svg class="line-icon" aria-hidden="true"><use href="#etch-info"/></svg>作品信息</h2>
+<h2><svg class="line-icon" aria-hidden="true"><use href="#etch-info"/></svg>作者信息</h2>
 <div class="author-info-card">
 <div class="author-info-row"><span class="author-info-label">作者</span><strong class="author-info-value">secret</strong></div>
 <div class="author-info-row"><span class="author-info-label">邮箱</span><span class="author-info-value"><a href="mailto:51274700011@stu.ecnu.edu.cn">51274700011@stu.ecnu.edu.cn</a></span></div>
@@ -2947,10 +3091,17 @@ html.preparing body>div:not(#assetGate){display:none!important}
 var isReleaseBuild = window.__EINSTEIN_RELEASE__ === true;
 var devToolsEnabled = !isReleaseBuild || window.__EINSTEIN_ALLOW_DEV_TOOLS__ === true;
 
-var circuitImageURL = 'circuit_diagram_v2.webp';
+var circuitImageURL = 'circuit_diagram_v2.jpg';
 var sceneTracks = {lecture:'aimili.mp3', train:'twin.mp3', nightExterior:'chai1.mp3'};
 var preparedTracks = window.__standaloneTracks || Object.create(null);
-var quietStart = false;
+var gameLoader = null;
+var musicTrack = sceneTracks.lecture;
+var musicBlocked = false;
+var musicRequest = 0;
+function withLevelArt(level,enter){
+  if(gameLoader) return gameLoader.visit(level,enter);
+  return enter();
+}
 var mobilePortraitAllowed = false;
 function isMobilePortraitViewport(){
 if(!window.matchMedia) return false;
@@ -2959,7 +3110,8 @@ return window.matchMedia('(pointer: coarse)').matches && window.matchMedia('(ori
 function updateMobileOrientationGate(){
 var gate = document.getElementById('mobileOrientationGate');
 if(!gate) return;
-var shouldShow = !mobilePortraitAllowed && isMobilePortraitViewport();
+var shouldShow = !mobilePortraitAllowed && isMobilePortraitViewport() &&
+  !(document.documentElement && document.documentElement.classList.contains('preparing'));
 gate.classList.toggle('active', shouldShow);
 gate.setAttribute('aria-hidden', shouldShow ? 'false' : 'true');
 if(!shouldShow){
@@ -2998,6 +3150,7 @@ setTimeout(updateMobileOrientationGate, 0);
 // 游戏状态
 // =====================================================
 var gameState = {
+  startingLevel: 0,   // 选关不替玩家记录此前的剧情选择
   level: 0,          // 0=课堂, 1=火车第一关, 2=火车第二关
   levelCompleted: [false, false, false, false, false],
   // 关卡 1(火车)状态
@@ -3277,7 +3430,7 @@ var overlays = document.querySelectorAll('.knowledge-overlay.active,.modal-overl
 return overlays.length ? overlays[overlays.length-1] : null;
 }
 function modalFocusable(overlay){
-var nodes = overlay.querySelectorAll('button:not([disabled]),input:not([disabled]),select:not([disabled]),textarea:not([disabled]),[tabindex]:not([tabindex="-1"])');
+var nodes = overlay.querySelectorAll('a[href],button:not([disabled]),input:not([disabled]),select:not([disabled]),textarea:not([disabled]),[tabindex]:not([tabindex="-1"])');
 return Array.prototype.filter.call(nodes, function(node){ return node.offsetParent !== null; });
 }
 document.addEventListener('keydown', function(evt){
@@ -3355,7 +3508,6 @@ setTimeout(function(){
 document.getElementById('introOverlay').style.display='none';
 document.getElementById('introOverlay').classList.remove('corridor');
 startLevel0();
-if(!gameState.bgmOn && !quietStart) toggleBGM();
 },1500);
 }
 }
@@ -3735,6 +3887,7 @@ var level2IntroTexts = [
 var level2IntroIdx = 0;
 
 function startTrainPrologue(){
+if(gameLoader && !gameLoader.ready(1)) return withLevelArt(1,startTrainPrologue);
 setActiveScene('train');
 document.getElementById('levelTitle').textContent = '爱因斯坦密室 · 第一关';
 // 显示新序幕
@@ -3861,6 +4014,7 @@ function frameWindowAndWatch(){
 }
 
 function startTrainGame(){
+if(gameLoader && !gameLoader.ready(1)) return withLevelArt(1,startTrainGame);
 gameState.level = 1;
 setActiveScene('train');
 setTrainCarNameplate(1);
@@ -3874,55 +4028,61 @@ train.scrollLeft=0;
 document.getElementById('knowledgeBtn').style.display = '';
 // [v20 阶段 7] 防御性重设标题·防止序幕文本泄漏
 document.getElementById('levelTitle').textContent = '爱因斯坦密室 · 第一关';
-if(gameState.bgmOn) playBGM();
 say('我醒了……头很痛。\n\n我在一节上了锁的车厢里。大雪扑向车窗，田野正向后掠去。\n\n我得离开这里。');
 }
 
-// 音乐按实际所在场景切换；返回车厢时恢复火车主题，关闭音乐时只切曲不自动播放。
-function setSceneBGM(sceneName){
-var a = document.getElementById('bgmAudio');
-if(!a) return;
-var track = sceneTracks[sceneName] || sceneTracks.train;
-var src = preparedTracks[track] || track;
-if(a.getAttribute('src') === src) return;
-a.pause();
-a.setAttribute('src', src);
-if(!quietStart || gameState.bgmOn) a.load();
-if(gameState.bgmOn) playBGM();
+// 菜单与序章共用播放器。切场景只换曲目，晚到的下载不能把上一首切回来。
+function syncMusicButtons(){
+  const enabled=gameState.bgmOn && !musicBlocked;
+  for(const id of ['menuSound','bgmBtn']){
+    const button=document.getElementById(id);
+    if(!button) continue;
+    button.setAttribute('aria-pressed',String(enabled));
+    button.setAttribute('aria-label',enabled?'关闭音乐':'播放音乐');
+    button.title=enabled?'关闭音乐':'播放音乐';
+    if(id==='bgmBtn'){
+      button.classList.toggle('on',enabled);
+      button.textContent=enabled?'♫':'♩';
+    }
+  }
 }
-
-// =====================================================
-// BGM:当前场景曲目循环
-// =====================================================
 function playBGM(){
-var a = document.getElementById('bgmAudio');
-if(a){
-a.volume = 0.35;
-var p = a.play();
-if(p && p.catch) p.catch(function(e){console.log('bgm play err:',e);});
+  const player=document.getElementById('bgmAudio');
+  const src=preparedTracks[musicTrack];
+  if(!player || !src || !gameState.bgmOn) return;
+  if(player.getAttribute('src')!==src) player.setAttribute('src',src);
+  else if(!player.paused) return;
+  player.volume=.35;
+  const request=++musicRequest;
+  const play=player.play();
+  if(play) play.then(()=>{
+    if(request===musicRequest){musicBlocked=false;syncMusicButtons();}
+  }).catch(error=>{
+    if(request!==musicRequest || error.name==='AbortError') return;
+    musicBlocked=true;
+    syncMusicButtons();
+  });
 }
+function setSceneBGM(sceneName){
+  const next=sceneTracks[sceneName] || sceneTracks.train;
+  if(next!==musicTrack){
+    musicRequest++;
+    document.getElementById('bgmAudio').pause();
+    musicTrack=next;
+  }
+  if(!gameLoader) return;
+  if(preparedTracks[next]) playBGM();
+  else gameLoader.music(next);
 }
-
-function stopBGM(){
-var a = document.getElementById('bgmAudio');
-if(a){a.pause();a.currentTime=0;}
-}
-
 function toggleBGM(){
-if(!gameState.bgmOn){
-quietStart=false;
-gameState.bgmOn=true;
-playBGM();
-document.getElementById('bgmBtn').textContent='♫';
-document.getElementById('bgmBtn').setAttribute('aria-label','背景音乐已开启');
-document.getElementById('bgmBtn').classList.add('on');
-}else{
-gameState.bgmOn=false;
-stopBGM();
-document.getElementById('bgmBtn').textContent='♩';
-document.getElementById('bgmBtn').setAttribute('aria-label','背景音乐已关闭');
-document.getElementById('bgmBtn').classList.remove('on');
-}
+  gameState.bgmOn=!gameState.bgmOn || musicBlocked;
+  musicBlocked=false;
+  syncMusicButtons();
+  if(!gameState.bgmOn){
+    musicRequest++;
+    document.getElementById('bgmAudio').pause();
+  }else if(preparedTracks[musicTrack]) playBGM();
+  else if(gameLoader) gameLoader.music(musicTrack);
 }
 
 // =====================================================
@@ -4497,7 +4657,7 @@ var html = '<div class="knowledge-overlay" id="failOverlay" onclick="if(event.ta
 '</div>'+
 '<div style="padding:0 24px 24px 24px;display:flex;gap:12px">'+
 '<button onclick="useLightcone()" style="flex:1;padding:12px;background:linear-gradient(135deg,#2a1f15,#3a2a1a);border:1px solid #c8a83a;border-radius:6px;color:#c8a83a;cursor:pointer;font-family:Georgia,serif;font-size:14px;letter-spacing:1px">'+etching({id:'lightcone'})+' 穿越光锥 · 重写历史</button>'+
-'<button onclick="if(confirm(\'从序章开始完整旅程?\\n\\n· 知识图鉴将重置\\n· 能力将重置\\n· 人格将重置\')) location.reload()" style="flex:0.7;padding:12px;background:#1a1410;border:1px solid #5a4a3a;border-radius:6px;color:#8a7a6a;cursor:pointer;font-family:Georgia,serif;font-size:11px">回到起点</button>'+
+'<button onclick="if(confirm(\'返回主菜单并重置本局进度？\\n\\n· 知识图鉴将重置\\n· 能力将重置\\n· 人格将重置\')) location.reload()" style="flex:0.7;padding:12px;background:#1a1410;border:1px solid #5a4a3a;border-radius:6px;color:#8a7a6a;cursor:pointer;font-family:Georgia,serif;font-size:11px">返回主菜单</button>'+
 '</div>'+
 '</div>'+
 '</div>';
@@ -4609,7 +4769,11 @@ summary = '你没有接受最显眼的答案，而是让物理规律替你打开
 
 var route = gameState.soldierDead
 ? '第二关中，你杀死了看守士兵；蜂鸣器虽然响起，却再没有人会被它惊醒。'
-: '第二关中，你用石墨和电路让蜂鸣器保持沉默，在没有杀死看守的情况下打开了车厢门。';
+: gameState.buzzerSilent
+? '第二关中，你用石墨和电路让蜂鸣器保持沉默，在没有杀死看守的情况下打开了车厢门。'
+: gameState.startingLevel===4
+? '你从无灯广场出发，借清洁工的身份通过了后勤小门。'
+: '你在第 8 节车厢躲过了搜查，趁夜色离开列车。';
 var investigation = '';
 if(gameState.l4ProcurementListRead && gameState.l4EquipmentListTaken){
 investigation = '你检查了实验器材清单，也读完了材料采购清单，把分散的物资线索串成了核裂变与中子控制研究的证据。';
@@ -4680,7 +4844,8 @@ var html = '<div class="modal-overlay ending-overlay" id="endingCreditsModal" ro
 '<div class="ending-card"><h3>调查方式</h3><p>'+analysis.investigation+'</p></div>'+
 '</div></section>'+
 '<section class="ending-section"><div class="ending-section-title">· 最后的脚步 ·</div>'+
-'<div class="ending-card"><div class="ending-trace"><span class="ending-trace-mark">01</span><span>你在衣柜中躲过了逐节搜查的德国士兵。</span></div>'+
+'<div class="ending-card"><div class="ending-trace"><span class="ending-trace-mark">01</span><span>'+
+(gameState.startingLevel===4?'你从列车旁的挂钩上取下了煤油灯。':'你在衣柜中躲过了逐节搜查的德国士兵。')+'</span></div>'+
 '<div class="ending-trace"><span class="ending-trace-mark">02</span><span>你把煤油灯、反光碗、导轨与镜片变成了能照清道路的工具。</span></div>'+
 '<div class="ending-trace"><span class="ending-trace-mark">03</span><span>'+analysis.light+'</span></div>'+
 '<div class="ending-trace"><span class="ending-trace-mark">04</span><span>你换上清洁工作服，骗过值夜看守，进入了总部。</span></div></div></section>'+
@@ -4860,6 +5025,7 @@ function syncSleeperVisuals(){
 }
 
 function enterLevel2(){
+if(gameLoader && !gameLoader.ready(2)) return withLevelArt(2,enterLevel2);
 gameState.level = 2;
 document.getElementById('watchFloat').classList.remove('active');
 document.getElementById('floatMinHand').style.transform='';
@@ -4889,7 +5055,6 @@ document.getElementById('backpackBtn').style.display = '';
 // 关卡 2 首次提示(在 showLevel2Intro 序幕关闭后弹)
 // (提示逻辑在 showLevel2Intro 内)
 // 关卡 2 沿用车厢主题曲
-if(gameState.bgmOn) playBGM();
 // 显示关卡 2 序幕
 showLevel2Intro();
 }
@@ -7033,9 +7198,9 @@ function closeExperience(){closePanelOverlay('experienceOverlay');}
 
 // 穿越未来:跳到任意关卡(内部测试·需开发者密码)
 var DEV_PASSWORD = '7698';
-// 开发测试专用：按目标关卡补齐此前能取得的原件与拆解产物，不赠送当前关卡的解谜物品。
-function grantPreviousLevelItems(level){
-if(!devJumpAutoItems || level < 2) return 0;
+// 按目标关卡补齐此前能取得的原件与拆解产物，不赠送当前关卡的解谜物品。
+function grantPreviousLevelItems(level,carryItems=devJumpAutoItems){
+if(!carryItems || level < 2) return 0;
 var items = [getWatchItem()];
 if(level >= 3){
 items.push(coatPickup('memo', true), coatPickup('pencil', true), getGraphiteItem(), coatPickup('dagger', true), getSoldierKeyItem(false));
@@ -7066,7 +7231,9 @@ syncSearchSites();
 return added;
 }
 
-function clearDevJumpTransient(){
+function clearChapterTransient(){
+gameState.readingGlassesDisassembled=false;
+gameState.myopiaGlassesDisassembled=false;
 pendingSayContinue=null;
 if(gameState._l3BroadcastTimer){ clearTimeout(gameState._l3BroadcastTimer); gameState._l3BroadcastTimer = null; }
 if(gameState._l3PreSearchTimer){ clearTimeout(gameState._l3PreSearchTimer); gameState._l3PreSearchTimer = null; }
@@ -7104,168 +7271,65 @@ setL3Alarm(false);
 }
 
 function jumpToLevel(level){
-closeExperience();
-if(!devToolsEnabled) return;
-// v13z: 开发者密码门禁
-var pwd = prompt('「穿越未来」是开发者内部能力。\n\n请输入开发者密码:');
-if(pwd !== DEV_PASSWORD){
-if(pwd !== null){
-showToast('🔒', '密码错误', '「穿越未来」仅对开发者开放');
+  closeExperience();
+  if(!devToolsEnabled || !Number.isInteger(level) || level<0 || level>4) return;
+  const pwd=prompt('「穿越未来」是开发者内部能力。\n\n请输入开发者密码:');
+  if(pwd!==DEV_PASSWORD){
+    if(pwd!==null) showToast('🔒','密码错误','「穿越未来」仅对开发者开放');
+    return;
+  }
+  const chapter=['序章','第一关','第二关','第三关','第四关'][level];
+  if(!confirm('跳到'+chapter+'？\n(仅用于内部测试)')) return;
+  withLevelArt(level,()=>{
+    const added=startChapter(level,devJumpAutoItems);
+    showToast('⏩','已跳到'+chapter,added?'内部测试·补齐了 '+added+' 件前置道具':'内部测试');
+  });
 }
-return;
-}
-if(level===0){
-// 跳序章
-if(!confirm('跳到序章?\n(仅用于内部测试)')) return;
-clearDevJumpTransient();
-gameState.level = 0;
-gameState.solved = false;
-gameState.pwdFound = false;
-// 重置所有关卡进度
-gameState.noteFound = false;
-gameState.inertia = false;
-gameState.pocketChecked = false;
-gameState.pocketRightChecked = false;
-gameState.pencilDissected = false;
-gameState.daggerTaken = false;
-gameState.memoFound = false;
-gameState.memoOpened = false;
-gameState.backpackHintShown = false;
-gameState.backpack = [createOriginalOutfit()];
-gameState.keypadDigits = [];
-gameState.lectureDone = false;
-gameState.levelCompleted = [false, false, false, false, false];
-gameState.level2Snapshot = null;
-// 重置场景可见性
-startLevel0();
-var l2 = document.getElementById('level2Elements');
-if(l2) l2.style.display = 'none';
-// 重置顶部 bar
-document.getElementById('knowledgeBtn').style.display = 'none';
-document.getElementById('backpackBtn').style.display = 'none';
-document.getElementById('doorLockIcon').textContent = '🔒';
-// 隐藏关卡过渡 overlay
-var transitionOverlay = document.getElementById('transitionOverlay');
-if(transitionOverlay){
-transitionOverlay.classList.remove('active');
-transitionOverlay.style.display = 'none';
-}
-showToast('⏩', '已跳到序章', '内部测试·可点击能力栏中的「穿越未来」跳到其他关卡');
-} else if(level===1){
-// 跳第一关
-if(!confirm('跳到第一关?\n(仅用于内部测试)')) return;
-clearDevJumpTransient();
-resetLevel1Progress();
-gameState.level = 1;
-gameState.solved = false;
-gameState.pwdFound = false;
-gameState.pocketChecked = false;
-gameState.pocketRightChecked = false;
-gameState.pencilDissected = false;
-gameState.daggerTaken = false;
-gameState.memoFound = false;
-gameState.memoOpened = false;
-gameState.backpackHintShown = false;
-gameState.backpack = [createOriginalOutfit()];
-gameState.keypadDigits = [];
-gameState.levelCompleted = [false, false, false, false, false];
-gameState.level2Snapshot = null;
-// 内部跳关模拟已完成序章，否则第一关不会获得必要物理量
-unlockExperience('physics_experience', true);
-setActiveScene('train');
-document.getElementById('knowledgeBtn').style.display = '';
-document.getElementById('backpackBtn').style.display = 'none';
-document.getElementById('doorLockIcon').textContent = '🔒';
-var l2 = document.getElementById('level2Elements');
-if(l2) l2.style.display = 'none';
-startTrainGame();
-showToast('⏩', '已跳到第一关', '内部测试·关卡 2 状态已重置');
-} else if(level===2){
-// 跳第二关
-if(!confirm('跳到第二关?\n(仅用于内部测试)\n\n将从第二关开头开始；前置道具按上方设置补齐。')) return;
-clearDevJumpTransient();
-gameState.level = 2;
-resetLevel2Progress();
-gameState.levelCompleted[2] = false;
-gameState.levelCompleted[3] = false;
-gameState.levelCompleted[4] = false;
-gameState.level2Snapshot = null;
-gameState.solved = true;  // 模拟已过第一关
-// 确保士兵恢复到活着的状态(清除死亡/唤醒标记)
-var soldierEl = document.querySelector('.soldier');
-if(soldierEl){
-soldierEl.classList.remove('soldier-dead', 'soldier-awake');
-var label = soldierEl.querySelector('.soldier-label');
-if(label) label.textContent = '看守的士兵';
-}
-// 重置蜂鸣器/电路外壳状态(报警器已删)
-var db = document.getElementById('doorBuzzer');
-if(db) db.classList.remove('screws-loosened');
-var ci = document.getElementById('circuitIcon');
-if(ci) ci.classList.remove('screws-loosened');
-document.getElementById('knowledgeBtn').style.display = '';
-document.getElementById('backpackBtn').style.display = '';
-document.getElementById('doorLockIcon').textContent = '🔒';
-var l2DoorLabel = document.getElementById('l2DoorLabel');
-if(l2DoorLabel) l2DoorLabel.textContent = '车厢门';
-// 确保 trainScene 可见，并模拟已完成序章
-unlockExperience('physics_experience', true);
-setActiveScene('train');
-var l2 = document.getElementById('level2Elements');
-if(l2) l2.style.display = 'block';
-enterLevel2();
-grantPreviousLevelItems(2);
-showToast('⏩', '已跳到第二关', devJumpAutoItems ? '内部测试·已带上前置道具' : '内部测试·未额外补齐道具');
-} else if(level===3){
-// 跳第三关
-if(!confirm('跳到第三关?\n(仅用于内部测试)\n\n将进入第 8 节车厢。')) return;
-clearDevJumpTransient();
-gameState.level = 3;
-resetLevel2Progress();
-gameState.solved = true;
-gameState.levelCompleted[2] = true;
-gameState.levelCompleted[3] = false;
-gameState.levelCompleted[4] = false;
-gameState.armarioOpen = false;
-gameState.inArmario = false;
-enterLevel3();
-var l3Added = grantPreviousLevelItems(3);
-snapshotLevel2();
-var l2DoorLabel = document.getElementById('l2DoorLabel');
-if(l2DoorLabel) l2DoorLabel.textContent = '车厢门（已打开）';
-document.getElementById('knowledgeBtn').style.display = '';
-document.getElementById('backpackBtn').style.display = '';
-showToast('⏩', '已跳到第三关', devJumpAutoItems ? '内部测试·补齐了 '+l3Added+' 件前置道具' : '内部测试·未补齐前置道具');
-} else if(level===4){
-if(!confirm('跳到第四关?\n(仅用于内部测试)\n\n将直接进入总部外的无灯广场。')) return;
-clearDevJumpTransient();
-resetLevel2Progress();
-gameState.solved = true;
-gameState.levelCompleted[2] = true;
-gameState.levelCompleted[3] = true;
-gameState.levelCompleted[4] = false;
-gameState.l3HidingSafe = true;
-gameState.l3ExitDoorOpen = true;
-gameState.l3BroadcastTriggered = true;
-gameState.l3BroadcastStage = 4;
-gameState.l3SearchStarted = true;
-gameState.l3BroadcastResolved = true;
-gameState.armarioOpen = true;
-gameState.l3HidePhase = 7;
-gameState.nightExteriorEntered = false;
-document.getElementById('knowledgeBtn').style.display = '';
-document.getElementById('backpackBtn').style.display = '';
-enterNightExterior();
-setL3Alarm(false);
-updateL3ExitDoor();
-var armario = document.getElementById('armario');
-if(armario) armario.classList.add('opened');
-var l4Added = grantPreviousLevelItems(4);
-snapshotLevel2();
-var l2DoorLabel = document.getElementById('l2DoorLabel');
-if(l2DoorLabel) l2DoorLabel.textContent = '车厢门（已打开）';
-showToast('⏩', '已跳到第四关', devJumpAutoItems ? '内部测试·补齐了 '+l4Added+' 件前置道具' : '内部测试·未补齐前置道具');
-}
+
+// 公共选关只从新局开始。内部穿越另行鉴权，复用这里的关卡初始状态。
+function startChapter(level,carryItems){
+  clearChapterTransient();
+  resetLevel1Progress();
+  resetLevel2Progress();
+  gameState.level=level;
+  gameState.startingLevel=level;
+  gameState.levelCompleted=[0,1,2,3,4].map(n=>n<level);
+  gameState.level2Snapshot=null;
+  gameState.lectureDone=level>0;
+  gameState.solved=level>1;
+  const intro=document.getElementById('introOverlay');
+  intro.style.display='none';
+  intro.classList.remove('corridor','fade-out');
+  const transition=document.getElementById('levelTransition');
+  transition.classList.remove('active','alighting');
+  transition.style.display='none';
+  document.getElementById('knowledgeBtn').style.display=level?'':'none';
+  document.getElementById('backpackBtn').style.display=level>1?'':'none';
+  document.getElementById('doorLockIcon').textContent='🔒';
+  document.getElementById('level2Elements').style.display=level===2?'block':'none';
+  if(level===0){startLevel0();return 0;}
+  unlockExperience('physics_experience',true);
+  if(level===1){startTrainGame();return 0;}
+  const added=grantPreviousLevelItems(level,carryItems);
+  syncSleeperVisuals();
+  if(level===2){
+    enterLevel2();
+  }else{
+    snapshotLevel2();
+    if(level===3){
+      enterLevel3();
+    }else{
+      Object.assign(gameState,{
+        l3HidingSafe:true,l3ExitDoorOpen:true,l3BroadcastTriggered:true,l3BroadcastStage:4,
+        l3SearchStarted:true,l3BroadcastResolved:true,armarioOpen:true,l3HidePhase:7
+      });
+      enterNightExterior();
+      setL3Alarm(false);
+      updateL3ExitDoor();
+      document.getElementById('armario').classList.add('opened');
+    }
+  }
+  return added;
 }
 
 // ========== 人格系统 ==========
@@ -7421,6 +7485,7 @@ function snapshotLevel2(){
 
 // [v20 阶段 3] 从第三关返回第二关
 function restoreLevel2(){
+if(gameLoader && !gameLoader.ready(2)) return withLevelArt(2,restoreLevel2);
   var snap = gameState.level2Snapshot;
   // 重要：先设 level·防备快照里不该有的字段
   gameState.level = 2;
@@ -7464,6 +7529,7 @@ if(gameState.l3BroadcastStage === 2 && !gameState.l3SearchStarted) scheduleL3Sea
 }
 
 function enterLevel3(){
+if(gameLoader && !gameLoader.ready(3)) return withLevelArt(3,enterLevel3);
 gameState.level = 3;
 setActiveScene('level3');
 setL3Alarm(false);
@@ -7554,6 +7620,8 @@ if(label) label.textContent = gameState.l3ExitDoorOpen ? '车厢门（半开）'
 }
 
 function transitionToLevel4(){
+// 下车独白已经使用广场背景。音乐仍等点完独白、真正进入第四关才切换。
+if(gameLoader && !gameLoader.ready(4)) return withLevelArt(4,transitionToLevel4);
 var t = document.getElementById('levelTransition');
 t.classList.add('alighting');
 document.getElementById('transitionTitle').textContent = '我终于下了火车';
@@ -8032,6 +8100,7 @@ sayWithContinue('门在身后合上。\n\n总部的后勤走廊在我面前延�
 
 function enterNightExterior(){
 if(!gameState.l3HidingSafe || !gameState.l3ExitDoorOpen) return;
+if(gameLoader && !gameLoader.ready(4)) return withLevelArt(4,enterNightExterior);
 if(!gameState.nightExteriorEntered) resetLevel4();
 gameState.level = 4;
 gameState.nightExteriorEntered = true;
@@ -8061,6 +8130,7 @@ say('我再次踏下车梯。广场仍旧沉在黑暗里。');
 
 function returnToLevel3FromSquare(){
 if(gameState.level !== 4) return;
+if(gameLoader && !gameLoader.ready(3)) return withLevelArt(3,returnToLevel3FromSquare);
 gameState.l4LampResumeOnReturn = gameState.l4LampMode;
 gameState.l4LampMode = false;
 updateL4VisualState();
@@ -8643,65 +8713,54 @@ say('我从衣柜里出来。');
 // 调试入口·控制台输入 _L3() 可直接跳入第三关
 window._L3 = enterLevel3;
 
-// 线上按实际 CSS 引用收集资源。成功后只让游戏读取本页的 Blob 地址，
-// 不依赖浏览器能否在切关前一直保留已解码的位图或 HTTP 缓存。
+// 资源表从 CSS 中提取真实路径，开发 PNG 与发布 WebP 走相同的分关流程。
+// CSS 只绑定已经校验过的图片。未使用的隐藏面板和旧场景不会自行发起下载。
 function startGameLoading(){
   if(typeof location==='undefined' || !document.documentElement) return;
-  const get = id => document.getElementById(id);
-  const gate=get('assetGate'), retry=get('assetRetry'), quiet=get('assetQuiet');
-  const style=get('gameStyles'), original=style.textContent.replace(/\/\*[\s\S]*?\*\//g,'');
-  const online=/^https?:$/.test(location.protocol);
-  const sceneURL=/url\(\s*["']?(scenes\/[^"')]+?\.(?:png|webp))["']?\s*\)/gi;
-  const images=Array.from(new Set(Array.from(original.matchAll(sceneURL),m=>m[1])));
-  const tracks=Array.from(new Set(Object.values(sceneTracks)));
-  const ready=new Map(), active=new Set(), transfers=new Map();
-  let finished=false, running=false, audioPhase=false, progressFrame=0;
+  const get=id=>document.getElementById(id);
+  const root=document.documentElement, menu=get('mainMenu'), gate=get('assetGate');
+  const retry=get('assetRetry'), cancel=get('assetCancel'), style=get('gameStyles');
+  const standalone=!!window.__standaloneTracks;
+  const online=!standalone && /^https?:$/.test(location.protocol);
   const diagram=circuitImageURL;
-  const trackBytes=new Map();
-  const trackTotals=new Map();
-  function enter(silent){
-    if(finished) return;
-    finished=true;
-    quietStart=silent;
-    for(const request of active) request.abort();
-    if(online && !window.__standaloneTracks){
-      style.textContent=original.replace(sceneURL,(_,file)=>'url("'+ready.get(file)+'")');
-      circuitImageURL=ready.get(diagram);
-      for(const track of tracks){
-        if(ready.has(track)) preparedTracks[track]=ready.get(track);
-      }
-    }
-    gate.hidden=true;
-    gate.style.removeProperty('--arrival-photo');
-    document.documentElement.classList.remove('preparing');
-    updateMobileOrientationGate();
-    if(get('introOverlay').classList.contains('corridor')) showIntro(0);
-    if(get('mobileOrientationGate').classList.contains('active')){
-      get('mobileOrientationGate').querySelector('button').focus({preventScroll:true});
-    }else if(get('introOverlay').style.display!=='none' && !get('welcomeMgp')){
-      get('introOverlay').focus({preventScroll:true});
-    }
+  const paths=new Map(), variables=new Map(), loaded=new Map(), pending=new Map(), transfers=new Map();
+  const sceneURL=/url\(\s*["']?(scenes\/([^"'/)]+?)\.(?:png|webp))["']?\s*\)/gi;
+  const byLevel=[
+    ['hall','lecture'],
+    ['ui-materials','carriage10','car10-bench'],
+    ['car9','car9-after','car9-searched','diagram','ui-materials','ui-essentials','ui-portraits','ui-outfits'],
+    ['car8','car8-open','car8-drawers','wardrobe','ui-materials','ui-essentials','ui-portraits','ui-outfits','ui-optics'],
+    ['square','square-items','square-searched','lantern','service','service-searched','ui-materials','ui-essentials','ui-portraits','ui-outfits','ui-optics']
+  ];
+  const chapters=['序章','第一关','第二关','第三关','第四关'];
+  let foreground=null,progressFrame=0;
+  if(!standalone){
+    style.textContent=style.textContent.replace(sceneURL,(_,file,name)=>{
+      paths.set(name,file);
+      const variable='--art-'+name;
+      variables.set(file,variable);
+      return 'var('+variable+',none)';
+    });
+    paths.set('diagram',diagram);
   }
-  // 单文件素材已经随网页到达。file: 直接校验本地图片，避免跨域读取本机文件。
-  if(window.__standaloneTracks){enter(false);return;}
-  images.push(diagram);
-  const total=images.length+(online?tracks.length:0);
+  const groups=byLevel.map(names=>standalone?[]:names.map(name=>{
+    if(!paths.has(name)) throw new Error('缺少关卡图片引用 '+name);
+    return paths.get(name);
+  }));
+  function ready(level){return groups[level].every(file=>loaded.has(file));}
   function progress(){
-    // 每个文件占一格。大曲目在传输中也更新格内进度，不凭计时器猜测。
-    let amount=ready.size, received=0;
-    for(const t of transfers.values()){
-      if(t.size) amount+=Math.min(.99,t.bytes/t.size);
-      if(audioPhase) received+=t.bytes;
+    if(!foreground) return;
+    const files=groups[foreground.level];
+    let amount=0,count=0;
+    for(const file of files){
+      if(loaded.has(file)){count++;amount++;continue;}
+      const t=transfers.get(file);
+      if(t && t.size) amount+=Math.min(.97,t.bytes/t.size);
     }
-    if(audioPhase) for(const track of tracks) received+=trackBytes.get(track)||0;
-    const percent=Math.floor(100*amount/total);
-    const totalMusic=tracks.reduce((sum,name)=>sum+(trackTotals.get(name)||0),0);
-    const known=tracks.every(name=>trackTotals.get(name)>0);
+    const percent=Math.floor(100*amount/files.length);
     get('assetProgress').setAttribute('aria-valuenow',String(percent));
-    get('assetFill').style.width=(100*amount/total)+'%';
-    get('assetCount').textContent=audioPhase && running && received
-      ? (received/1048576).toFixed(1)+(known?' / '+(totalMusic/1048576).toFixed(1):'')+' MiB'
-      : ready.size+' / '+total;
+    get('assetFill').style.width=percent+'%';
+    get('assetCount').textContent=count+' / '+files.length;
   }
   function status(title,detail=''){
     get('assetStatus').textContent=title;
@@ -8724,9 +8783,8 @@ function startGameLoading(){
     });
   }
   // 超时按连续没有收到数据的时间计算，慢速下载只要仍在前进就不会被打断。
-  async function download(file,reload){
+  async function download(file,reload,audio){
     const request=new AbortController();
-    active.add(request);
     let timer;
     function heartbeat(){
       clearTimeout(timer);
@@ -8734,12 +8792,12 @@ function startGameLoading(){
     }
     try{
       heartbeat();
-      const response=await fetch(file,{signal:request.signal,cache:reload?'reload':'default'});
+      const response=await fetch(file,{signal:request.signal,cache:reload?'reload':'default',
+        priority:audio?'low':(file===paths.get('menu') || foreground?'high':'low')});
       if(response.status!==200) throw new Error('HTTP '+response.status);
       const type=(response.headers.get('content-type')||'').split(';')[0];
       if(type.startsWith('text/')) throw new Error('返回的是文本页面');
       const size=Number(response.headers.get('content-length'));
-      if(audioPhase) trackTotals.set(file,size);
       const transfer={size,bytes:0};
       transfers.set(file,transfer);
       let blob;
@@ -8750,90 +8808,206 @@ function startGameLoading(){
           if(chunk.done) break;
           parts.push(chunk.value);
           transfer.bytes+=chunk.value.byteLength;
-          if(!progressFrame) progressFrame=requestAnimationFrame(()=>{progressFrame=0;if(!finished) progress();});
+          if(foreground && !audio && !progressFrame) progressFrame=requestAnimationFrame(()=>{progressFrame=0;progress();});
           heartbeat();
         }
-        blob=new Blob(parts,{type:audioPhase?'audio/mpeg':type});
+        blob=new Blob(parts,{type:audio?'audio/mpeg':type});
       }else blob=await response.blob();
       if(!blob.size || (size && !response.headers.has('content-encoding') && blob.size!==size))
         throw new Error('文件不完整');
-      if(audioPhase){
+      if(audio){
         const b=new Uint8Array(await blob.slice(0,3).arrayBuffer());
         if(!((b[0]===73 && b[1]===68 && b[2]===51) || (b[0]===255 && (b[1]&224)===224)))
           throw new Error('音乐文件无法读取');
-        trackBytes.set(file,blob.size);
       }
       return URL.createObjectURL(blob);
     }finally{
       clearTimeout(timer);
-      active.delete(request);
       transfers.delete(file);
     }
   }
-  async function prepare(file,manual){
-    for(let attempt=0;attempt<3 && !finished;attempt++){
+  // 并发请求共用一个任务，背景加载与前台切关不会重复下载同一个文件。
+  async function prepare(file,audio,manual){
+    for(let attempt=0;attempt<3;attempt++){
       let url;
       try{
-        url=online?await download(file,manual || attempt>0):file;
-        if(!audioPhase) await verifyPicture(url);
-        if(finished){if(online) URL.revokeObjectURL(url);return;}
-        ready.set(file,url);
-        if(/^scenes\/hall[.-]/.test(file)) gate.style.setProperty('--arrival-photo','url("'+url+'")');
+        url=online?await download(file,manual || attempt>0,audio):file;
+        if(!audio) await verifyPicture(url);
+        loaded.set(file,url);
+        if(audio) preparedTracks[file]=url;
+        else if(file===diagram) circuitImageURL=url;
+        else root.style.setProperty(variables.get(file),'url("'+url+'")');
+        if(file===paths.get('menu')) root.classList.add('cover-ready');
         progress();
-        return;
+        return true;
       }catch(error){
         if(online && url) URL.revokeObjectURL(url);
-        if(finished) return;
         if(attempt<2) await new Promise(resolve=>setTimeout(resolve,550*(attempt+1)));
         else console.warn('加载失败',file,error.message);
       }
     }
+    return false;
   }
-  async function load(manual=false){
-    if(running || finished) return;
-    running=true;
-    retry.hidden=true;
-    const files=audioPhase?tracks:images;
-    const queue=files.filter(file=>!ready.has(file));
-    status(audioPhase?'正在加载音乐':'正在加载画面',audioPhase?'画面已就绪，可以先静音进入。':'');
-    quiet.hidden=!audioPhase;
-    progress();
-    async function worker(){
-      while(!finished && queue.length) await prepare(queue.shift(),manual);
+  function request(file,audio=false,manual=false){
+    if(loaded.has(file)) return Promise.resolve(true);
+    if(!pending.has(file)){
+      pending.set(file,prepare(file,audio,manual).finally(()=>pending.delete(file)));
     }
-    await Promise.all(Array.from({length:audioPhase?3:4},worker));
-    running=false;
-    if(finished) return;
+    return pending.get(file);
+  }
+  let localTrainAudio=null;
+  function music(track){
+    if(preparedTracks[track] || pending.has(track)) return;
+    // 双击本地文件时，菜单曲由播放器加载，另行预载列车曲。
+    if(!online && !standalone && track===sceneTracks.train && !localTrainAudio){
+      localTrainAudio=new Audio();
+      localTrainAudio.preload='auto';
+      localTrainAudio.src=track;
+    }
+    request(track,true).then(ok=>{
+      if(track!==musicTrack || !gameState.bgmOn) return;
+      if(ok) playBGM();
+      else {musicBlocked=true;syncMusicButtons();}
+    });
+  }
+  async function loadGroup(level,background,manual=false,owner=null){
+    const queue=groups[level].filter(file=>!loaded.has(file));
+    async function worker(){
+      while(queue.length){
+        const file=queue.shift();
+        while(background && foreground && foreground.level!==level) await foreground.done;
+        if(!background && foreground!==owner) return;
+        await request(file,false,manual);
+      }
+    }
+    await Promise.all(Array.from({length:background?2:4},worker));
+  }
+  async function warmStory(){
+    // 先显示序章。其余各关依次准备，单个文件失败不打断正在阅读的玩家。
+    for(let level=1;level<=4;level++){
+      if(!ready(level)) await loadGroup(level,true);
+    }
+  }
+  gate.addEventListener('keydown',event=>{
+    if(event.key==='Escape' && !cancel.hidden){event.preventDefault();cancel.click();}
+    if(event.key==='Tab'){
+      const buttons=[retry,cancel].filter(b=>!b.hidden);
+      event.preventDefault();
+      const current=buttons.indexOf(document.activeElement);
+      if(buttons.length) buttons[(current+buttons.length+(event.shiftKey?-1:1))%buttons.length].focus();
+    }
+  });
+  function hideGate(){
+    foreground.finish();
+    foreground=null;
+    gate.hidden=true;
+    gate.style.removeProperty('--arrival-photo');
+    menu.inert=false;
+    get('gameContainer').inert=false;
+  }
+  async function run(task,manual=false){
+    task.running=true;
+    if(task.fromMenu) gate.style.setProperty('--arrival-photo','var(--menu-photo)');
+    else gate.style.removeProperty('--arrival-photo');
+    retry.hidden=true;
+    cancel.hidden=!task.fromMenu;
+    get('assetTitle').textContent=chapters[task.level];
+    status('正在加载画面');
     progress();
-    const missing=files.filter(file=>!ready.has(file));
-    if(missing.length){
-      status(audioPhase?'音乐未载入':'画面未载入',
-        (online?'请检查网络后重试。':'请检查游戏文件是否齐全。')+'已加载的内容会保留。');
+    gate.hidden=false;
+    menu.inert=true;
+    get('gameContainer').inert=true;
+    gate.focus({preventScroll:true});
+    await loadGroup(task.level,false,manual,task);
+    if(foreground!==task) return;
+    task.running=false;
+    progress();
+    if(!ready(task.level)){
+      const missing=groups[task.level].filter(file=>!loaded.has(file));
+      status('画面未载入',(online?'请检查网络后重试。':'请检查游戏文件是否齐全。')+'已加载的内容会保留。');
       retry.textContent='重试（'+missing.length+'）';
       retry.hidden=false;
       retry.focus({preventScroll:true});
-    }else if(online && !audioPhase){
-      audioPhase=true;
-      load();
-    }else enter(false);
+      return;
+    }
+    hideGate();
+    task.enter();
   }
-  retry.onclick=()=>load(true);
-  quiet.onclick=()=>{if(audioPhase) enter(true);};
-  window.addEventListener('online',()=>{if(!finished && !retry.hidden) load(true);});
-  images.sort((a,b)=>Number(/^scenes\/hall[.-]/.test(b))-Number(/^scenes\/hall[.-]/.test(a)));
-  load();
+  function visit(level,enter){
+    if(foreground) return;
+    if(ready(level)) return enter();
+    foreground={level,enter,fromMenu:!menu.hidden,origin:document.activeElement};
+    foreground.done=new Promise(resolve=>{foreground.finish=resolve;});
+    run(foreground);
+  }
+  function chapterList(show){
+    get('menuModes').hidden=show;
+    get('menuChapters').hidden=!show;
+    menu.querySelector('.menu-stack').classList.toggle('selecting',show);
+    get('menuTitle').textContent=show?'选择关卡':'爱因斯坦逃脱';
+    (show?get('menuChapters').querySelector('button'):get('menuLevels')).focus({preventScroll:true});
+  }
+  function choose(level){
+    if(menu.hidden || foreground || !Number.isInteger(level) || level<0 || level>4) return;
+    visit(level,()=>{
+      menu.hidden=true;
+      root.classList.remove('preparing');
+      if(level===0){
+        showIntro(0);
+        requestAnimationFrame(()=>requestAnimationFrame(warmStory));
+      }else startChapter(level,true);
+      updateMobileOrientationGate();
+      if(get('mobileOrientationGate').classList.contains('active')){
+        get('mobileOrientationGate').querySelector('button').focus({preventScroll:true});
+      }else if(get('introOverlay').style.display!=='none'){
+        get('introOverlay').focus({preventScroll:true});
+      }else{
+        get('levelTitle').tabIndex=-1;
+        get('levelTitle').focus({preventScroll:true});
+      }
+    });
+  }
+  gameLoader={ready,visit,music};
+  get('menuStory').onclick=()=>choose(0);
+  get('menuLevels').onclick=()=>chapterList(true);
+  get('menuBack').onclick=()=>chapterList(false);
+  for(const button of get('menuChapters').querySelectorAll('[data-level]')){
+    button.onclick=()=>choose(Number(button.dataset.level));
+  }
+  get('menuSound').onclick=toggleBGM;
+  menu.addEventListener('keydown',e=>{
+    if(e.key==='Escape' && !get('menuChapters').hidden) chapterList(false);
+  });
+  cancel.onclick=()=>{
+    if(!foreground || !foreground.fromMenu) return;
+    const origin=foreground.origin;
+    hideGate();
+    if(origin) origin.focus({preventScroll:true});
+  };
+  retry.onclick=()=>{if(foreground && !foreground.running) run(foreground,true);};
+  window.addEventListener('online',()=>{
+    if(foreground && !foreground.running) run(foreground,true);
+    if(!menu.hidden && !standalone) request(paths.get('menu'));
+    if(!preparedTracks[sceneTracks.train]) music(sceneTracks.train);
+    if(gameState.bgmOn && !preparedTracks[musicTrack]) music(musicTrack);
+  });
+  // 浏览器限制有声自动播放时，在下一次真实操作中恢复，保留玩家手动关闭的选择。
+  function resumeMusic(event){
+    if(event.target.closest && event.target.closest('#menuSound,#bgmBtn')) return;
+    if(gameState.bgmOn && get('bgmAudio').paused && preparedTracks[musicTrack]) playBGM();
+  }
+  document.addEventListener('click',resumeMusic,true);
+  document.addEventListener('keydown',resumeMusic,true);
+  if(standalone) root.classList.add('cover-ready');
+  else request(paths.get('menu'));
+  gameState.bgmOn=true;
+  syncMusicButtons();
+  setSceneBGM('lecture');
+  music(sceneTracks.train);
+  if(!isReleaseBuild && location.hash==='#car10-preview' &&
+    (location.protocol==='file:' || ['127.0.0.1','localhost','[::1]'].includes(location.hostname))) choose(1);
 }
 startGameLoading();
-
-// 本地画面试映。发布版和常规启动均不请求试映素材。
-if(!isReleaseBuild && typeof location !== 'undefined'
-    && (location.protocol === 'file:' || ['127.0.0.1','localhost','[::1]'].includes(location.hostname))){
-  if(location.hash === '#car10-preview'){
-    document.getElementById('introOverlay').style.display='none';
-    unlockExperience('physics_experience',true);
-    startTrainGame();
-  }
-}
 </script>
 </body>
 </html>
