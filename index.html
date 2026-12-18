@@ -1987,7 +1987,7 @@ body.night-journey .car-nameplate-line1{font-size:min(.72cqw,9px)}
 .item-art.boot-knife svg{display:block;width:100%;height:100%;overflow:visible}
 :is(#backpackOverlay,#knowledgeOverlay,#experienceOverlay,#personalityOverlay,#infoOverlay) .knowledge-panel,
 body :is(#craftingModal,#opticalLampModal,#coatModal,#soldierModal,#l3LifeCabinetModal,#l4ObjectModal,#armarioOpenModal) .modal,
-:is(#captureDebateOverlay,#citizenOverlay,#failOverlay,#circuitOverlay,#daggerKillOverlay) .knowledge-modal,
+:is(#captureDebateOverlay,#citizenOverlay,#circuitOverlay,#daggerKillOverlay) .knowledge-modal,
 #endingCreditsModal .ending-panel{
   background:var(--binding);background-blend-mode:normal;border:1px solid #ac834f!important;border-radius:5px;
   box-shadow:var(--edge);scrollbar-width:thin;scrollbar-color:#88633d #1c120c;overscroll-behavior:contain
@@ -2262,12 +2262,7 @@ body :is(#craftingModal,#opticalLampModal,#coatModal,#soldierModal,#l3LifeCabine
 #endingCreditsModal .ending-card{border-radius:3px;border-color:#88634488;background:#160f0aca}
 #endingCreditsModal .ending-chip{border-radius:3px;color:#deceb4}
 #endingCreditsModal .ending-chip .line-icon{color:#bccfad}
-#endingCreditsModal .ending-return-btn,#failOverlay button{min-height:44px;font-family:var(--font-story)!important}
-#failOverlay .knowledge-modal{border-color:#a35f46!important;padding:22px 12px 0}
-#failOverlay h2{color:#f3ce98!important;font-weight:normal}
-#failOverlay :is(#failDetail,#failHistoryLocked,#failSubtitle,em){color:#c3aa91!important;white-space:pre-line}
-#failOverlay #failNarrative{color:#e7d5bd}
-#failOverlay .knowledge-modal>div:last-child{position:sticky;bottom:0;background:linear-gradient(transparent,#170e0a 18%);padding-block:18px 12px!important}
+#endingCreditsModal .ending-return-btn{min-height:44px;font-family:var(--font-story)!important}
 #captureDebateTitle{color:#b8dbc4!important}
 :is(#citizenOverlay,#captureDebateOverlay) .cd-bubble{border-radius:3px;line-height:1.8}
 @media(max-height:550px),(max-width:640px){
@@ -2302,7 +2297,6 @@ body :is(#craftingModal,#opticalLampModal,#coatModal,#soldierModal,#l3LifeCabine
   #circuitOverlay .instrument-plate{width:100%!important;margin:0!important}
   #infoOverlay .author-info-card{padding:8px}
   #infoOverlay .author-info-row{grid-template-columns:52px minmax(0,1fr);gap:6px;font-size:13px}
-  #failOverlay .knowledge-modal>div{margin-inline:4px!important;padding-inline:6px!important}
 }
 @media(max-width:660px){.top-actions .knowledge-btn:not(#infoBtn) .line-icon{display:none}}
 @media(prefers-reduced-motion:reduce){.search-art,.item-art,.knowledge-entry-header,#opticalBenchBeam,#opticalBenchLens{transition:none!important}}
@@ -2331,18 +2325,86 @@ body :is(#craftingModal,#opticalLampModal,#coatModal,#soldierModal,#l3LifeCabine
   #graphiteInputBody .graphite-params{padding-block:2px}
   #graphiteInputBody>div:first-child{padding:6px!important}
 }
+/* 被捕的最后一眼。镜头只遮暗边缘，操作始终保留。 */
+#failOverlay[data-shot="buzzer"]{--still:url("scenes/capture-buzzer.webp");--aim:16%}
+#failOverlay[data-shot="door"]{--still:url("scenes/capture-door.webp")}
+#failOverlay[data-shot="timeout"]{--still:url("scenes/capture-timeout.webp");--aim:33%}
+#failOverlay[data-shot="early"]{--still:url("scenes/capture-early.webp");--aim:35%}
+#failOverlay[data-shot="breath"]{--still:url("scenes/capture-breath.webp")}
+#failOverlay[data-shot="fight"]{--still:url("scenes/capture-fight.webp");--aim:75%}
+#failOverlay[data-shot="coat"]{--still:url("scenes/capture-coat.webp")}
+#failOverlay[data-shot="leather"]{--still:url("scenes/capture-leather.webp")}
+body:has(#failOverlay.active){overflow:hidden}
 body:has(#failOverlay.active) #toast{visibility:hidden!important}
-#failUnlock{color:#e8c481;text-align:center;font-size:13px;margin:-7px 0 12px}
-#failOverlay .knowledge-modal{max-height:calc(100dvh - 18px)}
-#failOverlay button:nth-child(2){color:#ddc8ad!important;font-size:13px!important}
-#failOverlay button svg{width:1.25em;height:1.25em;vertical-align:middle}
-@media(orientation:landscape) and (max-height:550px){
-  #failOverlay .knowledge-modal{padding-top:10px;max-width:660px!important}
-  #failOverlay h2{font-size:19px}
-  #failOverlay #failSubtitle{margin-bottom:10px!important}
-  #failOverlay .knowledge-modal>div:has(#failOutcome){padding:7px 12px!important;margin-bottom:6px!important}
-  #failOverlay .knowledge-modal>div:last-child{padding-block:8px!important}
+#failOverlay{
+  z-index:4100;background:#090706;backdrop-filter:none;-webkit-backdrop-filter:none;
+  color:#eedbc3;align-items:stretch;justify-content:center;overflow-y:auto;
+  padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)
 }
+#failOverlay.active{display:flex}
+.capture-frame{
+  display:grid;grid-template-rows:minmax(155px,1fr) auto;width:min(100%,1500px,175dvh);
+  margin:0 auto;min-height:min-content;flex:none;align-self:stretch;background:#100c09
+}
+#captureStill{
+  position:relative;isolation:isolate;overflow:hidden;
+  background:var(--still) 50% var(--aim,50%)/cover no-repeat,#110e0b
+}
+#captureStill::before,#captureStill::after{content:"";position:absolute;inset:0;pointer-events:none}
+#captureStill::before{
+  background:radial-gradient(ellipse at center,transparent 46%,#180e0944 70%,#090706a3 100%),
+    linear-gradient(0deg,#100c09 0%,#100c0920 16%,transparent 30%)
+}
+#captureStill::after{box-shadow:inset 0 0 8vw #6f150d45}
+#failOverlay.active #captureStill::after{animation:captureFade .95s ease-out both}
+#failOverlay.active:is([data-shot="breath"],[data-shot="early"]) #captureStill::after{animation-name:captureSlit}
+@keyframes captureFade{from{background-color:#090706}28%{box-shadow:inset 0 0 20vw #82170b9c}to{background-color:transparent}}
+@keyframes captureSlit{from{box-shadow:inset 47vw 0 #090706,inset -47vw 0 #090706}to{box-shadow:inset 0 0 8vw #6f150d45}}
+.capture-record{
+  display:flex;flex-direction:column;align-items:center;text-align:center;
+  padding:clamp(8px,1.7svh,22px) 5% clamp(14px,3.5svh,40px);gap:clamp(7px,1.35svh,16px);
+  background:linear-gradient(#100c09,transparent),var(--binding)
+}
+#failSubtitle{display:flex;align-items:center;gap:14px;color:#c7a377;font-size:clamp(13px,1.1vw,17px);letter-spacing:.16em}
+#failSubtitle::before,#failSubtitle::after{content:"";height:1px;width:clamp(32px,6vw,110px);background:linear-gradient(90deg,transparent,#99683e)}
+#failSubtitle::after{transform:scaleX(-1)}
+#failTitle{font-size:clamp(26px,2.8vw,44px);font-weight:500;letter-spacing:.24em;text-indent:.24em;line-height:1.3;color:#efc29f}
+#failNarrative{max-width:43em;font-size:clamp(16px,1.38vw,23px);line-height:1.7;letter-spacing:.06em;text-wrap:balance}
+#failUnlock{font-size:13px;color:#e5bd77}
+.capture-actions{display:flex;align-items:center;justify-content:center;gap:14px;margin-top:6px;width:100%}
+#failOverlay button{
+  min-height:46px;min-width:0;width:min(45%,200px);padding:10px 6px;cursor:pointer;white-space:nowrap;
+  border:1px solid #826549;border-radius:3px;background:#1a130ef0;color:#deccb6;
+  font:clamp(15px,1.2vw,19px) var(--font-story);letter-spacing:.1em;
+}
+#failOverlay #failRetry{background:var(--brass-btn);border-color:#d3a666;color:#ffdf9d;box-shadow:inset 0 0 0 3px #21160fcc,inset 0 0 0 4px #b08a5259}
+#failOverlay #failRetry svg{width:1.17em;height:1.17em;margin-right:.45em;vertical-align:-.21em}
+#failOverlay button:is(:hover,:focus-visible){filter:brightness(1.25)}
+@media(orientation:portrait){
+  .capture-frame{width:100%;grid-template-rows:minmax(225px,1fr) auto}
+  #captureStill{background-position:var(--portrait-aim,50%) center}
+  #failOverlay[data-shot="early"]{--portrait-aim:61%}
+  #failOverlay[data-shot="door"]{--portrait-aim:58%}
+  #failOverlay[data-shot="timeout"]{--portrait-aim:21%}
+  .capture-record{gap:14px;padding:18px 6% 5svh}
+  .capture-actions{gap:9px}
+  #failNarrative{max-width:22em}
+}
+@media(max-height:560px) and (orientation:landscape){
+  .capture-frame{width:100%;grid-template-columns:54% 46%;grid-template-rows:minmax(258px,1fr)}
+  #captureStill::before{background:linear-gradient(270deg,#100c09,transparent 13%),radial-gradient(ellipse,transparent 50%,#08060478)}
+  .capture-record{justify-content:center;padding:8px 6%;gap:clamp(6px,2.4svh,15px);background:linear-gradient(90deg,#100c09,transparent),var(--binding)}
+  #failTitle{font-size:clamp(21px,5.8svh,30px)}
+  #failSubtitle{font-size:12px;letter-spacing:.07em;gap:6px}
+  #failSubtitle::before,#failSubtitle::after{width:18px}
+  #failNarrative{font-size:clamp(14px,3.6svh,18px);line-height:1.55;letter-spacing:.02em}
+  #failUnlock{font-size:12px}
+  .capture-actions{gap:7px;margin-top:2px}
+  #failOverlay button{font-size:14px;width:49%;letter-spacing:0;min-height:44px}
+  #failOverlay #failRetry svg{margin-right:.16em}
+}
+@media(prefers-reduced-motion:reduce){#failOverlay.active #captureStill::after{animation:none!important}}
+
 /* 雪夜列车 · 标题和选关共用同一张封面，首屏不依赖关卡图片。 */
 html.preparing body>div:not(#mainMenu,#infoOverlay,#assetGate,#welcomeMgp){display:none!important}
 html.preparing body{overflow:hidden;background:#0e151d}
@@ -2359,7 +2421,7 @@ html.preparing #infoOverlay .knowledge-panel{background:linear-gradient(126deg,#
   color:#f6e4c3;overflow:auto;overscroll-behavior:contain;
   background:radial-gradient(ellipse at 72% 40%,#414751,#101b25 58%,#080f15)
 }
-:root{--menu-photo:url("scenes/menu.png")}
+:root{--menu-photo:url("scenes/menu.webp")}
 #mainMenu::before,#mainMenu::after,.menu-drift{position:fixed;inset:0;content:"";z-index:-1;pointer-events:none}
 #mainMenu::before{
   background:linear-gradient(90deg,#070b10a8,#0a111a4d 39%,transparent 64%),
@@ -3086,6 +3148,22 @@ html.preparing #infoOverlay .knowledge-panel{background:linear-gradient(126deg,#
 <!-- 经验解锁提示 -->
 <div class="toast" id="toast"><span class="toast-icon" id="toastIcon"></span><div><div class="toast-text" id="toastText"></div><div class="toast-sub" id="toastSub"></div></div></div>
 
+<!-- 当前历史的终点。画面、叙事和重试共用一个弹窗，不自动翻页。 -->
+<div class="knowledge-overlay" id="failOverlay" role="dialog" aria-modal="true" aria-labelledby="failTitle" aria-describedby="failSubtitle failNarrative">
+  <div class="capture-frame">
+    <div id="captureStill" role="img"></div>
+    <div class="capture-record">
+      <div id="failSubtitle"></div>
+      <h2 id="failTitle">历史被锁定</h2>
+      <p id="failNarrative"></p>
+      <div id="failUnlock" role="status" hidden></div>
+      <div class="capture-actions">
+        <button type="button" id="failRetry" onclick="useLightcone()" title="从本关重新开始，保留已学会的知识与能力"><svg class="line-icon" aria-hidden="true"><use href="#etch-hourglass"/></svg>穿越光锥</button>
+        <button type="button" onclick="if(confirm('返回主菜单并重置本局进度？')) location.reload()">返回主菜单</button>
+      </div>
+    </div>
+  </div>
+</div>
 <script>
 // 发布构建会在本脚本之前注入 true；开发版默认保留内部跳关能力。
 var isReleaseBuild = window.__EINSTEIN_RELEASE__ === true;
@@ -4376,7 +4454,17 @@ r.innerHTML='<div class="fail">密码错误</div>';
 // ===== 失败流程路由 =====
 // 普世之人路线:先弹独立谈判剧本 → 剧本走完 → 弹历史被锁定 modal
 // 其他路线:直接弹历史被锁定 modal
+// 搜查倒计时可能在背包或容器打开时结束，避免重试后露出旧面板。
+function closeCapturePanels(){
+document.querySelectorAll('.knowledge-overlay.active,.modal-overlay.active').forEach(function(panel){
+  panel.classList.remove('active');
+  panel._origin=null;
+});
+}
 function failFlow(reason){
+closeCapturePanels();
+var soldier = document.querySelector('.soldier');
+if(soldier) soldier.classList.add('soldier-awake');
 var hasCitizen = gameState.unlockedPersonalities.indexOf('citizen_of_nowhere') !== -1;
 var citizenAlreadyShown = gameState.citizenNegotiationShown;
 if(hasCitizen && !citizenAlreadyShown){
@@ -4497,11 +4585,9 @@ if(btn) btn.textContent = '结束 ▸';
 // 全部走完。隐藏独立 modal,弹历史被锁定 modal
 var overlay = document.getElementById('citizenOverlay');
 if(overlay){
-overlay.classList.remove('active');
-overlay.style.display = 'none';
+overlay.remove();
 }
-var reason = gameState._citizenFailReason || 'door_buzzer';
-showFailModal(reason);
+showFailModal(gameState._citizenFailReason || 'buzzer',true);
 }
 }
 
@@ -4537,13 +4623,15 @@ return [
 ];
 }
 
-function routeCaptureFailure(scope, reason, narrative, outcome, variant){
+function routeCaptureFailure(scope, shot){
+if(scope==='l3') setL3Alarm(false);
+closeCapturePanels();
 var hasCitizen = gameState.unlockedPersonalities.indexOf('citizen_of_nowhere') !== -1;
 var flag = scope === 'l4' ? 'l4CitizenNegotiationShown' : 'l3CitizenNegotiationShown';
 if(hasCitizen && !gameState[flag]){
 gameState[flag] = true;
-pendingCaptureFailure = {reason:reason,narrative:narrative,outcome:outcome};
-captureDebateSteps = captureDebateScript(scope, variant || 'caught');
+pendingCaptureFailure = shot;
+captureDebateSteps = captureDebateScript(scope, shot);
 captureDebateStepIndex = 0;
 showPersonalityEffect('citizen_of_nowhere', '即使已经被制服，我仍试图用语言寻找缝隙。');
 renderCaptureDebateStep();
@@ -4551,7 +4639,7 @@ var overlay = document.getElementById('captureDebateOverlay');
 if(overlay) overlay.classList.add('active');
 return;
 }
-showFailModal(reason, narrative, outcome);
+showFailModal(shot);
 }
 
 function renderCaptureDebateStep(){
@@ -4580,7 +4668,7 @@ var failure = pendingCaptureFailure;
 pendingCaptureFailure = null;
 captureDebateSteps = [];
 captureDebateStepIndex = 0;
-if(failure) showFailModal(failure.reason, failure.narrative, failure.outcome);
+if(failure) showFailModal(failure,true);
 }
 
 // 开门声无论士兵生死都会响；后续是否有人醒来由通关路线决定。
@@ -4604,89 +4692,36 @@ return;
 ringDoorBuzzer();
 // 1.2s 后士兵醒 + 失败 modal
 setTimeout(function(){
-failFlow('door_buzzer');
+if(gameState.level===2 && !gameState.soldierDead && !gameState.levelCompleted[2]) failFlow('buzzer');
 }, 1200);
 }
 
-// 失败 modal:士兵醒 + 抓爱因斯坦 + 使用光锥
-function showFailModal(reason, customNarrative, customOutcome){
-// 士兵醒 + 抓爱因斯坦
-var soldier = document.querySelector('.soldier');
-if(soldier) soldier.classList.add('soldier-awake');
-// 根据 reason 选不同文案
-var narrative = '';
-if(reason==='door_buzzer'){
-// 输对密码 → 门开 → 蜂鸣器大声响 → 士兵醒
-narrative = '<p style="color:#d4c5b5;margin-bottom:14px">门锁弹开，蜂鸣器同时报出开门提示。\n\n大声。\n\n德国士兵从睡梦中惊跳起来。\n\n一双手压在我的肩上。枪口抵住后颈，双手被拧到背后。\n\n<span style="color:#c8a83a;font-weight:bold">我被逮捕了。</span>\n\n<em style="color:#a04040">「密码对了又怎样。你听不到它响吗？」</em></p>';
-}
-if(customNarrative){
-narrative = '<p style="color:#d4c5b5;margin-bottom:14px">'+customNarrative+'</p>';
-}
-var outcomeHtml = customOutcome || '<strong style="color:#e8a8a8;font-size:17px">我被边境站盖世太保逮捕了。</strong>';
-var detailHtml = gameState.level === 3
-? '手被铐上。士兵把我押回第 9、10 节特别关押区。'
-: (gameState.level === 4 ? '后勤入口的警铃响起。广场与火车都被封锁。' : '手被铐上。搜出<em>《草叶集》</em>。被押往普鲁士边境审问站。');
-var failSubtitleText = gameState.level === 4
-? '- 1940 年 12 月 · 总部后勤入口 -'
-: '- 1940 年 12 月 · 那个深夜，我没能走出这节车厢 -';
-var failHistoryText = gameState.level === 4
-? '这条历史在这里闭合。\n我没能进入总部，更没有把这里发生的事带出去。'
-: '这条历史在这里闭合。\n我没能抵达普林斯顿，后面的信与选择也不再发生。';
-// (输错密码已不跳到"被逮捕"画面·只提示重试·报警器移除)
-var overlay = document.getElementById('failOverlay');
-if(!overlay){
-// 动态创建失败 modal
-var html = '<div class="knowledge-overlay" id="failOverlay" onclick="if(event.target===this)return">'+
-'<div class="knowledge-modal" style="max-width:480px;border-color:#a04040">'+
-'<h2 style="color:#c8a83a;text-align:center;letter-spacing:6px;margin-bottom:6px">历史被锁定</h2>'+
-'<div id="failSubtitle" style="text-align:center;color:#8a7a6a;font-size:12px;margin-bottom:18px">'+failSubtitleText+'</div>'+ 
-'<div id="failUnlock" role="status" hidden></div>'+
- // 重点块:被逮捕
-'<div style="margin:0 24px 18px 24px;padding:14px 16px;background:rgba(160,64,64,0.12);border:1px solid #a04040;border-left:4px solid #a04040;border-radius:4px">'+
-'<div style="color:#c85050;font-size:11px;letter-spacing:4px;margin-bottom:6px">⚠ 事件结果</div>'+
-'<div id="failOutcome" style="color:#d4c5b5;font-size:15px;line-height:1.6">'+outcomeHtml+'</div>'+
-'<div id="failDetail" style="color:#8a7a6a;font-size:12px;margin-top:6px;line-height:1.6">'+detailHtml+'</div>'+
-'</div>'+
-'<div style="padding:0 24px;line-height:1.9;font-size:14px">'+
-'<div id="failNarrative">'+narrative+'</div>'+
-'<p id="failHistoryLocked" style="color:#8a7a6a;font-size:12px;margin:18px 0">'+failHistoryText+'</p>'+ 
-'<div style="margin:20px 0;padding:16px;background:rgba(200,168,58,0.06);border-left:3px solid #c8a83a;border-radius:2px">'+
-'<p style="color:#c8a83a;font-size:13px;letter-spacing:1px;margin-bottom:8px">但我记得这一秒。</p>'+
-'<p style="color:#d4c5b5;font-size:13px;line-height:1.7">错误发生在哪里，我已经看见了。\n\n<em style="color:#8a7a6a">穿越光锥，我可以从这一关重新出发；已经学会的知识会保留。</em></p>'+
-'</div>'+
-'</div>'+
-'<div style="padding:0 24px 24px 24px;display:flex;gap:12px">'+
-'<button onclick="useLightcone()" style="flex:1;padding:12px;background:linear-gradient(135deg,#2a1f15,#3a2a1a);border:1px solid #c8a83a;border-radius:6px;color:#c8a83a;cursor:pointer;font-family:Georgia,serif;font-size:14px;letter-spacing:1px">'+etching({id:'lightcone'})+' 穿越光锥 · 重写历史</button>'+
-'<button onclick="if(confirm(\'返回主菜单并重置本局进度？\\n\\n· 知识图鉴将重置\\n· 能力将重置\\n· 人格将重置\')) location.reload()" style="flex:0.7;padding:12px;background:#1a1410;border:1px solid #5a4a3a;border-radius:6px;color:#8a7a6a;cursor:pointer;font-family:Georgia,serif;font-size:11px">返回主菜单</button>'+
-'</div>'+
-'</div>'+
-'</div>';
-var body = document.body;
-body.insertAdjacentHTML('beforeend', html);
-overlay = document.getElementById('failOverlay');
-}
-var failOutcome = document.getElementById('failOutcome');
-var failDetail = document.getElementById('failDetail');
-var failNarrative = document.getElementById('failNarrative');
-var failSubtitle = document.getElementById('failSubtitle');
-var failHistoryLocked = document.getElementById('failHistoryLocked');
-if(failOutcome) failOutcome.innerHTML = outcomeHtml;
-if(failDetail) failDetail.innerHTML = detailHtml;
-if(failNarrative) failNarrative.innerHTML = narrative;
-if(failSubtitle) failSubtitle.textContent = failSubtitleText;
-if(failHistoryLocked) failHistoryLocked.textContent = failHistoryText;
-overlay.style.display='flex';
-setTimeout(function(){ overlay.classList.add('active'); }, 10);
-// 首次解锁放进失败面板，在窄屏上为重试操作留出空间。
-var failPanel=overlay.querySelector('.knowledge-modal');
-if(failPanel) failPanel.scrollTop=0;
-var notice=document.getElementById('failUnlock');
-var justEarned=gameState.unlockedExperiences.indexOf('lightcone')===-1;
-if(notice){
-  notice.hidden=!justEarned;
-  notice.textContent=justEarned?'获得了「光锥与重始」'+(gameState.unlockedExperiences.length?'':' · 可在右上角「能力」查看'):'';
-}
-unlockExperience('lightcone',true);
+// 每条终局保留触发原因。人格辩解只改变当下的叙述，不改变被捕地点。
+const captureScenes = {
+  buzzer: ['第 9 节车厢 · 蜂鸣器','锁舌弹开了。蜂鸣器还在响，床上的看守已经用枪指着我。','看守按下报警器，再也没看我一眼。我被押往边境审问站。'],
+  door: ['第 8 节车厢 · 出口','我推开车厢门。两支步枪迎面顶了过来，我连退一步的余地都没有。','门还开着。我被他们押过走廊，送回了特别关押区。'],
+  timeout: ['第 8 节车厢 · 搜查','脚步声忽然停了。我还站在车厢中央，下一刻，脸就贴上了冰冷的地板。','我被按在地板上。皮靴从我眼前走过，搜查还在继续。'],
+  early: ['第 8 节车厢 · 柜门','我刚把柜门推开一掌宽，那双皮靴就停住了。士兵回过头，正对上我的眼睛。','我被押走时，柜门还在我身后吱呀作响。'],
+  breath: ['第 8 节车厢 · 呼吸','我听见自己又喘了一口气。门缝里的光停住了。柜门猛地被拉开。','柜门大敞着。我终于可以大口呼吸了，手腕上却多了一副手铐。'],
+  fight: ['第 8 节车厢 · 刺刀','我杀死了离柜门最近的士兵。另两人把我按倒在地，刺刀滑出了指尖。','那名士兵死了。另两人押着我，从他身边跨了过去。'],
+  coat: ['总部后勤入口 · 囚服','哨兵的目光从登记册移到我的衣襟。大衣上没有编号。他一把攥住了我的领口。','他们揪着我的大衣把我按在门边。警铃响彻了广场。'],
+  leather: ['总部后勤入口 · 摩托服','皮夹克的拉链在灯下一闪。哨兵合上登记册，一把扯住了我的衣领。','皮夹克的领口勒得我喘不过气。门在我身后锁上了。']
+};
+function showFailModal(shot, debated){
+  const [label, moment, aftermath] = captureScenes[shot];
+  const overlay = document.getElementById('failOverlay');
+  overlay.dataset.shot = shot;
+  document.getElementById('captureStill').setAttribute('aria-label', moment);
+  document.getElementById('failSubtitle').textContent = label;
+  document.getElementById('failNarrative').textContent = debated ? aftermath : moment;
+  const notice = document.getElementById('failUnlock');
+  const first = !gameState.unlockedExperiences.includes('lightcone');
+  notice.hidden = !first;
+  notice.textContent = first ? '获得了「光锥与重始」'+(gameState.unlockedExperiences.length?'':' · 可在右上角「能力」查看') : '';
+  unlockExperience('lightcone',true);
+  overlay.classList.add('active');
+  overlay.scrollTop = 0;
+  document.getElementById('failRetry').focus({preventScroll:true});
 }
 
 // 第二关到第三关只做空间过渡；保留新版快照，方便从第三关返回。
@@ -4865,7 +4900,6 @@ pendingSayContinue = null;
 // 关闭失败 modal
 var overlay = document.getElementById('failOverlay');
 if(overlay) overlay.classList.remove('active');
-if(overlay) overlay.style.display='none';
 
 var curLevel = gameState.level;
 
@@ -4874,6 +4908,7 @@ if(curLevel === 2){
 setActiveScene('train');
 // 重置关卡 2 状态(保留知识/经验/人格/BGM)
 resetLevel2Progress();
+addToBackpack(getWatchItem(),true);
 
 // 恢复关卡 2 元素显示
 var l1Selectors = ['.hat','.win-plate','.spec-plate','.note','.watch'];
@@ -7602,7 +7637,7 @@ if(gameState.l3SearchStarted && !gameState.l3BroadcastResolved){
 gameState.l3BroadcastResolved = true;
 if(gameState._l3BroadcastTimer){ clearTimeout(gameState._l3BroadcastTimer); gameState._l3BroadcastTimer=null; }
 say('我推开出口门。\n\n门外——\n\n不是月台。\n\n是皮靴。\n\n是枪口。');
-routeCaptureFailure('l3', '被发现', '门推开了。\n\n走廊上都是士兵。他们看见了我。\n\n<em style="color:#8a7a6a">广播里叫的“集合下车”——他们来了。</em>', '我被捕了。');
+routeCaptureFailure('l3', 'door');
 return;
 }
 // 未触发广播·出口门文案
@@ -8087,8 +8122,7 @@ showEndingCredits();
 return;
 }
 if(!gameState.l4CleaningUniformWorn){
-var clothingSeen = gameState.l4MotorcycleUniformWorn ? '看见我身上的皮革摩托服，又抬头看见我的脸。' : '先看见我的脸，又看见没有编号的大衣。';
-routeCaptureFailure('l4', 'service_door', '我推开后勤小门。\n\n门内的值夜士兵'+clothingSeen+'椅脚在石地上猛地刮响。\n\n我甚至没能退回门外。枪托砸在颧骨上，血立刻灌进嘴里。第二个人扭住我的手臂，把我按进门边尚未干透的血迹。', '我在后勤入口被认了出来。');
+routeCaptureFailure('l4', gameState.l4MotorcycleUniformWorn ? 'leather' : 'coat');
 return;
 }
 sayWithContinue('我压低灰帽，推开后勤小门。\n\n门内的值夜士兵只扫了一眼我胸前的编号，又低头看回登记册。', function(){
@@ -8421,16 +8455,16 @@ failL3BroadcastTimeout();
 // [v19 新增] 超时未躲·被捕
 function failL3BroadcastTimeout(){
 say('6 秒过去了。\n\n皮靴声涌进车厢——\n\n他们看见了我。');
-routeCaptureFailure('l3', '被发现', '第 8 节车厢。士兵冲进来——\n\n他们看见了我。', '士兵把我按在地上。冰冷的手铐扣上手腕。');
+routeCaptureFailure('l3', 'timeout');
 }
 // [v19 新增] 提前出来·被捕
 function failL3BroadcastEarlyExit(){
 say('脚步声还没走远——\n\n我听见皮靴回转。\n\n士兵看见了我。');
-routeCaptureFailure('l3', '被发现', '我推开柜门。走廊上还是皮靴声。\n\n<em style="color:#8a7a6a">还没走。</em>', '士兵发现了我。冰冷的手铐扣上手腕。');
+routeCaptureFailure('l3', 'early');
 }
 function failL3BreathHeard(){
 closeArmarioHidingView();
-routeCaptureFailure('l3', '被发现', '柜门外的士兵听见我粗重的呼吸。\n\n他猛地拉开柜门，枪口抵在我胸前。', '我被从军衣柜里拖了出来。');
+routeCaptureFailure('l3', 'breath');
 }
 
 // ===== [v17 新增] 军衣柜·躲藏 =====
@@ -8656,7 +8690,7 @@ gameState.l3FightPrepared = false;
 setL3Alarm(false);
 closeArmarioHidingView();
 showL3StoryBeat('第 8 节车厢 · 柜门前', '我用肩膀猛地撞开柜门。\n\n最靠近的士兵来不及抬枪。刺刀送进他的胸口，他向后倒下。\n\n<strong>车厢里还有两个人。</strong>\n\n两只枪口同时转向了我。', function(){
-routeCaptureFailure('l3', '被发现', '我杀死了最靠近柜门的士兵。\n\n另外两人把我压在地上，刺刀被踢到车厢另一端。', '一名德军士兵倒下。我仍被活捉了。', 'fight');
+routeCaptureFailure('l3', 'fight');
 });
 }
 
@@ -8713,7 +8747,7 @@ say('我从衣柜里出来。');
 // 调试入口·控制台输入 _L3() 可直接跳入第三关
 window._L3 = enterLevel3;
 
-// 资源表从 CSS 中提取真实路径，开发 PNG 与发布 WebP 走相同的分关流程。
+// 资源表从 CSS 中提取真实路径，PNG 与 WebP 走相同的分关流程。
 // CSS 只绑定已经校验过的图片。未使用的隐藏面板和旧场景不会自行发起下载。
 function startGameLoading(){
   if(typeof location==='undefined' || !document.documentElement) return;
@@ -8728,9 +8762,9 @@ function startGameLoading(){
   const byLevel=[
     ['hall','lecture'],
     ['ui-materials','carriage10','car10-bench'],
-    ['car9','car9-after','car9-searched','diagram','ui-materials','ui-essentials','ui-portraits','ui-outfits'],
-    ['car8','car8-open','car8-drawers','wardrobe','ui-materials','ui-essentials','ui-portraits','ui-outfits','ui-optics'],
-    ['square','square-items','square-searched','lantern','service','service-searched','ui-materials','ui-essentials','ui-portraits','ui-outfits','ui-optics']
+    ['car9','car9-after','car9-searched','capture-buzzer','diagram','ui-materials','ui-essentials','ui-portraits','ui-outfits'],
+    ['car8','car8-open','car8-drawers','wardrobe','capture-door','capture-timeout','capture-early','capture-breath','capture-fight','ui-materials','ui-essentials','ui-portraits','ui-outfits','ui-optics'],
+    ['square','square-items','square-searched','lantern','service','service-searched','capture-coat','capture-leather','ui-materials','ui-essentials','ui-portraits','ui-outfits','ui-optics']
   ];
   const chapters=['序章','第一关','第二关','第三关','第四关'];
   let foreground=null,progressFrame=0;
