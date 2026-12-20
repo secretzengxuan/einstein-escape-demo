@@ -7,6 +7,7 @@
 <meta name="theme-color" content="#130d09">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%23130d09'/%3E%3Ctext x='32' y='44' text-anchor='middle' font-size='38' fill='%23c8a83a'%3EE%3C/text%3E%3C/svg%3E">
 <title>爱因斯坦逃脱 · Web Demo</title>
+<link rel="preload" as="fetch" crossorigin="anonymous" href="scenes/menu.webp" fetchpriority="high">
 <style id="gameStyles">
 *{margin:0;padding:0;box-sizing:border-box}
 :root{
@@ -542,7 +543,7 @@ button:focus-visible,[data-scene-interactive]:focus-visible{outline:2px solid #e
 .armario-slit-scene:is([data-phase="2"],[data-phase="6"]) .armario-passer{
   opacity:1;animation:armarioCross 1.25s linear var(--entry) both
 }
-.armario-slit-scene:is([data-phase="2"],[data-phase="6"]) .armario-passer:last-of-type{
+.armario-slit-scene[data-phase="2"] .armario-passer:last-of-type{
   animation-name:armarioStop;animation-duration:1.05s;animation-timing-function:ease-out
 }
 @keyframes armarioCross{from{transform:translateX(148px)}to{transform:translateX(-148px)}}
@@ -552,10 +553,14 @@ button:focus-visible,[data-scene-interactive]:focus-visible{outline:2px solid #e
 }
 .armario-step.far{--stride:-15deg}
 @keyframes armarioStride{0%,100%{transform:rotate(0)}50%{transform:rotate(var(--stride,15deg))}}
-.armario-slit-scene[data-phase="6"] .armario-passer:last-of-type{
-  animation-name:armarioDepart;transform:translateX(-31px) scale(.82)
+/* 先走两人，第三人停在视野外，最后才经过柜门。 */
+.armario-slit-scene[data-phase="6"] .armario-passer:last-of-type{display:none}
+.armario-slit-scene[data-phase="7"] .armario-passer:last-of-type{animation:armarioLastStep 1s ease-in both}
+@keyframes armarioLastStep{
+  from{opacity:.75;transform:translateX(81px) scale(.92)}
+  65%{opacity:.74}
+  to{opacity:0;transform:translateX(-140px) scale(.92)}
 }
-@keyframes armarioDepart{from{transform:translateX(139px) scale(.95)}}
 .armario-inspector{transform-origin:55px 320px;transform:translateX(35px);transition:transform .8s ease,opacity .45s}
 .armario-slit-scene:is([data-phase="3"],[data-phase="4"],[data-phase="5"]) .armario-inspector{opacity:1;transform:translateX(0)}
 .armario-slit-scene:is([data-phase="4"],[data-phase="5"]) .armario-inspector{transform:translate(25px,85px) scale(1.52);filter:brightness(.54) blur(2.3px)}
@@ -566,7 +571,7 @@ button:focus-visible,[data-scene-interactive]:focus-visible{outline:2px solid #e
 .armario-slit-scene[data-phase="5"] .armario-slit-plate{animation:armarioKnock .35s ease-out}
 @keyframes armarioKnock{0%,100%{translate:0}22%{translate:4px 1px}50%{translate:-3px -1px}74%{translate:1px 1px}}
 @media (prefers-reduced-motion:reduce){
-  .armario-slit-scene .armario-passer{animation:none!important}
+  .armario-slit-scene .armario-passer,.armario-slit-scene[data-phase="5"] .armario-slit-plate{animation:none!important}
   .armario-slit-scene:is([data-phase="2"],[data-phase="6"]) .armario-passer:not(:last-of-type){display:none}
   .armario-slit-scene.alarm-on::after,#armarioHideOverlay.alarm-active::before{animation:none;opacity:.65}
 }
@@ -591,6 +596,7 @@ button:focus-visible,[data-scene-interactive]:focus-visible{outline:2px solid #e
 #armarioHideOverlay button:not(:disabled):is(:hover,:focus-visible){border-color:#efc16e;background:#50361f}
 #armarioHideOverlay #armarioFightBtn{border-color:#8e4538;color:#e99580;background:#391815}
 #armarioHideOverlay #armarioFightBtn:is(:hover,:focus-visible){border-color:#c95d4c;background:#59261d}
+#armarioHideOverlay #steadyBreathBtn:disabled:not(.armario-breath-steady){border-color:#615445;color:#c4b4a0;cursor:default}
 #armarioHideOverlay button.armario-breath-steady{border-color:#667154;color:#b5c694;background:#192015;cursor:default}
 .armario-action-feedback{grid-area:feedback;min-height:1.55em;color:#c4ac91;font-size:13px;line-height:1.55;text-align:center;letter-spacing:.45px}
 body:has(#armarioHideOverlay.active){overflow:hidden}
@@ -1979,6 +1985,12 @@ body.night-journey .car-nameplate-line1{font-size:min(.72cqw,9px)}
   vertical-align:middle;background-size:300% 300%;background-repeat:no-repeat;
   filter:drop-shadow(0 2px 2px #070401ab);pointer-events:none;clip-path:inset(1.7%);
 }
+/* 慢网先让背包可辨认，图集就绪后原位换图，无需重开。 */
+html:not(.ui-essentials-ready) .sheet-essentials::before,
+html:not(.ui-optics-ready) .sheet-optics::before,
+html:not(.ui-outfits-ready) .sheet-outfits::before{
+  content:attr(data-symbol);display:grid;place-items:center;height:100%;font-size:calc(var(--art,48px)*.62)
+}
 .sheet-essentials{background-image:url("scenes/ui-essentials.webp")}
 .sheet-optics{background-image:url("scenes/ui-optics.webp")}
 .sheet-outfits{background-image:url("scenes/ui-outfits.webp")}
@@ -2408,7 +2420,15 @@ body:has(#failOverlay.active) #toast{visibility:hidden!important}
 /* 雪夜列车 · 标题和选关共用同一张封面，首屏不依赖关卡图片。 */
 html.preparing body>div:not(#mainMenu,#infoOverlay,#assetGate,#welcomeMgp){display:none!important}
 html.preparing body{overflow:hidden;background:#0e151d}
-html:not(.cover-ready) #mainMenu{--menu-photo:none}
+/* previews:start */
+/* preview menu 919a170797bf7d6d */
+:root{--menu-preview:url("data:image/webp;base64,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")}
+/* preview lantern f832fb414072a5dc */
+:root{--lantern-preview:url("data:image/webp;base64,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")}
+/* preview ui-portraits 4fdffbf575cac889 */
+:root{--ui-portraits-preview:url("data:image/webp;base64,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")}
+/* previews:end */
+html:not(.cover-ready){--menu-photo:var(--menu-preview)}
 html.preparing #mobileOrientationGate{display:none!important}
 #assetGate:focus{outline:none}
 html:has(#assetGate:not([hidden])) body{overflow:hidden}
@@ -3174,6 +3194,7 @@ var sceneTracks = {lecture:'aimili.mp3', train:'twin.mp3', nightExterior:'chai1.
 var preparedTracks = window.__standaloneTracks || Object.create(null);
 var gameLoader = null;
 var musicTrack = sceneTracks.lecture;
+var musicPlayers = new Map();
 var musicBlocked = false;
 var musicRequest = 0;
 function withLevelArt(level,enter){
@@ -3191,6 +3212,7 @@ if(!gate) return;
 var shouldShow = !mobilePortraitAllowed && isMobilePortraitViewport() &&
   !(document.documentElement && document.documentElement.classList.contains('preparing'));
 gate.classList.toggle('active', shouldShow);
+syncL3Clock();
 gate.setAttribute('aria-hidden', shouldShow ? 'false' : 'true');
 if(!shouldShow){
 var status = document.getElementById('mobileOrientationStatus');
@@ -3418,6 +3440,11 @@ empty(document.getElementById('l4ServiceRefuse'),gameState.l4ProcurementListTake
 empty(document.getElementById('l4FallenWorkers'),gameState.l4CleaningUniformTaken);
 }
 function setActiveScene(sceneName){
+if(sceneName!=='level3') stopL3Cues();
+if(gameLoader){
+  const level=sceneName==='nightExterior'?4:sceneName==='level3'?3:sceneName==='train'?gameState.level:0;
+  if(level>0) gameLoader.warmExtras(level);
+}
 syncSearchSites();
 var lecture = document.getElementById('lectureScene');
 var train = document.getElementById('trainScene');
@@ -3486,6 +3513,7 @@ var overlay = document.getElementById(id);
 if(!overlay) return;
 overlay._origin = document.activeElement;
 overlay.classList.add('active');
+syncL3Clock();
 setTimeout(function(){
 var firstFocus = id==='doorModal' ? document.getElementById('keypadDisplay') : overlay.querySelector('.panel-close-x');
 if(firstFocus && overlay.classList.contains('active')) firstFocus.focus({preventScroll:true});
@@ -3498,6 +3526,7 @@ var shouldRestoreFocus = overlay.contains(document.activeElement);
 overlay.classList.remove('active');
 var origin = overlay._origin;
 overlay._origin=null;
+syncL3Clock();
 if(shouldRestoreFocus && origin && document.contains(origin)){
 setTimeout(function(){ if(origin.offsetParent!==null && !overlay.classList.contains('active')) origin.focus({preventScroll:true}); }, 0);
 }
@@ -3579,6 +3608,7 @@ function advancePageWithKeyboard(event){
 document.getElementById('introOverlay').addEventListener('keydown', advancePageWithKeyboard);
 function nextIntro(){
 if(document.getElementById('introOverlay').classList.contains('fade-out')) return;
+if(introIdx===introTexts.length-1 && gameLoader && !gameLoader.ready(0)) return withLevelArt(0,nextIntro);
 if(introIdx<introTexts.length-1){introIdx++;showIntro(introIdx);}
 else{
 document.getElementById('introOverlay').classList.add('fade-out');
@@ -4125,10 +4155,11 @@ function syncMusicButtons(){
   }
 }
 function playBGM(){
-  const player=document.getElementById('bgmAudio');
+  const player=musicPlayers.get(musicTrack) || document.getElementById('bgmAudio');
   const src=preparedTracks[musicTrack];
   if(!player || !src || !gameState.bgmOn) return;
   if(player.getAttribute('src')!==src) player.setAttribute('src',src);
+  else if(player.error) player.load();
   else if(!player.paused) return;
   player.volume=.35;
   const request=++musicRequest;
@@ -4149,14 +4180,14 @@ function setSceneBGM(sceneName){
     musicTrack=next;
   }
   if(!gameLoader) return;
-  if(preparedTracks[next]) playBGM();
-  else gameLoader.music(next);
+  gameLoader.music(next);
 }
 function toggleBGM(){
   gameState.bgmOn=!gameState.bgmOn || musicBlocked;
   musicBlocked=false;
   syncMusicButtons();
   if(!gameState.bgmOn){
+    stopL3Cues();
     musicRequest++;
     document.getElementById('bgmAudio').pause();
   }else if(preparedTracks[musicTrack]) playBGM();
@@ -4252,8 +4283,9 @@ function stopClockTick(){
 if(clockTickTimer!==null){ clearInterval(clockTickTimer); clockTickTimer=null; }
 }
 document.addEventListener('visibilitychange', function(){
-if(document.hidden) stopClockTick();
+if(document.hidden){ stopClockTick(); stopL3Cues(); }
 else startClockTick();
+syncL3Clock();
 });
 startClockTick();
 
@@ -4344,6 +4376,7 @@ return;
 }
 // [v20] 未惯性也允许点怀表：去前置条件·跟原版本一致
 if(gameState.inertia){
+if(gameLoader && gameLoader.need(1,['car10-bench'],openWatchFace)) return;
 document.getElementById('watchFloat').classList.add('active');frameWindowAndWatch();tick();say('秒针在走。');
 }else{say('一块镀金怀表。还在走。');}
 }
@@ -4381,7 +4414,7 @@ openPanelOverlay('doorModal');document.getElementById('modalResult').innerHTML='
 if(gameState.levelCompleted[2]){
   // 返回第九节补拿东西后，下一次折返也要看到取空后的现场。
   snapshotLevel2();
-  if(gameState.nightExteriorEntered) resumeLevel3FromLevel2();
+  if(gameState.l3BroadcastTriggered || gameState.nightExteriorEntered) resumeLevel3FromLevel2();
   else enterLevel3();
   return;
 }
@@ -4624,7 +4657,7 @@ return [
 }
 
 function routeCaptureFailure(scope, shot){
-if(scope==='l3') setL3Alarm(false);
+if(scope==='l3'){ clearL3Clock(); stopL3Cues(); setL3Alarm(false); }
 closeCapturePanels();
 var hasCitizen = gameState.unlockedPersonalities.indexOf('citizen_of_nowhere') !== -1;
 var flag = scope === 'l4' ? 'l4CitizenNegotiationShown' : 'l3CitizenNegotiationShown';
@@ -4711,6 +4744,7 @@ function showFailModal(shot, debated){
   const [label, moment, aftermath] = captureScenes[shot];
   const overlay = document.getElementById('failOverlay');
   overlay.dataset.shot = shot;
+  if(gameLoader) gameLoader.capture(shot);
   document.getElementById('captureStill').setAttribute('aria-label', moment);
   document.getElementById('failSubtitle').textContent = label;
   document.getElementById('failNarrative').textContent = debated ? aftermath : moment;
@@ -5363,6 +5397,7 @@ openCircuitModal();
 //   U_L1 = 12*3.43/(5.93+R) = 41.16/(5.93+R) < 6V → R > 1.93Ω
 // 矛盾:R ≤ 0.07 且 R > 1.93 → 无解
 function openCircuitModal(){
+if(gameLoader && gameLoader.need(2,['diagram'],openCircuitModal)) return;
 var existing = document.getElementById('circuitOverlay');
 if(existing){ openPanelOverlay('circuitOverlay'); return; }
 var html = '<div class="knowledge-overlay" id="circuitOverlay" role="dialog" aria-modal="true" aria-labelledby="circuitModalTitle" onclick="if(event.target===this)closeCircuitModal()">'+
@@ -5744,6 +5779,7 @@ if(useWrap){ useWrap.style.display = 'none'; useWrap.innerHTML = ''; }
 //   I = 0.836A
 //   U_gate = 1.67V ❌ 门锁失电
 function playDoorBuzzerSound(){
+if(!gameState.bgmOn) return;
 // 开门提示声:较响亮的双音(低频嗡鸣,模拟蜂鸣器)
 try {
 var ac = new (window.AudioContext||window.webkitAudioContext)();
@@ -6055,6 +6091,11 @@ var artAtlas = {
   optics:['reading_glasses','myopia_glasses','convex_lens','concave_lens','reading_frame','myopia_frame','headlamp_reflector','brass_focus_rail','discarded_kerosene_lamp'],
   outfits:['escort_uniform','motorcycle_uniform','cleaning_uniform','kerosene_lamp_low','kerosene_lamp_full','rail_kerosene_lamp','reflector_kerosene_lamp','optical_component','optical_kerosene_lamp']
 };
+const itemSymbols={
+  essentials:['⏱','📜','✏️','✎','🔑','🔑','📁','📋','📄'],
+  optics:['👓','👓','🔍','🔎','👓','👓','◉','↔','🛢️'],
+  outfits:['🧥','🧥','🥼','🏮','🏮','🏮','🏮','⚙','🏮']
+};
 function itemArt(item){
   var id = typeof item==='string' ? item : item.id;
   if(id==='armario_key' && /血/.test(item.name||'')) id='stained_key';
@@ -6067,7 +6108,7 @@ function itemArt(item){
   for(var sheet in artAtlas){
     var slot=artAtlas[sheet].indexOf(id);
     if(slot<0) continue;
-    return '<span class="item-art sheet-'+sheet+'" style="background-position:'+((slot%3)*50)+'% '+(Math.floor(slot/3)*50)+'%" aria-hidden="true">'+
+    return '<span class="item-art sheet-'+sheet+'" data-symbol="'+itemSymbols[sheet][slot]+'" style="background-position:'+((slot%3)*50)+'% '+(Math.floor(slot/3)*50)+'%" aria-hidden="true">'+
       (lens?'<i class="mounted-lens '+lens+'"></i>':'')+'</span>';
   }
   return '<span aria-hidden="true" class="item-art">'+(item.icon||'◇')+'</span>';
@@ -7098,6 +7139,7 @@ say('我收起刺刀。\n\n刀刃在昏暗的车厢里闪过一道微光——�
 }
 
 function executeKill(){
+if(gameState.level===2 && gameLoader && gameLoader.need(2,['car9-after'],executeKill)) return;
 var overlay = document.getElementById('daggerKillOverlay');
 if(overlay){
 overlay.classList.remove('active');
@@ -7270,9 +7312,8 @@ function clearChapterTransient(){
 gameState.readingGlassesDisassembled=false;
 gameState.myopiaGlassesDisassembled=false;
 pendingSayContinue=null;
-if(gameState._l3BroadcastTimer){ clearTimeout(gameState._l3BroadcastTimer); gameState._l3BroadcastTimer = null; }
-if(gameState._l3PreSearchTimer){ clearTimeout(gameState._l3PreSearchTimer); gameState._l3PreSearchTimer = null; }
-if(gameState._l3HidingTimer){ clearTimeout(gameState._l3HidingTimer); gameState._l3HidingTimer = null; }
+clearL3Clock();
+stopL3Cues();
 pendingL3StoryContinue = null;
 gameState.armarioOpen = false;
 gameState.inArmario = false;
@@ -7430,10 +7471,101 @@ toggleRecord(entries,idx);
 document.getElementById('doorModal').addEventListener('click',function(e){if(e.target===this)closeDoorLock();});
 
 // =====================================================
-// 第三关开头·临时调试版【v16 阶段】
+// 第八节车厢 · 列车与搜查声响
 // =====================================================
+// 一镜一段声音。首次用到才创建音频上下文，翻页时淡出上一镜。
+let l3Audio, l3Noise, l3Bus, l3CueId=0;
+function stopL3Cues(){
+  ++l3CueId;
+  if(!l3Bus) return;
+  const bus=l3Bus, t=l3Audio.currentTime;
+  l3Bus=null;
+  bus.gain.setTargetAtTime(0,t,.006);
+  setTimeout(()=>bus.disconnect(),45);
+}
+async function playL3Cue(name){
+  stopL3Cues();
+  const id=l3CueId, Ctx=window.AudioContext||window.webkitAudioContext;
+  const audible=()=>gameState.level===3 && gameState.bgmOn && !musicBlocked && !document.hidden;
+  if(!Ctx || !audible()) return;
+  try{
+    const ac=l3Audio || (l3Audio=new Ctx());
+    if(ac.state!=='running') await ac.resume();
+    if(id!==l3CueId || !audible()) return;
+    if(!l3Noise){
+      l3Noise=ac.createBuffer(1,Math.ceil(ac.sampleRate*2),ac.sampleRate);
+      const samples=l3Noise.getChannelData(0);
+      for(let i=0;i<samples.length;i++) samples[i]=Math.random()*2-1;
+    }
+    const t=ac.currentTime+.01, bus=l3Bus=ac.createGain(), wall=ac.createBiquadFilter();
+    wall.type='lowpass';
+    wall.frequency.value=gameState.inArmario ? 1850 : 5400;
+    wall.connect(bus);
+    bus.connect(ac.destination);
+    // 负频率表示带通噪声；正频率表示一次性衰减的共振。
+    function sound(at, hz, volume, duration, attack=.006, end=hz){
+      const start=t+at, amp=ac.createGain();
+      const src=hz<0 ? ac.createBufferSource() : ac.createOscillator();
+      if(hz<0){
+        const filter=ac.createBiquadFilter();
+        filter.type='bandpass';
+        filter.frequency.value=-hz;
+        src.buffer=l3Noise;
+        src.connect(filter);
+        filter.connect(amp);
+      }else{
+        src.frequency.setValueAtTime(hz,start);
+        src.frequency.exponentialRampToValueAtTime(end,start+duration);
+        src.connect(amp);
+      }
+      amp.gain.setValueAtTime(0,start);
+      amp.gain.linearRampToValueAtTime(volume,start+attack);
+      amp.gain.exponentialRampToValueAtTime(.0001,start+duration);
+      amp.connect(wall);
+      if(hz<0) src.start(start,Math.random()*.3);
+      else src.start(start);
+      src.stop(start+duration);
+    }
+    function boot(at,v){
+      sound(at,128,v,.19,.004,65);
+      sound(at,-680,v*1.6,.14);
+      sound(at+.075,-380,v,.17);
+    }
+    function metal(at){
+      sound(at,-1450,.07,.07);
+      sound(at,1245,.021,.29);
+      sound(at+.052,1778,.014,.23);
+    }
+    switch(name){
+      case 'brake':
+        sound(0,-990,.082,1.42,.31);
+        sound(.07,935,.012,1.15,.25,583);
+        break;
+      case 'radio':
+        sound(0,-1580,.107,.09);
+        sound(.07,-1140,.083,.64,.12);
+        sound(.39,-1800,.054,.075);
+        break;
+      case 'near': boot(0,.032); boot(.37,.05); boot(.7,.085); break;
+      case 'pulse':
+        sound(0,98,.102,.26,.018,47);
+        sound(.225,108,.071,.22,.013,53);
+        break;
+      case 'still': sound(0,-865,.088,.44,.089); sound(.14,-1430,.048,.34,.062); break;
+      case 'knock':
+        sound(0,-1150,.21,.09,.002);
+        sound(0,146,.127,.34,.003,108);
+        sound(.004,308,.068,.25,.003,253);
+        break;
+      case 'away': boot(0,.061); boot(.39,.033); metal(.91); break;
+      case 'wind': sound(0,-480,.085,1.61,.46); metal(.59); break;
+    }
+  }catch(e){ /* 音频不可用时，仍可通过门缝和文字作判断。 */ }
+}
+
 // [v20 阶段 2] 金属门吱呀声·合成（Web Audio·不依赖资源）
 function playDoorCreak(){
+if(!gameState.bgmOn) return;
   try {
     var Ctx = window.AudioContext || window.webkitAudioContext;
     if(!Ctx) return;
@@ -7455,12 +7587,13 @@ function playDoorCreak(){
 
 // 第 8 节返回第 9 节：搜查开始前可直接返回；广播后由押运系统锁死。
 function openL3ReturnDoor(){
-  if(gameState.level !== 3) return;
+  if(gameState.level !== 3 || keyInteract('返回门')) return;
   if(gameState.l3SearchStarted && !gameState.l3BroadcastResolved){
-    say('通往第 9 节的门已经锁死。\n\n广播响起的同时，押运系统切断了这道门的机械锁。把手纹丝不动。\n\n<em style="color:#a04040">这不是密码问题——现在即使知道密码也打不开。</em>');
+    say('广播响起时，门里传来一声闷响。我再压把手，已经压不动了。');
     return;
   }
-  if(gameState._l3PreSearchTimer){ clearTimeout(gameState._l3PreSearchTimer); gameState._l3PreSearchTimer = null; }
+  pauseL3Clock();
+  stopL3Cues();
   returnToLevel2FromL3();
 }
 
@@ -7470,11 +7603,12 @@ function returnToLevel2FromL3(){
   var title = document.getElementById('transitionTitle');
   var txt = document.getElementById('transitionText');
   if(trans && title && txt){
+    trans.onclick = null;
     title.textContent = '🚪 返回第 9 节';
     txt.innerHTML = '金属门没有上锁。\n\n我压下把手，门沉重地向第 9 节车厢打开。';
     trans.classList.add('active');
     trans.style.display = 'flex';
-    setTimeout(function(){ restoreLevel2(); }, 800);
+    setTimeout(function(){ if(gameState.level===3 && trans.style.display==='flex') restoreLevel2(); }, 800);
   }
 }
 
@@ -7560,7 +7694,7 @@ updateL3ExitDoor();
 var title = document.getElementById('levelTitle');
 if(title) title.textContent = '爱因斯坦密室 · 第三关';
 say('我穿过已经打开的门，回到第 8 节车厢。');
-if(gameState.l3BroadcastStage === 2 && !gameState.l3SearchStarted) scheduleL3SearchBroadcast();
+syncL3Clock();
 }
 
 function enterLevel3(){
@@ -7568,7 +7702,9 @@ if(gameLoader && !gameLoader.ready(3)) return withLevelArt(3,enterLevel3);
 gameState.level = 3;
 setActiveScene('level3');
 setL3Alarm(false);
-say('我进入了下一节车厢。');
+gameState.armarioOpen=false;
+document.getElementById('armario').classList.remove('opened','hiding');
+say('我跨进第 8 节车厢，身后的门轻轻合上了。');
 // 保险:关闭躲藏/开柜弹窗(防止跳关时残留遮罩)
 var _h = document.getElementById('armarioHideOverlay'); if(_h) _h.classList.remove('active');
 var _o = document.getElementById('armarioOpenModal'); if(_o) _o.classList.remove('active');
@@ -7580,9 +7716,8 @@ captureDebateStepIndex = 0;
 pendingCaptureFailure = null;
 gameState.inArmario = false;
 // [v19 新增] 重置第三关广播躲藏状态
-if(gameState._l3BroadcastTimer){ clearTimeout(gameState._l3BroadcastTimer); gameState._l3BroadcastTimer=null; }
-if(gameState._l3PreSearchTimer){ clearTimeout(gameState._l3PreSearchTimer); gameState._l3PreSearchTimer=null; }
-if(gameState._l3HidingTimer){ clearTimeout(gameState._l3HidingTimer); gameState._l3HidingTimer=null; }
+clearL3Clock();
+stopL3Cues();
 gameState.l3BroadcastTriggered = false;
 gameState.l3BroadcastStage = 0;
 gameState.l3SearchStarted = false;
@@ -7635,7 +7770,7 @@ return;
 // 搜查广播真正响起后，士兵才会进入走廊。
 if(gameState.l3SearchStarted && !gameState.l3BroadcastResolved){
 gameState.l3BroadcastResolved = true;
-if(gameState._l3BroadcastTimer){ clearTimeout(gameState._l3BroadcastTimer); gameState._l3BroadcastTimer=null; }
+clearL3Clock();
 say('我推开出口门。\n\n门外——\n\n不是月台。\n\n是皮靴。\n\n是枪口。');
 routeCaptureFailure('l3', 'door');
 return;
@@ -8078,12 +8213,14 @@ if(!l4HasClearPassageLight()){
 say('广场右侧完全沉在黑暗里。\n\n墙后像是还有一段路，可这点光照不清脚下，也看不见那里藏着什么。\n\n我得先把前方照清楚，才敢过去。');
 return;
 }
-sayWithContinue('圆形光斑沿着墙脚向右移去。\n\n砖缝和地面边缘逐段显现。墙后几米处还有一条狭窄的后勤通道，尽头是一扇供清洁人员出入的小门。路上没有德国士兵。', function(){
+sayWithContinue('圆形光斑沿着墙脚向右移去。\n\n砖缝和地面边缘逐段显现。墙后几米处还有一条狭窄的后勤通道，尽头是一扇供清洁人员出入的小门。路上没有德国士兵。', enterPassage);
+function enterPassage(){
+if(gameLoader && gameLoader.need(4,['service'],enterPassage)) return;
 gameState.l4Area = 'service';
 gameState.l4ServiceRouteSeen = true;
 refreshL4SceneObjects();
 say('我贴着墙走进通道。\n\n距离近了，凸透镜的光斑白得刺眼，能看见的范围却很窄。这里也许更适合把光铺开的凹透镜。\n\n光落下的地方，不只有垃圾。');
-});
+}
 }
 
 function l4ReturnToArrivalArea(){
@@ -8164,12 +8301,14 @@ say('我再次踏下车梯。广场仍旧沉在黑暗里。');
 
 function returnToLevel3FromSquare(){
 if(gameState.level !== 4) return;
-if(gameLoader && !gameLoader.ready(3)) return withLevelArt(3,returnToLevel3FromSquare);
+if(gameLoader && gameLoader.need(3,['car8','car8-open'],returnToLevel3FromSquare)) return;
 gameState.l4LampResumeOnReturn = gameState.l4LampMode;
 gameState.l4LampMode = false;
 updateL4VisualState();
 gameState.level = 3;
 setActiveScene('level3');
+updateL3ExitDoor();
+document.getElementById('armario').classList.toggle('opened', gameState.armarioOpen);
 var l3 = document.getElementById('level3Elements');
 if(l3) l3.style.display = 'block';
 var title = document.getElementById('levelTitle');
@@ -8180,7 +8319,7 @@ say('我握住火车门旁冰凉的扶手，踩上车梯。\n\n广场的黑暗�
 var l3CabinetView = 'drawers';
 
 function checkL3LifeCabinet(){
-if(gameState.level !== 3) return;
+if(gameState.level !== 3 || keyInteract('生活用品柜')) return;
 l3CabinetView = 'drawers';
 renderL3LifeCabinet();
 openPanelOverlay('l3LifeCabinetModal');
@@ -8284,6 +8423,10 @@ else say('我从第二个抽屉底部抽出文件袋。\n\n目的地被墨水涂
 function checkArmario(){
 if(keyInteract('军衣柜')) return;
 if(gameState.armarioOpen){
+if(gameState.l3HidingSafe){
+  say('军官大衣的下摆还在轻轻晃动。我拂掉袖口上的木屑。');
+  return;
+}
 if(gameState.l3BroadcastStage < 2) return;
 openArmarioOpenModal();
 return;
@@ -8297,6 +8440,8 @@ if(gameState.armarioOpen){
 say('军衣柜已经打开了。');
 return;
 }
+// 两幅近景都准备好才启动搜查，避免网络等待消耗躲藏时间。
+if(gameLoader && gameLoader.need(3,['car8-open','wardrobe'],useArmarioKey)) return;
 gameState.armarioOpen = true;
 var armario = document.getElementById('armario');
 if(armario) armario.classList.add('opened');
@@ -8356,6 +8501,7 @@ showL3StoryBeat('第 8 节车厢 · 军衣柜', '钥匙插进锁孔。\n\n咔哒
 function l3BroadcastStage2(){
 if(gameState.l3BroadcastResolved) return;
 gameState.l3BroadcastStage = 2;
+playL3Cue('brake');
 if(gameState.inArmario){
 setArmarioThreat('列车正在减速');
 showArmarioHidingBeat('<span class="armario-sight">柜门外的铁轨声逐渐稀疏。挂在身旁的军官大衣轻轻晃了一下，又垂了回去。</span>' +
@@ -8369,17 +8515,50 @@ scheduleL3SearchBroadcast();
 });
 }
 
+// 两段世界时间互斥。只累计玩家实际能看见、能操作第 8 节的时间。
+var l3Clock = null;
+function l3Now(){return typeof performance==='undefined' ? Date.now() : performance.now();}
+function clearL3Clock(){
+  if(l3Clock) clearTimeout(l3Clock.timer);
+  l3Clock=null;
+}
+function pauseL3Clock(){
+  if(!l3Clock || l3Clock.timer===null) return;
+  clearTimeout(l3Clock.timer);
+  l3Clock.remaining=Math.max(0,l3Clock.remaining-(l3Now()-l3Clock.start));
+  l3Clock.timer=null;
+}
+function syncL3Clock(){
+  const clock=l3Clock;
+  if(!clock) return;
+  if(gameState.level!==3 || document.hidden ||
+     document.querySelector('#assetGate:not([hidden]),#levelTransition.active,#mobileOrientationGate.active,.knowledge-overlay.active,#l3LifeCabinetModal.active,#craftingModal.active,#opticalLampModal.active')){
+    pauseL3Clock();
+    return;
+  }
+  if(clock.timer!==null) return;
+  clock.start=l3Now();
+  clock.timer=setTimeout(function(){
+    if(l3Clock!==clock) return;
+    if(document.hidden){pauseL3Clock();return;}
+    clearL3Clock();
+    if(gameState.level===3 && !gameState.l3BroadcastResolved) clock.done();
+  },clock.remaining);
+}
+function startL3Clock(ms,done){
+  clearL3Clock();
+  l3Clock={remaining:ms,timer:null,done};
+  syncL3Clock();
+}
 function scheduleL3SearchBroadcast(){
-if(gameState._l3PreSearchTimer || gameState.l3SearchStarted || gameState.l3BroadcastResolved) return;
-gameState._l3PreSearchTimer = setTimeout(function(){
-gameState._l3PreSearchTimer = null;
-if(gameState.level === 3) l3BroadcastStage3();
-}, 6500);
+  if(!l3Clock && !gameState.l3SearchStarted && !gameState.l3BroadcastResolved)
+    startL3Clock(6500,l3BroadcastStage3);
 }
 
 function beginL3Search(){
 if(gameState.l3BroadcastResolved || gameState.l3SearchStarted) return false;
-if(gameState._l3PreSearchTimer){ clearTimeout(gameState._l3PreSearchTimer); gameState._l3PreSearchTimer = null; }
+clearL3Clock();
+playL3Cue('radio');
 gameState.l3SearchStarted = true;
 gameState.l3BroadcastStage = 3;
 setL3Alarm(true);
@@ -8412,45 +8591,44 @@ if(slit) slit.classList.toggle('alarm-on', !!active);
 }
 
 function showL3BroadcastInArmario(){
-beginL3Search();
 gameState.l3WardrobeBroadcastShown = true;
 setArmarioThreat('广播正在车厢里回响');
-showArmarioHidingBeat('<span class="armario-sight">柜门外的喇叭迸出电流杂音。红光从门缝里扫过。</span>' +
-'<span class="soldier-voice">🔊 “搜查组注意：第 1 至第 8 节逐节检查。完成后到第 8 节出口集合下车。”\n“第 9、第 10 节为特别关押区，里面有专门的看守负责，不用检查。”</span>' +
-'<span class="armario-thought">他们很快就会走到我面前。</span>');
-var continueBtn = document.getElementById('continueArmarioBtn');
-if(continueBtn){ continueBtn.style.display = ''; setTimeout(function(){ continueBtn.focus(); }, 0); }
-var feedback = document.getElementById('armarioActionFeedback');
-if(feedback) feedback.textContent = '广播的尾音还没散去，远处传来皮靴声。';
+showArmarioHidingBeat('<span class="soldier-voice">“一至八节，逐节搜查。查完到第八节集合下车。”<br>“九、十节是特别关押区，有专门的看守负责，不用检查。”</span>' +
+'<span class="armario-thought">第八节。最后，他们都会到我这里来。</span>');
 }
 
 // 阶段 3：广播真正响起；从这一刻开始锁门并启用走廊被捕判定。
 function l3BroadcastStage3(){
 if(gameState.l3BroadcastResolved) return;
 if(gameState.inArmario){
-showL3BroadcastInArmario();
-return;
+  if(!beginL3Search()) return;
+  // 声光按时到达，刚入柜的独白仍由玩家翻页。
+  setArmarioThreat('广播响起');
+  document.getElementById('armarioActionFeedback').textContent='喇叭响了。红光从门缝里扫过。';
+  document.getElementById('continueArmarioBtn').style.display='';
+  return;
 }
 closeArmarioOpenModal();
 if(document.getElementById('l3LifeCabinetModal').classList.contains('active')) closeL3LifeCabinet();
 if(document.getElementById('backpackOverlay').classList.contains('active')) closeBackpack();
 beginL3Search();
-showL3StoryBeat('第 8 节车厢 · 广播', '🔊 <strong>搜查组注意：第 1 至第 8 节逐节检查。完成后到第 8 节出口集合下车。</strong>\n\n第 9、第 10 节为特别关押区，里面有专门的看守负责，不用检查。\n\n<em>广播员的声音穿过铁皮。</em>', function(){ l3BroadcastStage4(); });
+showL3StoryBeat('第 8 节车厢 · 广播', '🔊 <strong>搜查组注意：一至八节，逐节搜查。查完到第八节集合下车。</strong>\n\n九、十节是特别关押区，有专门的看守负责，不用检查。\n\n<em>广播员的声音穿过铁皮。</em>', function(){ l3BroadcastStage4(); });
 }
 
 // 阶段 4：玩家读完广播后，才开始六秒躲藏决策。
 function l3BroadcastStage4(){
 if(gameState.inArmario || gameState.l3BroadcastResolved) return;
 gameState.l3BroadcastStage = 4;
+playL3Cue('near');
 say('皮靴声从前方车厢传来。\n\n一节，又一节。\n\n正在向这里逼近。');
 var armario = document.getElementById('armario');
 if(armario) setTimeout(function(){ armario.focus(); }, 0);
-gameState._l3BroadcastTimer = setTimeout(function(){
+startL3Clock(6000,function(){
 if(gameState.inArmario) return;
 if(gameState.l3BroadcastResolved) return;
 gameState.l3BroadcastResolved = true;
 failL3BroadcastTimeout();
-}, 6000);
+});
 }
 // [v19 新增] 超时未躲·被捕
 function failL3BroadcastTimeout(){
@@ -8469,7 +8647,7 @@ routeCaptureFailure('l3', 'breath');
 
 // ===== [v17 新增] 军衣柜·躲藏 =====
 function openArmarioOpenModal(){
-if(gameState.l3BroadcastStage < 2) return;
+if(gameState.l3BroadcastStage < 2 || gameState.l3HidingSafe) return;
 var modal = document.getElementById('armarioOpenModal');
 if(modal) modal.classList.add('active');
 }
@@ -8489,8 +8667,8 @@ var descriptions = [
 '一名士兵带着步枪停在衣柜前',
 '士兵的黑手套伸向柜门把手',
 '枪托撞上柜门，士兵仍在门外',
-'士兵的身影向出口方向远去',
-'门缝外只剩空车厢和摇晃的灯'
+'两道人影掠过，门缝里又露出车厢灯',
+'最后一名士兵离开，门缝外只剩空车厢和摇晃的灯'
 ];
 slit.dataset.phase = String(phase);
 slit.classList.remove('heard');
@@ -8523,13 +8701,15 @@ return true;
 }
 
 function steadyBreathInArmario(){
-if(!gameState.inArmario || gameState.l3BreathSteady) return;
+if(!gameState.inArmario || gameState.l3BreathSteady || ![3,4].includes(gameState.l3HidePhase)) return;
 gameState.l3BreathSteady = true;
+playL3Cue('still');
 var btn = document.getElementById('steadyBreathBtn');
 if(btn){ btn.textContent = '呼吸已经压低'; btn.classList.add('armario-breath-steady'); btn.disabled = true; }
 var feedback = document.getElementById('armarioActionFeedback');
 if(feedback) feedback.textContent = gameState.l3BreathWarned ? '我咬住袖口。柜门外，那只手没有再动。' : '我咬住袖口，把呼吸压低。';
-if(gameState.l3HidePhase === 4 && !gameState.l3BreathWarned) renderArmarioHidingPhase();
+if(gameState.l3HidePhase===4 && !gameState.l3BreathWarned) renderArmarioHidingPhase();
+if(gameState.l3BreathWarned) setArmarioThreat('我压住呼吸，门外的人还在听');
 }
 
 function listenAtArmarioDoor(){
@@ -8537,16 +8717,28 @@ if(!gameState.inArmario) return;
 var feedback = document.getElementById('armarioActionFeedback');
 if(!feedback) return;
 var phase = gameState.l3HidePhase || 0;
-if(phase === 0 && gameState.l3WardrobeBroadcastShown) feedback.textContent = '广播的尾音正在散去。远处已经传来皮靴踏过地板的声音。';
-else if(phase === 0 && gameState.l3BroadcastStage === 2) feedback.textContent = '铁轨接缝的声音正在变慢。列车仍在减速。';
-else if(phase === 0) feedback.textContent = '柜门刚刚合上。大衣布料还贴在耳边轻轻摩擦。';
-else if(phase === 1) feedback.textContent = '至少三双皮靴正在接近。枪带和金属扣彼此碰撞。';
-else if(phase === 2) feedback.textContent = '三双皮靴已经进入车厢，正在分散搜查。';
-else if(phase <= 4 && gameState.l3BreathWarned) feedback.textContent = '门外没有脚步声。他正在侧耳听柜里的动静。';
-else if(phase <= 4) feedback.textContent = '有一个人就站在柜门前。能听见他衣料摩擦的声音。';
-else if(phase === 5) feedback.textContent = '枪托还贴着柜门。金属把手发出很轻的摩擦声。';
-else if(phase === 6) feedback.textContent = '脚步正在远去，走廊里还留着皮靴的回声。';
-else feedback.textContent = '只剩铁轨声和晃动的衣架。外面已经空了。';
+if(phase===0){
+  feedback.textContent=gameState.l3SearchStarted
+    ? (gameState.l3WardrobeBroadcastShown ? '我听见远处传来杂乱的脚步声。' : '我贴紧门板，喇叭里的声音清楚了些。')
+    : '轮子碾过铁轨接缝，间隔越来越长。';
+}else if(phase===1){
+  feedback.textContent='我数出三种不同的步子。有一双靴子拖着地。';
+  playL3Cue('near');
+}else if(phase===2){
+  feedback.textContent='两个人往前走。拖着脚的那个，越走越近。';
+}else if(phase<=4){
+  feedback.textContent=gameState.l3BreathWarned
+    ? '我听见他也屏住了呼吸。'
+    : '钥匙碰了一下门板。他就站在我面前。';
+}else if(phase===5){
+  feedback.textContent='我听见木板在响。枪托还抵着门。';
+}else if(phase===6){
+  feedback.textContent='两双脚步远了。门边，枪带的金属扣又碰了一下。';
+  playL3Cue('away');
+}else{
+  feedback.textContent='我只听见风，还有两只衣架轻轻碰在一起。';
+  playL3Cue('wind');
+}
 }
 
 function closeArmarioHidingView(){
@@ -8560,6 +8752,7 @@ if(fightBtn) fightBtn.style.display = 'none';
 }
 
 function hideInArmario(){
+if(gameState.level!==3 || gameState.inArmario || gameState.l3HidingSafe || gameState.l3BroadcastResolved) return;
 gameState.inArmario = true;
 gameState.l3HidePhase = 0;
 gameState.l3HidingSafe = false;
@@ -8570,7 +8763,7 @@ gameState.l3BraveEffectShown = false;
 gameState.l3FightPrepared = false;
 gameState.l3WardrobeBroadcastShown = gameState.l3SearchStarted;
 // 躲进柜子后，搜查叙事交由玩家点击推进，不再使用定时切换。
-if(gameState._l3BroadcastTimer){ clearTimeout(gameState._l3BroadcastTimer); gameState._l3BroadcastTimer = null; }
+if(gameState.l3SearchStarted) clearL3Clock();
 closeArmarioOpenModal();
 var armario = document.getElementById('armario');
 if(armario){ armario.classList.remove('opened'); armario.classList.add('hiding'); }
@@ -8583,9 +8776,9 @@ var _continueBtn = document.getElementById('continueArmarioBtn');
 if(_continueBtn) _continueBtn.style.display = gameState.l3SearchStarted ? '' : 'none';
 var _breathBtn = document.getElementById('steadyBreathBtn');
 if(_breathBtn){
-_breathBtn.disabled = hasBraveSoul;
+_breathBtn.disabled = true;
 _breathBtn.classList.toggle('armario-breath-steady', hasBraveSoul);
-_breathBtn.textContent = hasBraveSoul ? '呼吸平稳' : '压低呼吸';
+_breathBtn.textContent = '呼吸平稳';
 }
 var _fightBtn = document.getElementById('armarioFightBtn');
 if(_fightBtn){ _fightBtn.style.display = 'none'; _fightBtn.textContent = '🗡️ 握紧带血的刺刀'; }
@@ -8605,11 +8798,16 @@ var phase = gameState.l3HidePhase || 0;
 var hasBraveSoul = gameState.unlockedPersonalities.indexOf('brave_soul') !== -1;
 var text = '';
 setArmarioSlitPhase(phase);
+var breathBtn=document.getElementById('steadyBreathBtn');
+var breathRisk=!gameState.l3BreathSteady && (phase===3 || phase===4);
+breathBtn.disabled=!breathRisk;
+breathBtn.textContent=breathRisk?'压低呼吸':(gameState.l3BreathSteady && !hasBraveSoul && phase<7?'呼吸已经压低':'呼吸平稳');
 if(phase === 0){
 text = '<span class="armario-sight">我拨开军官大衣，侧身钻进柜里，把双脚收进木框。</span>' +
 '<span class="armario-thought">柜门贴近鼻尖。外面的灯，只剩一道细缝。</span>';
 } else if(phase === 1){
 setArmarioThreat('皮靴声正在接近');
+playL3Cue('near');
 text = '<span class="armario-sight">红色警戒光一明一暗。门缝深处，皮靴的影子正在变大。</span>' +
 (hasBraveSoul
 ? '<span class="armario-thought">我听着脚步，尽量辨清他们有几个人。</span>'
@@ -8617,40 +8815,49 @@ text = '<span class="armario-sight">红色警戒光一明一暗。门缝深处�
 } else if(phase === 2){
 text = '<span class="armario-sight">三双皮靴依次掠过门缝，金属扣在暗黄灯下闪了一下。</span>' +
 '<span class="soldier-voice">“第八节，最后一节。”\n“外面等着交接，快些。”</span>' +
-'<span class="armario-thought">三个人。我把背紧贴柜板。</span>';
+'<span class="armario-thought">'+(gameState.soldierDead
+? '指尖碰到刺刀柄。上面的血已经干了。'
+: '我想起隔壁那个年轻人。希望他还睡着。')+'</span>';
 } else if(phase === 3){
 setArmarioThreat('一名士兵停在柜门前');
+if(!hasBraveSoul) playL3Cue('pulse');
 text = '<span class="armario-sight">一双皮靴停下。步枪的枪管从缝前慢慢划过。</span>' +
 (hasBraveSoul
 ? '<span class="armario-thought">我没有闭眼。门前只有一个人。</span>'
-: '<span class="fear-thought">我仿佛看见自己被拖出去，脸贴上冰冷的地板。</span>');
+: '<span class="fear-thought">我越想让自己安静，喘得越急。</span>');
 } else if(phase === 4){
+setArmarioThreat('黑手套伸向柜门');
 var braveTriggered = triggerArmarioBraveSoul();
+if(!gameState.l3BreathSteady) playL3Cue('pulse');
 text = '<span class="armario-sight">黑手套伸向柜门把手。'+(gameState.l3BreathSteady ? '大衣衣摆擦过我的脸，柜里没有别的声响。' : '我的呼吸在狭窄的柜里响得出奇。')+'</span>' +
 (braveTriggered
 ? '<span class="armario-thought">我盯着那只手，没有移开目光。</span>'
 : '<span class="fear-thought">只要那只手握住把手，我就再也藏不住了。</span>');
 } else if(phase === 5){
+playL3Cue('knock');
+setArmarioThreat('枪托敲在柜门上');
 text = '<span class="armario-sight"><strong style="color:#d88a79">咚。</strong> 枪托敲在柜门上，木屑从缝边落下。我没有发出声音。</span>' +
 '<span class="soldier-voice">远处有人喊：“列车停了！八号车厢，集合！”</span>' +
 (hasBraveSoul ? '<span class="armario-thought">我身体一震，却仍盯着门缝，等那只手离开。</span>' : '<span class="fear-thought">我咬紧袖口。那只手还停在门外。</span>');
 } else if(phase === 6){
+playL3Cue('away');
 setArmarioThreat('脚步正在远去', 'receding');
-text = '<span class="armario-sight">黑手套终于离开门板。几道人影从窄缝前依次移向出口。</span>' +
-'<span class="armario-thought">我没有立刻动。最后一双皮靴还在车厢里。</span>';
+text = '<span class="armario-sight">黑手套缩了回去。人影掠过，门缝里又露出了那盏灯。</span>' +
+'<span class="armario-thought">都走了？我松了松攥着大衣的手。</span>';
 } else {
 gameState.l3HidingSafe = true;
 gameState.l3HidePhase = 7;
+playL3Cue('wind');
 setL3Alarm(false);
 setArmarioThreat('车厢外已经安静', 'safe');
-text = '<span class="armario-sight">门缝外终于空了。车厢灯还在轻轻摇晃。</span>' +
-'<span class="armario-thought">我又等了几次呼吸。没有人回来。</span>';
+text = '<span class="armario-sight">最后一双皮靴踏下车梯。冷风钻进来，吹动了衣摆。</span>' +
+'<span class="armario-thought">我又等了几次呼吸。没人回来。</span>';
 var _continueBtn = document.getElementById('continueArmarioBtn');
 if(_continueBtn) _continueBtn.style.display = 'none';
 var _leaveBtn = document.getElementById('leaveArmarioBtn');
 if(_leaveBtn){ _leaveBtn.classList.add('safe'); _leaveBtn.textContent = '出去'; setTimeout(function(){ _leaveBtn.focus(); }, 0); }
 var _feedback = document.getElementById('armarioActionFeedback');
-if(_feedback) _feedback.textContent = '铁轨声之外，车厢里什么也听不见。';
+if(_feedback) _feedback.textContent = '';
 }
 showArmarioHidingBeat(text);
 updateArmarioFightAction();
@@ -8659,7 +8866,7 @@ updateArmarioFightAction();
 function canArmarioFight(){
 var phase = gameState.l3HidePhase || 0;
 return !!(gameState.inArmario && gameState.l3SearchStarted && !gameState.l3BroadcastResolved &&
-gameState.unlockedPersonalities.indexOf('any_cost') !== -1 && hasBackpackItem('dagger') &&
+gameState.soldierDead && gameState.unlockedPersonalities.indexOf('any_cost') !== -1 && hasBackpackItem('dagger') &&
 (phase === 4 || phase === 5));
 }
 
@@ -8688,6 +8895,7 @@ return;
 gameState.l3BroadcastResolved = true;
 gameState.l3FightPrepared = false;
 setL3Alarm(false);
+stopL3Cues();
 closeArmarioHidingView();
 showL3StoryBeat('第 8 节车厢 · 柜门前', '我用肩膀猛地撞开柜门。\n\n最靠近的士兵来不及抬枪。刺刀送进他的胸口，他向后倒下。\n\n<strong>车厢里还有两个人。</strong>\n\n两只枪口同时转向了我。', function(){
 routeCaptureFailure('l3', 'fight');
@@ -8698,6 +8906,11 @@ function advanceArmarioHiding(){
 if(!gameState.inArmario || gameState.l3HidingSafe) return;
 // 提前躲藏时广播会自然响起；阅读不推进真实的列车时间。
 if(!gameState.l3SearchStarted) return;
+if(!gameState.l3WardrobeBroadcastShown){
+  document.getElementById('armarioActionFeedback').textContent='';
+  showL3BroadcastInArmario();
+  return;
+}
 // 只保留当前镜头的动作反馈，避免“远处传来皮靴声”留到士兵近身后。
 var feedback = document.getElementById('armarioActionFeedback');
 if(feedback) feedback.textContent = '';
@@ -8735,7 +8948,7 @@ closeArmarioHidingView();
 if(gameState.l3SearchStarted && gameState.l3BroadcastResolved && gameState.l3HidingSafe){
 gameState.l3ExitDoorOpen = true;
 updateL3ExitDoor();
-say('我从柜子里出来。\n\n车厢空了。灯还在晃。\n\n出口的车厢门被他们遗留成半开，冷风正从那里灌进来。');
+say('我从柜里出来。车已经停了。\n\n士兵下车时没把门关严，雪花落在门槛上。');
 } else if(gameState.l3BroadcastTriggered && !gameState.l3SearchStarted){
 // 广播仍按列车到站的节奏响起，不由“出去”动作直接触发。
 say('我从军衣柜里出来。车轮声仍在减慢。');
@@ -8757,14 +8970,16 @@ function startGameLoading(){
   const standalone=!!window.__standaloneTracks;
   const online=!standalone && /^https?:$/.test(location.protocol);
   const diagram=circuitImageURL;
+  // 发布时按图片内容填充版本。开发目录可直接换图，沿用浏览器的常规缓存规则。
+  const imageRevisions = {};
   const paths=new Map(), variables=new Map(), loaded=new Map(), pending=new Map(), transfers=new Map();
   const sceneURL=/url\(\s*["']?(scenes\/([^"'/)]+?)\.(?:png|webp))["']?\s*\)/gi;
   const byLevel=[
     ['hall','lecture'],
-    ['ui-materials','carriage10','car10-bench'],
-    ['car9','car9-after','car9-searched','capture-buzzer','diagram','ui-materials','ui-essentials','ui-portraits','ui-outfits'],
-    ['car8','car8-open','car8-drawers','wardrobe','capture-door','capture-timeout','capture-early','capture-breath','capture-fight','ui-materials','ui-essentials','ui-portraits','ui-outfits','ui-optics'],
-    ['square','square-items','square-searched','lantern','service','service-searched','capture-coat','capture-leather','ui-materials','ui-essentials','ui-portraits','ui-outfits','ui-optics']
+    ['carriage10','car10-bench','ui-materials'],
+    ['car9','diagram','car9-after','car9-searched','capture-buzzer','ui-materials','ui-essentials','ui-portraits','ui-outfits'],
+    ['car8','car8-open','wardrobe','car8-drawers','capture-door','capture-timeout','capture-early','capture-breath','capture-fight','ui-materials','ui-essentials','ui-portraits','ui-outfits','ui-optics'],
+    ['square','lantern','square-items','square-searched','service','service-searched','capture-coat','capture-leather','ui-materials','ui-essentials','ui-portraits','ui-outfits','ui-optics']
   ];
   const chapters=['序章','第一关','第二关','第三关','第四关'];
   let foreground=null,progressFrame=0;
@@ -8773,18 +8988,46 @@ function startGameLoading(){
       paths.set(name,file);
       const variable='--art-'+name;
       variables.set(file,variable);
-      return 'var('+variable+',none)';
+      const fallback=name.startsWith('capture-')
+        ? 'var(--art-'+(name==='capture-buzzer'?'car9':['capture-coat','capture-leather'].includes(name)?'service':'car8')+',none)'
+        : name==='ui-materials' ? 'linear-gradient(#563822,#261710)'
+        : name==='ui-portraits' || name==='lantern' || name==='menu' ? 'var(--'+name+'-preview)' : 'none';
+      return 'var('+variable+','+fallback+')';
     });
     paths.set('diagram',diagram);
   }
-  const groups=byLevel.map(names=>standalone?[]:names.map(name=>{
-    if(!paths.has(name)) throw new Error('缺少关卡图片引用 '+name);
-    return paths.get(name);
-  }));
-  function ready(level){return groups[level].every(file=>loaded.has(file));}
+  // 先展示当前镜头。教室在读走廊时补，UI 图集和被捕插画只影响细节。
+  function pick(...names){
+    return standalone?[]:names.map(name=>{
+      const file=paths.get(name);
+      if(!file) throw new Error('缺少关卡图片引用 '+name);
+      return file;
+    });
+  }
+  const groups=byLevel.map(names=>pick(...names));
+  const opening=pick('hall');
+  // 每一幕只等玩家眼前的布景。需要换景的动作单独确认素材就绪。
+  const essential=[groups[0],pick('carriage10'),pick('car9'),pick('car8'),pick('square')];
+  const extras=groups.map((files,n)=>{
+    const later=files.filter(file=>!essential[n].includes(file));
+    return later.filter(f=>!f.startsWith('scenes/capture-')).concat(later.filter(f=>f.startsWith('scenes/capture-')));
+  });
+  const complete=files=>files.every(file=>loaded.has(file));
+  function ready(level){return complete(essential[level]);}
+  function need(level,names,enter){
+    const files=pick(...names);
+    if(complete(files)) return false;
+    visit(level,enter,files);
+    return true;
+  }
+  const detailed=level=>complete(groups[level]);
+  function capture(shot){
+    const file=paths.get('capture-'+shot);
+    if(file && !loaded.has(file)) request(file);
+  }
   function progress(){
     if(!foreground) return;
-    const files=groups[foreground.level];
+    const files=foreground.files;
     let amount=0,count=0;
     for(const file of files){
       if(loaded.has(file)){count++;amount++;continue;}
@@ -8817,17 +9060,19 @@ function startGameLoading(){
     });
   }
   // 超时按连续没有收到数据的时间计算，慢速下载只要仍在前进就不会被打断。
-  async function download(file,reload,audio){
+  async function download(file,reload){
     const request=new AbortController();
     let timer;
     function heartbeat(){
       clearTimeout(timer);
-      timer=setTimeout(()=>request.abort(),25000);
+      timer=setTimeout(()=>request.abort(),9000);
     }
     try{
       heartbeat();
-      const response=await fetch(file,{signal:request.signal,cache:reload?'reload':'default',
-        priority:audio?'low':(file===paths.get('menu') || foreground?'high':'low')});
+      const revision=imageRevisions[file];
+      const url=revision?file+'?v='+revision:file;
+      const response=await fetch(url,{signal:request.signal,cache:reload?'reload':revision?'force-cache':'default',
+        priority:file===paths.get('menu') || foreground?.files.includes(file)?'high':'low'});
       if(response.status!==200) throw new Error('HTTP '+response.status);
       const type=(response.headers.get('content-type')||'').split(';')[0];
       if(type.startsWith('text/')) throw new Error('返回的是文本页面');
@@ -8842,18 +9087,13 @@ function startGameLoading(){
           if(chunk.done) break;
           parts.push(chunk.value);
           transfer.bytes+=chunk.value.byteLength;
-          if(foreground && !audio && !progressFrame) progressFrame=requestAnimationFrame(()=>{progressFrame=0;progress();});
+          if(foreground && !progressFrame) progressFrame=requestAnimationFrame(()=>{progressFrame=0;progress();});
           heartbeat();
         }
-        blob=new Blob(parts,{type:audio?'audio/mpeg':type});
+        blob=new Blob(parts,{type});
       }else blob=await response.blob();
       if(!blob.size || (size && !response.headers.has('content-encoding') && blob.size!==size))
         throw new Error('文件不完整');
-      if(audio){
-        const b=new Uint8Array(await blob.slice(0,3).arrayBuffer());
-        if(!((b[0]===73 && b[1]===68 && b[2]===51) || (b[0]===255 && (b[1]&224)===224)))
-          throw new Error('音乐文件无法读取');
-      }
       return URL.createObjectURL(blob);
     }finally{
       clearTimeout(timer);
@@ -8861,68 +9101,105 @@ function startGameLoading(){
     }
   }
   // 并发请求共用一个任务，背景加载与前台切关不会重复下载同一个文件。
-  async function prepare(file,audio,manual){
+  async function prepare(file,manual){
     for(let attempt=0;attempt<3;attempt++){
       let url;
       try{
-        url=online?await download(file,manual || attempt>0,audio):file;
-        if(!audio) await verifyPicture(url);
+        url=online?await download(file,manual || attempt>0):file;
+        await verifyPicture(url);
         loaded.set(file,url);
-        if(audio) preparedTracks[file]=url;
-        else if(file===diagram) circuitImageURL=url;
-        else root.style.setProperty(variables.get(file),'url("'+url+'")');
+        if(file===diagram) circuitImageURL=url;
+        else{
+          const variable=variables.get(file);
+          root.style.setProperty(variable,'url("'+url+'")');
+          if(variable.startsWith('--art-ui-')) root.classList.add(variable.slice(6)+'-ready');
+        }
         if(file===paths.get('menu')) root.classList.add('cover-ready');
         progress();
         return true;
       }catch(error){
         if(online && url) URL.revokeObjectURL(url);
-        if(attempt<2) await new Promise(resolve=>setTimeout(resolve,550*(attempt+1)));
+        if(attempt<2) await new Promise(resolve=>setTimeout(resolve,350*(attempt+1)));
         else console.warn('加载失败',file,error.message);
       }
     }
     return false;
   }
-  function request(file,audio=false,manual=false){
+  function request(file,manual=false){
     if(loaded.has(file)) return Promise.resolve(true);
     if(!pending.has(file)){
-      pending.set(file,prepare(file,audio,manual).finally(()=>pending.delete(file)));
+      pending.set(file,prepare(file,manual).finally(()=>pending.delete(file)));
     }
     return pending.get(file);
   }
-  let localTrainAudio=null;
+  // 每首曲子保留自己的缓冲，网络上可以边收边播。切歌时只有当前播放器能发声。
   function music(track){
-    if(preparedTracks[track] || pending.has(track)) return;
-    // 双击本地文件时，菜单曲由播放器加载，另行预载列车曲。
-    if(!online && !standalone && track===sceneTracks.train && !localTrainAudio){
-      localTrainAudio=new Audio();
-      localTrainAudio.preload='auto';
-      localTrainAudio.src=track;
+    let player=musicPlayers.get(track);
+    const current=get('bgmAudio');
+    if(!player){
+      player=musicPlayers.size===0 ? current : new Audio();
+      player.loop=true;
+      player.preload='auto';
+      player.volume=.35;
+      preparedTracks[track]=preparedTracks[track] || track;
+      if(player.getAttribute('src')!==preparedTracks[track]) player.src=preparedTracks[track];
+      if(player!==current) document.body.appendChild(player);
+      musicPlayers.set(track,player);
+      player.addEventListener('error',()=>{
+        if(track===musicTrack && gameState.bgmOn){ musicBlocked=true;syncMusicButtons(); }
+      });
     }
-    request(track,true).then(ok=>{
-      if(track!==musicTrack || !gameState.bgmOn) return;
-      if(ok) playBGM();
-      else {musicBlocked=true;syncMusicButtons();}
-    });
+    if(track!==musicTrack) return;
+    if(current!==player){
+      current.pause();
+      current.removeAttribute('id');
+      player.id='bgmAudio';
+    }
+    if(gameState.bgmOn) playBGM();
   }
-  async function loadGroup(level,background,manual=false,owner=null){
-    const queue=groups[level].filter(file=>!loaded.has(file));
+  async function loadGroup(files,background,manual=false,owner=null){
+    const queue=files.filter(file=>!loaded.has(file));
     async function worker(){
       while(queue.length){
         const file=queue.shift();
-        while(background && foreground && foreground.level!==level) await foreground.done;
+        while(background && foreground) await foreground.done;
         if(!background && foreground!==owner) return;
-        await request(file,false,manual);
+        await request(file,manual);
       }
     }
     await Promise.all(Array.from({length:background?2:4},worker));
   }
+  // 跨关共用两个补图名额，优先补当前画面的素材。玩家点选新关卡时先让路。
+  const extrasQueue=new Set();
+  let extraWorkers=0;
+  async function fillExtras(){
+    extraWorkers++;
+    try{
+      while(extrasQueue.size){
+        while(foreground) await foreground.done;
+        if(!extrasQueue.size) break;
+        const current=extras[gameState.level]||[];
+        const file=current.find(f=>extrasQueue.has(f)) || extrasQueue.values().next().value;
+        extrasQueue.delete(file);
+        await request(file);
+      }
+    }finally{ extraWorkers--; }
+  }
+  function warmExtras(level){
+    for(const file of extras[level]){
+      if(!loaded.has(file) && !pending.has(file)) extrasQueue.add(file);
+    }
+    while(extrasQueue.size && extraWorkers<2) fillExtras();
+  }
   async function warmStory(){
-    // 先显示序章。其余各关依次准备，单个文件失败不打断正在阅读的玩家。
-    for(let level=1;level<=4;level++){
-      if(!ready(level)) await loadGroup(level,true);
+    for(let level=0;level<=4;level++){
+      if(!ready(level)) await loadGroup(essential[level],true);
+      // 失败镜头下载不阻塞下一节的主场景。
+      if(level>0) warmExtras(level);
     }
   }
   gate.addEventListener('keydown',event=>{
+    event.stopPropagation();
     if(event.key==='Escape' && !cancel.hidden){event.preventDefault();cancel.click();}
     if(event.key==='Tab'){
       const buttons=[retry,cancel].filter(b=>!b.hidden);
@@ -8944,20 +9221,21 @@ function startGameLoading(){
     if(task.fromMenu) gate.style.setProperty('--arrival-photo','var(--menu-photo)');
     else gate.style.removeProperty('--arrival-photo');
     retry.hidden=true;
-    cancel.hidden=!task.fromMenu;
+    cancel.hidden=!task.canCancel;
     get('assetTitle').textContent=chapters[task.level];
     status('正在加载画面');
     progress();
     gate.hidden=false;
+    pauseL3Clock();
     menu.inert=true;
     get('gameContainer').inert=true;
     gate.focus({preventScroll:true});
-    await loadGroup(task.level,false,manual,task);
+    await loadGroup(task.files,false,manual,task);
     if(foreground!==task) return;
     task.running=false;
     progress();
-    if(!ready(task.level)){
-      const missing=groups[task.level].filter(file=>!loaded.has(file));
+    if(!complete(task.files)){
+      const missing=task.files.filter(file=>!loaded.has(file));
       status('画面未载入',(online?'请检查网络后重试。':'请检查游戏文件是否齐全。')+'已加载的内容会保留。');
       retry.textContent='重试（'+missing.length+'）';
       retry.hidden=false;
@@ -8966,11 +9244,13 @@ function startGameLoading(){
     }
     hideGate();
     task.enter();
+    syncL3Clock();
   }
-  function visit(level,enter){
+  function visit(level,enter,details=null){
     if(foreground) return;
-    if(ready(level)) return enter();
-    foreground={level,enter,fromMenu:!menu.hidden,origin:document.activeElement};
+    const files=details || (level===0 && !menu.hidden?opening:essential[level]);
+    if(complete(files)) return enter();
+    foreground={level,enter,files,fromMenu:!menu.hidden,canCancel:!!details || !menu.hidden,origin:document.activeElement};
     foreground.done=new Promise(resolve=>{foreground.finish=resolve;});
     run(foreground);
   }
@@ -9001,7 +9281,7 @@ function startGameLoading(){
       }
     });
   }
-  gameLoader={ready,visit,music};
+  gameLoader={ready,visit,need,music,capture,detailed,warmExtras};
   get('menuStory').onclick=()=>choose(0);
   get('menuLevels').onclick=()=>chapterList(true);
   get('menuBack').onclick=()=>chapterList(false);
@@ -9013,9 +9293,10 @@ function startGameLoading(){
     if(e.key==='Escape' && !get('menuChapters').hidden) chapterList(false);
   });
   cancel.onclick=()=>{
-    if(!foreground || !foreground.fromMenu) return;
+    if(!foreground || !foreground.canCancel) return;
     const origin=foreground.origin;
     hideGate();
+    syncL3Clock();
     if(origin) origin.focus({preventScroll:true});
   };
   retry.onclick=()=>{if(foreground && !foreground.running) run(foreground,true);};
@@ -9023,21 +9304,31 @@ function startGameLoading(){
     if(foreground && !foreground.running) run(foreground,true);
     if(!menu.hidden && !standalone) request(paths.get('menu'));
     if(!preparedTracks[sceneTracks.train]) music(sceneTracks.train);
-    if(gameState.bgmOn && !preparedTracks[musicTrack]) music(musicTrack);
+    if(gameState.bgmOn && (!preparedTracks[musicTrack] || get('bgmAudio').error)) music(musicTrack);
+    if(menu.hidden && gameState.level>0) warmExtras(gameState.level);
   });
   // 浏览器限制有声自动播放时，在下一次真实操作中恢复，保留玩家手动关闭的选择。
   function resumeMusic(event){
     if(event.target.closest && event.target.closest('#menuSound,#bgmBtn')) return;
-    if(gameState.bgmOn && get('bgmAudio').paused && preparedTracks[musicTrack]) playBGM();
+    if(!musicPlayers.has(musicTrack)) return music(musicTrack);
+    if(gameState.bgmOn && get('bgmAudio').paused && !get('bgmAudio').error && preparedTracks[musicTrack]) playBGM();
   }
   document.addEventListener('click',resumeMusic,true);
   document.addEventListener('keydown',resumeMusic,true);
-  if(standalone) root.classList.add('cover-ready');
-  else request(paths.get('menu'));
+  if(standalone) root.classList.add('cover-ready','ui-portraits-ready','ui-outfits-ready','ui-optics-ready','ui-essentials-ready');
   gameState.bgmOn=true;
   syncMusicButtons();
-  setSceneBGM('lecture');
-  music(sceneTracks.train);
+  // 先给封面一个请求窗口。点按时立即解锁声音，慢图也只让音乐等半秒。
+  function startMenuMusic(){
+    if(!musicPlayers.has(sceneTracks.lecture)) music(sceneTracks.lecture);
+  }
+  if(standalone) startMenuMusic();
+  else{
+    const cover=request(paths.get('menu'));
+    const timer=setTimeout(startMenuMusic,500);
+    cover.then(()=>{clearTimeout(timer);startMenuMusic();});
+    setTimeout(()=>{if(!musicPlayers.has(sceneTracks.train)) music(sceneTracks.train);},1400);
+  }
   if(!isReleaseBuild && location.hash==='#car10-preview' &&
     (location.protocol==='file:' || ['127.0.0.1','localhost','[::1]'].includes(location.hostname))) choose(1);
 }
