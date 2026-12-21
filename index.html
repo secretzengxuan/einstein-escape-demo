@@ -7,7 +7,12 @@
 <meta name="theme-color" content="#130d09">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%23130d09'/%3E%3Ctext x='32' y='44' text-anchor='middle' font-size='38' fill='%23c8a83a'%3EE%3C/text%3E%3C/svg%3E">
 <title>爱因斯坦逃脱 · Web Demo</title>
-<link rel="preload" as="fetch" crossorigin="anonymous" href="scenes/menu.webp" fetchpriority="high">
+<template id="menuPreload"><link rel="preload" as="fetch" crossorigin="anonymous" href="scenes/menu.webp?v=919a170797bf7d6d" fetchpriority="high"></template>
+<script>
+if(typeof location!=='undefined' && /^https?:$/.test(location.protocol)){
+  document.head.appendChild(document.getElementById('menuPreload').content);
+}
+</script>
 <style id="gameStyles">
 *{margin:0;padding:0;box-sizing:border-box}
 :root{
@@ -2545,6 +2550,16 @@ html.preparing #infoOverlay .knowledge-panel{background:linear-gradient(126deg,#
   .menu-list{gap:5px}
   #menuChapters{margin-top:6px;gap:4px}
 }
+@media(max-height:365px) and (orientation:landscape){
+  .menu-stack:not(.selecting) .arrival-mark{display:none}
+  .menu-stack:not(.selecting) .menu-caption{margin-bottom:3svh}
+}
+@media(max-height:560px) and (orientation:portrait){
+  .menu-stack{margin-top:15svh;margin-bottom:max(4svh,env(safe-area-inset-bottom))}
+}
+#trialFrame{position:fixed;inset:0;width:100%;height:100%;border:0;z-index:5000;background:#100e0d}
+#assetGate.trial-loading #assetProgress,#assetGate.trial-loading #assetCount{display:none}
+#assetGate.trial-loading .arrival-meta{justify-content:center}
 #assetGate{
   --gold:#e8c283;position:fixed;inset:0;z-index:6000;overflow:auto;display:flex;text-align:center;
   background:radial-gradient(ellipse at 50% 41%,#402b1a66,#110c09d6 62%,#080606 94%),
@@ -2570,6 +2585,7 @@ html.preparing #infoOverlay .knowledge-panel{background:linear-gradient(126deg,#
   .arrival-meta,#assetMessage,.arrival-actions{margin-top:8px}
 }
 </style>
+<script>window.__EINSTEIN_RELEASE__=true;window.__EINSTEIN_ALLOW_DEV_TOOLS__=true;</script>
 </head>
 <body>
 <audio id="bgmAudio" loop preload="none" src="aimili.mp3"></audio>
@@ -2582,6 +2598,7 @@ html.preparing #infoOverlay .knowledge-panel{background:linear-gradient(126deg,#
     <nav class="menu-list" id="menuModes" aria-label="主菜单">
       <button class="menu-choice" id="menuStory"><svg class="line-icon" aria-hidden="true"><use href="#etch-book"/></svg>故事模式</button>
       <button class="menu-choice" id="menuLevels"><svg class="line-icon" aria-hidden="true"><use href="#etch-compass"/></svg>关卡模式</button>
+      <button class="menu-choice" id="menuTrial" title="第一关 · 第一人称" aria-label="测试版，第一关第一人称"><svg class="line-icon" aria-hidden="true"><use href="#etch-eye"/></svg>测试版</button>
       <button class="menu-small" id="menuAuthor" onclick="toggleInfo()"><svg class="line-icon" aria-hidden="true"><use href="#etch-info"/></svg>作者信息</button>
     </nav>
     <nav class="menu-list" id="menuChapters" aria-label="选择关卡" hidden>
@@ -3189,7 +3206,7 @@ html.preparing #infoOverlay .knowledge-panel{background:linear-gradient(126deg,#
 var isReleaseBuild = window.__EINSTEIN_RELEASE__ === true;
 var devToolsEnabled = !isReleaseBuild || window.__EINSTEIN_ALLOW_DEV_TOOLS__ === true;
 
-var circuitImageURL = 'circuit_diagram_v2.jpg';
+var circuitImageURL = 'circuit_diagram_v2.webp';
 var sceneTracks = {lecture:'aimili.mp3', train:'twin.mp3', nightExterior:'chai1.mp3'};
 var preparedTracks = window.__standaloneTracks || Object.create(null);
 var gameLoader = null;
@@ -8971,7 +8988,7 @@ function startGameLoading(){
   const online=!standalone && /^https?:$/.test(location.protocol);
   const diagram=circuitImageURL;
   // 发布时按图片内容填充版本。开发目录可直接换图，沿用浏览器的常规缓存规则。
-  const imageRevisions = {};
+  const imageRevisions = {"circuit_diagram_v2.webp":"36347eb9a12cc6c6","scenes/capture-breath.webp":"74f1a2e86edfb28c","scenes/capture-buzzer.webp":"f8c8d6127ef2831f","scenes/capture-coat.webp":"afd8d4fe15db8ec1","scenes/capture-door.webp":"0b8ed568ccc18f75","scenes/capture-early.webp":"a3faa50dff24a4f7","scenes/capture-fight.webp":"1840639bee8db66b","scenes/capture-leather.webp":"9ca767423562168d","scenes/capture-timeout.webp":"15efff8fe64a9e30","scenes/car10-bench.webp":"868c6c435a0b7f34","scenes/car8-drawers.webp":"ab96662b1e08553c","scenes/car8-open.webp":"8bbcb10174ab4f2e","scenes/car8.webp":"33472ae3973bfd54","scenes/car9-after.webp":"5a68d599c9cf9b56","scenes/car9-searched.webp":"58489bf13179116a","scenes/car9.webp":"5fdd7b6c729ff037","scenes/carriage10.webp":"6bfd37b930974f47","scenes/hall.webp":"aeaf8a0787ca5d83","scenes/lantern.webp":"f832fb414072a5dc","scenes/lecture.webp":"7c4b67eab28dff0a","scenes/menu.webp":"919a170797bf7d6d","scenes/service-searched.webp":"d075149dddfd9a6b","scenes/service.webp":"9fb70dff1e4f5887","scenes/square-items.webp":"c7ccc1ee6f9b4bdd","scenes/square-searched.webp":"29d28c58e2352fca","scenes/square.webp":"4e1491d1af7b9399","scenes/ui-essentials.webp":"11d174fd8e93cfb5","scenes/ui-materials.webp":"8c916b6d4066a6ae","scenes/ui-optics.webp":"ab03cf1d3dcae8e7","scenes/ui-outfits.webp":"16f1e2e10e99ce7a","scenes/ui-portraits.webp":"4fdffbf575cac889","scenes/wardrobe.webp":"b22b173c52e2788d"};
   const paths=new Map(), variables=new Map(), loaded=new Map(), pending=new Map(), transfers=new Map();
   const sceneURL=/url\(\s*["']?(scenes\/([^"'/)]+?)\.(?:png|webp))["']?\s*\)/gi;
   const byLevel=[
@@ -9254,6 +9271,100 @@ function startGameLoading(){
     foreground.done=new Promise(resolve=>{foreground.finish=resolve;});
     run(foreground);
   }
+  // 测试版独立于各关的图片队列。只有选择此模式后，才创建第一人称页面。
+  const trialButton=get('menuTrial');
+  let trial=null;
+  const trialOrigin=/^https?:$/.test(location.protocol)?location.origin:'*';
+  function clearTrialFrame(){
+    clearTimeout(trial.timer);
+    trial.frame.remove();
+    trial=null;
+  }
+  function returnFromTrial(){
+    if(!trial)return;
+    clearTrialFrame();
+    gate.hidden=true;
+    gate.classList.remove('trial-loading');
+    gate.style.removeProperty('--arrival-photo');
+    menu.inert=false;
+    menu.hidden=false;
+    setSceneBGM('lecture');
+    trialButton.focus({preventScroll:true});
+  }
+  function trialError(webgl=false){
+    if(!trial || trial.ready || trial.failed)return;
+    clearTimeout(trial.timer);
+    trial.failed=true;
+    trial.frame.remove();
+    status('车厢未能载入',webgl?'当前设备无法显示 3D 画面，请检查浏览器的图形加速设置。':
+      online?'请检查网络后重试。':'请检查第一人称车厢的文件是否齐全。');
+    retry.hidden=false;
+    retry.focus({preventScroll:true});
+    setSceneBGM('lecture');
+  }
+  function startTrial(){
+    if(foreground || (!trial && menu.hidden))return;
+    if(trial)clearTrialFrame();
+    const frame=document.createElement('iframe');
+    frame.id='trialFrame';
+    frame.name='einstein-trial';
+    frame.title='测试版 · 第十节车厢 · 第一人称';
+    frame.allowFullscreen=true;
+    frame.inert=true;
+    trial={frame,ready:false,failed:false};
+    menu.hidden=menu.inert=true;
+    gate.style.setProperty('--arrival-photo','var(--menu-photo)');
+    gate.classList.add('trial-loading');
+    get('assetTitle').textContent='第一关 · 第一人称';
+    retry.textContent='重新加载';
+    retry.hidden=true;
+    cancel.hidden=false;
+    status('正在加载车厢');
+    gate.hidden=false;
+    gate.focus({preventScroll:true});
+    // 复用总游戏的列车播放器，车厢内部只合成环境音，避免两首音乐重叠。
+    setSceneBGM('train');
+    get('bgmAudio').volume=.115;
+    function timeout(ms){
+      clearTimeout(trial.timer);
+      trial.timer=setTimeout(()=>{if(trial?.frame===frame)trialError()},ms);
+    }
+    timeout(30000);
+    frame.onload=()=>{
+      // 页面丢失或脚本下载不全时，浏览器也可能发出 load，必须等首帧确认。
+      if(trial?.frame===frame&&!trial.ready&&!trial.failed)timeout(1500);
+    };
+    const embedded=get('trialDocument');
+    if(embedded)frame.srcdoc=JSON.parse(embedded.textContent);
+    else frame.src='第一关·第一人称/index.html';
+    document.body.appendChild(frame);
+  }
+  window.addEventListener('message',event=>{
+    if(!trial || trial.failed || event.source!==trial.frame.contentWindow ||
+       (trialOrigin!=='*' && event.origin!==trialOrigin) || event.data?.game!=='einstein-trial')return;
+    const data=event.data;
+    if(data.action==='error'){trialError(data.webgl);return}
+    if(data.action==='ready'&&!trial.ready){
+      clearTimeout(trial.timer);
+      trial.ready=true;
+      gate.hidden=true;
+      trial.frame.inert=false;
+      trial.frame.contentWindow.postMessage({game:'einstein-trial',action:'activate',enabled:gameState.bgmOn},trialOrigin);
+      trial.frame.focus({preventScroll:true});
+      return;
+    }
+    if(!trial.ready)return;
+    if(data.action==='back')returnFromTrial();
+    if(data.action==='restart')startTrial();
+    if(data.action==='sound' && typeof data.enabled==='boolean'){
+      gameState.bgmOn=data.enabled;
+      musicBlocked=false;
+      if(gameState.bgmOn){playBGM();get('bgmAudio').volume=.115;}
+      else {musicRequest++;get('bgmAudio').pause();}
+      syncMusicButtons();
+    }
+  });
+  trialButton.onclick=()=>{if(!trial)startTrial()};
   function chapterList(show){
     get('menuModes').hidden=show;
     get('menuChapters').hidden=!show;
@@ -9293,14 +9404,19 @@ function startGameLoading(){
     if(e.key==='Escape' && !get('menuChapters').hidden) chapterList(false);
   });
   cancel.onclick=()=>{
+    if(trial)return returnFromTrial();
     if(!foreground || !foreground.canCancel) return;
     const origin=foreground.origin;
     hideGate();
     syncL3Clock();
     if(origin) origin.focus({preventScroll:true});
   };
-  retry.onclick=()=>{if(foreground && !foreground.running) run(foreground,true);};
+  retry.onclick=()=>{
+    if(trial?.failed)return startTrial();
+    if(foreground && !foreground.running) run(foreground,true);
+  };
   window.addEventListener('online',()=>{
+    if(trial?.failed)return startTrial();
     if(foreground && !foreground.running) run(foreground,true);
     if(!menu.hidden && !standalone) request(paths.get('menu'));
     if(!preparedTracks[sceneTracks.train]) music(sceneTracks.train);
@@ -9309,7 +9425,7 @@ function startGameLoading(){
   });
   // 浏览器限制有声自动播放时，在下一次真实操作中恢复，保留玩家手动关闭的选择。
   function resumeMusic(event){
-    if(event.target.closest && event.target.closest('#menuSound,#bgmBtn')) return;
+    if(trial || (event.target.closest && event.target.closest('#menuSound,#bgmBtn,#menuTrial'))) return;
     if(!musicPlayers.has(musicTrack)) return music(musicTrack);
     if(gameState.bgmOn && get('bgmAudio').paused && !get('bgmAudio').error && preparedTracks[musicTrack]) playBGM();
   }

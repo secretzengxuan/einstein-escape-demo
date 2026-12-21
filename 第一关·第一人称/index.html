@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="theme-color" content="#110e0b">
+<title>爱因斯坦逃脱 · 第十节车厢</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="carriage.css">
+</head>
+<body>
+<main id="game">
+  <canvas id="view" tabindex="0" aria-label="第十节车厢，拖动环顾，方向键转向，W A S D 移动，E 观察"></canvas>
+  <div id="shade"></div><div id="grain"></div>
+  <header>
+    <div class="mark">
+      <button id="backToMenu" type="button" title="返回主菜单" aria-label="返回主菜单" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m10 5-7 7 7 7M3 12h18"/></svg><span>主菜单</span></button>
+      <svg viewBox="0 0 64 54" width="62" fill="none" stroke="currentColor" stroke-linejoin="round" aria-hidden="true">
+        <path d="M32 1 62 27 32 53 2 27Z M32 5 57 27 32 49 7 27Z" stroke-width=".8"/>
+        <path d="M16 34h32M18 31l4-5h16v5H18M23 26v-6h12v6M25 20v-4h4v4M35 26v-8h9v13h-5M33 17h13M37 20h5v4h-5"/>
+        <circle cx="25" cy="31" r="3" fill="#1d1711"/><circle cx="32" cy="31" r="3" fill="#1d1711"/><circle cx="41" cy="31" r="3" fill="#1d1711"/>
+        <path d="M25 30h7M25 13c5-3 7 3 13-2M24 38h16"/>
+      </svg>
+      <div><h1>第 10 节车厢</h1><small>DEUTSCHE REICHSBAHN</small></div>
+    </div>
+    <nav>
+      <button id="journal" title="知识与物理经验（K）" aria-label="知识与物理经验"><svg viewBox="0 0 24 24"><path d="M12 6Q7 3 2 4v15q6-1 10 2 4-3 10-2V4q-5-1-10 2v15M5 8q2-.3 4 1m-4 3q2-.3 4 1m6-4q2-1.3 4-1m-4 5q2-1.3 4-1"/></svg><span>知识</span><i hidden></i></button>
+      <button id="music" aria-pressed="true" title="声音（M）" aria-label="声音"><svg viewBox="0 0 24 24"><path d="M3 9v6h4l5 4V5L7 9H3Z"/><path class="on" d="M16 8q4 4 0 8m3-11q7 7 0 14"/><path class="off" d="m16 10 5 5m-5 0 5-5"/></svg></button>
+      <button id="expand" title="全屏" aria-label="全屏"><svg viewBox="0 0 24 24"><path d="M4 9V4h5m6 0h5v5m0 6v5h-5M9 20H4v-5"/></svg></button>
+      <button id="help" title="操作与设置（H）" aria-label="操作与设置"><svg viewBox="0 0 24 24"><path d="M4 6h4m4 0h8M4 12h10m4 0h2M4 18h2m4 0h10"/><circle cx="10" cy="6" r="2"/><circle cx="16" cy="12" r="2"/><circle cx="8" cy="18" r="2"/></svg></button>
+    </nav>
+  </header>
+  <div id="aim" aria-hidden="true"></div>
+  <button id="look" hidden></button>
+  <div id="hint" role="status"></div>
+  <div id="controls"><span><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> 移动</span><span>拖动环顾</span><span>点击观察</span></div>
+  <div id="joy" hidden><i></i></div>
+  <div id="message" role="status" hidden></div>
+  <button id="leave" class="return" hidden>退出观察</button>
+  <div id="veil"></div>
+</main>
+<div id="loading"><div class="loader">第 十 节 车 厢</div></div><div id="error"></div>
+<dialog id="modal"><button class="close" aria-label="关闭">×</button><div id="content"></div></dialog>
+<script>
+  // 独立打开时沿用自己的播放器，嵌入总菜单时只传递模式及声音指令。
+  const inTrial=window.parent!==window && window.name==='einstein-trial';
+  const hostOrigin=/^https?:$/.test(location.protocol)?location.origin:'*';
+  function tellMenu(action,detail={}){
+    if(inTrial)parent.postMessage({game:'einstein-trial',action,...detail},hostOrigin);
+  }
+  if(inTrial){
+    document.documentElement.classList.add('in-trial');
+    window.addEventListener('error',()=>{if(!window.ready)tellMenu('error')},true);
+  }
+</script>
+<script src="vendor/build/three.min.js"></script>
+<script src="audio.js"></script>
+<script src="winter.js"></script>
+<script src="relics.js"></script>
+<script src="coach.js"></script>
+<script src="game.js"></script>
+</body>
+</html>

@@ -1,0 +1,561 @@
+/* 第一关 · 独立第一人称试玩。这里的运行状态与原版完全隔离。 */
+(()=>{
+'use strict';
+const $=s=>document.querySelector(s),view=$('#view'),modal=$('#modal'),content=$('#content');
+const pi=Math.PI,clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
+const model=Object.freeze({length:24,width:3,windowWidth:6,treeDistance:30,period:6,
+ get speed(){return this.windowWidth/this.width*this.treeDistance/this.period},
+ get lock(){return String(Math.round(this.speed*3.6*100)).padStart(4,'0')}
+});
+let scene,renderer,camera,coach,winter,targets,ray,intersection;
+let x=-5.38,z=1.8,yaw=-1.12,pitch=-.132,height=1.58,eye=1.58;
+let playTime=2,phase=0,prev,stepDist=0,keys=new Set(),stickX=0,stickY=0;
+let watching=false,held=false,origin=null,fade=null,exiting=0,solved=false,muted=false;
+let reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const state={inertia:false,ranging:false,tree:false,note:false,plate:false,spec:false,opened:false};
+const sound=window.railSound;
+const isTouch=matchMedia('(pointer:coarse)').matches||navigator.maxTouchPoints>1;
+const center={x:0,y:0},pointer=new Map();
+let active=null,focusBefore=null,pendingNotice="";
+function backToMenu(){
+ sound.stop();
+ if(document.pointerLockElement===view)document.exitPointerLock();
+ tellMenu('back');
+}
+function init(){
+ const T=THREE;
+ renderer=new T.WebGLRenderer({canvas:view,antialias:true,powerPreference:'high-performance',alpha:false});
+ renderer.outputColorSpace=T.SRGBColorSpace;
+ scene=new T.Scene();camera=new T.PerspectiveCamera(68,1,.018,1200);
+ scene.add(camera);
+ ray=new T.Raycaster();intersection=new T.Vector3();
+ coach=buildCoach(scene,renderer,camera,model);
+ winter=buildWinter(scene,renderer,model);
+ targets=coach.targets.map(([id,label,x,y,z,w,h,d])=>{
+   const position=new T.Vector3(x,y,z),volume=new T.Box3().setFromCenterAndSize(position,new T.Vector3(w,h,d));
+   return {id,label,volume};
+ });
+ resize();
+ const g=document.createElement('canvas');g.width=g.height=176;
+ const c=g.getContext('2d'),img=c.createImageData(176,176);
+ for(let i=0;i<img.data.length;i+=4){const a=Math.random()*255;img.data.set([a,a,a,255],i)}
+ c.putImageData(img,0,0);$('#grain').style.backgroundImage='url('+g.toDataURL()+')';
+ $('#expand').hidden=!document.documentElement.requestFullscreen;
+ if(isTouch){
+   $('#controls').innerHTML='<span>摇杆移动</span><span>滑动环顾</span><span>轻触观察</span>';
+   $('#joy').hidden=false;
+ }
+ if(inTrial){
+   muted=true;
+   $('#backToMenu').hidden=false;
+   $('#backToMenu').onclick=backToMenu;
+   window.addEventListener('message',e=>{
+     if(e.source!==parent || (hostOrigin!=='*'&&e.origin!==hostOrigin) ||
+        e.data?.game!=='einstein-trial' || e.data.action!=='activate')return;
+     muted=!e.data.enabled;
+     $('#music').setAttribute('aria-pressed',String(!muted));
+     sound.setEnabled(!muted);
+     view.focus({preventScroll:true});
+   });
+ }
+ bind();
+ speak('我醒了……头很痛。\n车厢门上了锁。我得离开这里。',6500);
+ frame(performance.now());
+ $('#loading').hidden=true;
+ window.ready=true;
+ tellMenu('ready');
+}
+function resize(){
+ const a=innerWidth/innerHeight;
+ camera.aspect=a;
+ renderer.setPixelRatio(Math.min(devicePixelRatio||1,isTouch?1.6:1.8,Math.sqrt(2850000/(innerWidth*innerHeight))));
+ renderer.setSize(innerWidth,innerHeight,false);
+ fieldOfView();
+}
+function fieldOfView(){
+ // 在车窗对面保持完整的六米净口，横竖屏只改变取景范围。
+ const a=camera.aspect;
+ const fov=watching?2*Math.atan(Math.max(.528,1.146/a))*180/pi:clamp(68+12*(1.6-a),64,83);
+ if(camera.fov!==fov) camera.fov=fov;
+ camera.clearViewOffset();
+ if(held&&a>1.1)camera.setViewOffset(innerWidth,innerHeight,0,innerHeight*.054,innerWidth,innerHeight);
+ camera.updateProjectionMatrix();
+}
+function hideTips(){$('#controls').style.opacity='0';$('#game').classList.add('playing')}
+let speakTimer,toastTimer;
+function speak(text,duration=6200){
+ clearTimeout(speakTimer);
+ const el=$('#hint');el.textContent=text;el.style.opacity=1;
+ speakTimer=setTimeout(()=>el.style.opacity=0,duration)
+}
+function toast(text){
+ clearTimeout(toastTimer);const el=$('#message');
+ el.hidden=false;el.textContent=text;el.style.opacity=1;
+ toastTimer=setTimeout(()=>el.style.opacity=0,3100);
+}
+function remember(text){
+ $('#journal i').hidden=false;
+ // 读纸条和铭牌不限时，把新知识提醒留到放下物件时。
+ queueMicrotask(()=>{
+   if(modal.open)pendingNotice=text;
+   else toast(text);
+ });
+}
+function stopMoving(){
+ keys.clear();stickX=stickY=0;pointer.clear();$('#joy i').style.transform='';stepDist=0;
+}
+function discovery(key,title){
+ if(!state[key]){state[key]=true;remember('获得了「'+title+'」知识');}
+}
+// 以射线实际落点计算水平距离，低处的怀表也能拿到，斜看长窗时无法隔空开窗。
+const reach=1.5;
+function aimAt(u){
+ ray.setFromCamera(u,camera);
+ let hit=null,nearest=Infinity;
+ for(const o of targets){
+    if(watching&&o.id!=='window')continue;
+    const point=ray.ray.intersectBox(o.volume,intersection);
+    if(!point)continue;
+    const d=point.distanceToSquared(camera.position);
+    if(d<nearest){
+      nearest=d;
+      // 观察时已在固定测量位，仅允许开关正在观察的玻璃。
+      hit=(watching||Math.hypot(point.x-x,point.z-z)<=reach)?o:null;
+    }
+ }
+ return hit;
+}
+const atScreen=(clientX,clientY)=>aimAt({x:clientX/innerWidth*2-1,y:1-clientY/innerHeight*2});
+let cursor=null;
+function syncFocus(){
+ const o=free()?aimAt(center):null;
+ if(cursor){
+   view.classList.toggle('hot',!document.pointerLockElement&&!modal.open&&!fade&&!solved&&!!atScreen(cursor.x,cursor.y));
+ }
+ if(active===o)return;
+ active=o;
+ $('#look').hidden=!o;$('#aim').classList.toggle('active',!!o);
+ $('#game').classList.toggle('reading-sign',o?.id==='windowPlate'||o?.id==='spec'||o?.id==='number');
+ $('#look').innerHTML=o?(isTouch?'':'<kbd>E</kbd>')+o.label:'';
+}
+const free=()=>!modal.open&&!watching&&!fade&&!solved;
+function turn(dx,dy){
+ if(!free())return;
+ const scale=(isTouch?2.1:1.72)/Math.max(350,Math.min(900,innerHeight));
+ yaw-=dx*scale;pitch=clamp(pitch-dy*scale,-1.41,1.33);
+}
+function walk(dt){
+ if(!free())return 0;
+ const axis=(a,b)=>Number(keys.has(a))-Number(keys.has(b));
+ yaw+=axis('ArrowLeft','ArrowRight')*dt*1.52;
+ pitch=clamp(pitch+axis('ArrowUp','ArrowDown')*dt*1.08,-1.41,1.33);
+ const h=stickX+axis('KeyD','KeyA'),f=-stickY+axis('KeyW','KeyS');
+ const amount=Math.hypot(h,f);if(!amount)return 0;
+ const speed=dt*(keys.has('ShiftLeft')?2.32:1.63)/Math.max(1,amount);
+ const nx=clamp(x+(h*Math.cos(yaw)-f*Math.sin(yaw))*speed,-5.635,5.006);
+ const nz=clamp(z-(h*Math.sin(yaw)+f*Math.cos(yaw))*speed,.439,2.82);
+ // 在长凳边保留身体宽度，贴边时允许沿另一轴滑动。
+ const solid=(a,b)=>(a<-3.24&&b<.805)||(b>2.292&&(Math.abs(a-3.62)<1.264||Math.abs(a+3.23)<1.264));
+ const oldX=x,oldZ=z;
+ if(!solid(nx,z))x=nx;if(!solid(x,nz))z=nz;
+ return Math.hypot(x-oldX,z-oldZ);
+}
+function step(d){
+ if(!d)return;
+ phase+=d*5.6;stepDist+=d;
+ if(stepDist>.67){stepDist%=.67;sound.step()}
+}
+function angle(d){return Math.atan2(Math.sin(d),Math.cos(d))}
+function choose(hit){
+ if(!hit||!free())return;
+ hideTips();stopMoving();inspect(hit.id);
+}
+function frame(now){
+ const delta=prev==null?0:(now-prev)/1000,dt=Math.min(.072,delta);
+ prev=now;
+ if(!document.hidden){
+   playTime+=delta;
+   const d=walk(dt);
+   const walking=d>0;
+   step(d);
+   height+=((walking&&!reduce?eye+.021*Math.sin(phase*2)-.008:eye)-height)*(1-Math.exp(-dt*17));
+   if(fade)fade(dt);
+   if(exiting && !modal.open)escapeScene(dt);
+   camera.position.set(x,watching?1.62:height,z);
+   camera.rotation.set(pitch,yaw,walking&&!reduce?.006*Math.sin(phase):0,'YXZ');
+   camera.updateMatrixWorld(true);
+   syncFocus();
+   winter(playTime,dt,reduce);
+   coach.update(playTime,dt,reduce,held,state.opened,Math.min(1,exiting/1.18));
+   renderer.render(scene,camera);
+ }
+ requestAnimationFrame(frame);
+}
+
+
+
+// 手持怀表与开窗都回到同一视线。移动中的自由视角不能当作测量基准。
+function transition(next){
+ stopMoving();
+ const veil=$('#veil');
+ let t=0,done=false;
+ fade=dt=>{
+   t=Math.min(1,t+dt/(reduce?.08:.51));
+   if(t>=.5&&!done){next();done=true}
+   veil.style.opacity=Math.sin(t*pi);
+   if(t>=1){fade=null;view.focus({preventScroll:true})}
+ };
+}
+function observe(useWatch){
+ if(watching||fade)return;
+ if(document.pointerLockElement===view)document.exitPointerLock();
+ origin={x,z,yaw,pitch};
+ transition(()=>{
+   watching=true;held=useWatch;
+   x=0;z=model.width;pitch=yaw=0;
+   coach.held(held);fieldOfView();
+   $('#leave').hidden=false;$('#aim').hidden=true;$('#joy').hidden=true;
+   $('#controls').style.opacity=0;
+   if(held){sound.cue('watch');speak('秒针在走。',2200)}
+   else lookOutside();
+   $('#game').classList.add('observing');
+ });
+}
+function leaveWindow(){
+ if(!watching||fade||modal.open)return;
+ transition(()=>{
+   watching=held=false;coach.held(false);
+   ({x,z,yaw,pitch}=origin);origin=null;fieldOfView();
+   $('#leave').hidden=true;$('#aim').hidden=false;$('#joy').hidden=!isTouch;
+   $('#game').classList.remove('observing');
+   speak('',0);
+ });
+}
+function lookOutside(){
+ if(!state.inertia){
+   speak('雪花斜掠过玻璃。我伸出手比了一下，又停住了。\n我还不知道这列车开得稳不稳。');return;
+ }
+ state.opened=!state.opened;
+ sound.setWindow(state.opened);sound.cue('glass');
+ if(!state.opened){speak('我关上了窗户。',2000);return}
+ if(!state.tree){
+   state.tree=true;
+   remember('物理经验　·　约 30 米');
+   speak('我眯起眼，伸出手臂比了一下。\n树高和视角在记忆里对上了。差不多 30 米。',6000);
+ }else speak('风灌了进来。那排树离我约 30 米。',3200);
+}
+function inspect(id){
+ // 看过窗宽信息、观察车窗或举表计时，就可以回想测距原理。树距仍须靠物理经验判断。
+ if(id==='window'||id==='spec'||id==='windowPlate'||(id==='watch'&&state.inertia)){
+   discovery('ranging','视觉测距');
+ }
+ switch(id){
+ case 'window':
+   if(!state.inertia)lookOutside();else observe(false);
+   break;
+ case 'helmet':
+   sound.cue('metal');
+   if(state.inertia){speak('皮带垂直向下。钢盔还在那里，一动不动。');break}
+   discovery('inertia','参考系');
+   speak('钢盔的皮带垂直向下，始终没往哪边偏。\n列车在匀速直行。我可以把车厢看作惯性系。',7800);
+   break;
+ case 'spec':
+   state.spec=true;
+   showPanel('plaque',plateHTML('车厢铭牌','DEUTSCHE REICHSBAHN',[
+      ['DR  ·  三等车厢','1937'],
+      ['LÄNGE　全长','24.0 米'],
+      ['INNENBREITE　内宽','3.0 米'],
+      ['FENSTER　车窗','全长的 1/4']
+   ]));break;
+ case 'windowPlate':
+   state.plate=true;
+   showPanel('plaque',plateHTML('窗框铭牌','D R   ·   F E N S T E R',[
+     ['标准豪华客窗','1937'],
+     ['BREITE　窗宽','6.0 米'],
+     ['制造','慕尼黑皇家玻璃厂']
+   ])+'<p class="thought">我背靠对面的车壁时，离窗正好 3 米。</p>');break;
+ case 'watch':
+   if(!state.inertia){sound.cue('watch');speak('一块镀金怀表。还在走。');break}
+   observe(true);break;
+ case 'number':
+   speak('黄铜牌上刻着「№ 10」。\n德国铁路，三等车厢。1937 年制造。');break;
+ case 'note':
+   discovery('note','速度与位移');
+   sound.cue('paper');showPanel('paper',
+    '<div class="stationery"><small>DIENSTVERMERK　 /　 1940</small><h2>门锁密码备忘</h2>'+
+    '<p>Scheiße！列车那帮蠢货总忘密码，老子干脆设成列车速度。反正这破车每天跑一样快。</p>'+
+    '<div class="signature">—— 值班中士，1940</div></div>');break;
+ case 'door':
+   sound.cue('lock');
+   openLock();
+   break;
+ }
+}
+function plateHTML(title,kind,lines){
+ sound.cue('metal');
+ return '<div class="engraving"><small>'+kind+'</small><h2>'+title+'</h2><dl>'+
+   lines.map(([a,b])=>'<div><dt>'+a+'</dt><dd>'+b+'</dd></div>').join('')+'</dl></div>';
+}
+const diagram='<svg class="diagram" role="img" aria-label="眼睛、窗框两端和同一树干的两个位置构成相似三角形" viewBox="0 0 380 186">'+
+ '<path d="M48 28H332L190 164Z" fill="#c3985212" stroke="#c59854"/>'+
+ '<path d="M190 28V164" stroke="#866942" stroke-dasharray="4 4"/>'+
+ '<path d="M149 125H231L190 164Z" stroke="#eac482" fill="#bd935b44"/>'+
+ '<path d="M149 120v10m82-10v10" stroke="#f8eddb" stroke-width="2"/>'+
+ '<g fill="currentColor"><circle cx="190" cy="164" r="3"/><circle cx="48" cy="28" r="3"/><circle cx="332" cy="28" r="3"/></g>'+
+ '<path d="M132 17H70l6 -4m-6 4l6 4M309 17H245" stroke="#dec28f" fill="none"/>'+
+ '<g text-anchor="middle" fill="#edd1a1" font-size="16"><text x="190" y="18">Δx</text><text x="41" y="18">终点</text><text x="338" y="18">起点</text>'+
+ '<text x="190" y="116">窗框</text><text x="190" y="183">眼</text><text x="107" y="142">眼到窗</text><text x="300" y="103">眼到树</text></g></svg>';
+const head=(a,b)=>'<small class="eyebrow">'+a+'</small><h2>'+b+'</h2>';
+function journal(){
+ $('#journal i').hidden=true;sound.cue('paper');
+ const entries=[];
+ if(state.inertia)entries.push(['参考系','<p>车窗相对我静止，树却在向后退。判断运动，总要先选定一个参照物。</p><p>列车匀速直行时，我可以把车厢看作惯性系。以车厢为参考系，树后退的速度大小等于列车的地面速度。</p>']);
+ if(state.note)entries.push(['速度与位移','<p>匀速直线运动中，物体在相等的时间内通过相等的距离。</p><p class="formula">v = Δx / Δt</p><p>位移用米，时间用秒，得到的速度单位是米每秒。</p><p class="formula">1 m/s = 3.6 km/h</p>']);
+ if(state.ranging)entries.push(['视觉测距','<p>我站定不动，看同一棵树从右窗框移到左窗框。两条视线与窗宽、树的位移构成两个相似三角形。</p>'+diagram+
+   '<div class="formula proportion" role="math" aria-label="窗宽除以 Δx 等于眼到窗的距离除以眼到树的距离">'+
+   '<span><span>窗宽</span><span>Δx</span></span> = <span><span>眼到窗的距离</span><span>眼到树的距离</span></span></div>'+
+   '<p>Δx 是这段时间里，树相对车厢移动的距离。</p>']);
+ let marks=[];
+ if(state.spec)marks.push('全长 24.0 米，车窗占全长的四分之一。');
+ if(state.plate)marks.push('窗宽 6.0 米，我退到对面时距窗 3 米。');
+ if(state.tree)marks.push('那排树离我约 30 米。');
+ const list=entries.map(([title,body])=>'<details><summary>'+title+'</summary>'+body+'</details>').join('');
+ showPanel('notebook',head('PHYSIK　 /　 1940','知识手记')+
+   '<div class="experience"><b>物理经验</b><p>我量过的长度、见过的角度，都还记在这里。</p></div>'+
+   (list?'<div class="smalltitle">力　学</div>'+list:'<p class="empty">这一页还是空的。</p>')+
+   (marks.length?'<div class="observations"><b>观察记录</b>'+marks.map(line=>'<p>'+line+'</p>').join('')+'</div>':''));
+ for(const d of content.querySelectorAll('details'))d.ontoggle=()=>{
+   if(!d.open)return;
+   for(const o of content.querySelectorAll('details'))if(o!==d)o.open=false;
+   // 整条知识在可见范围内时保持原来的阅读位置。
+   const box=d.getBoundingClientRect(),panel=content.getBoundingClientRect();
+   if(box.bottom>panel.bottom-8||box.top<panel.top+8)d.scrollIntoView({block:'start'});
+ };
+}
+function showPanel(kind,html){
+ if(modal.open||fade||solved&&kind!=='end')return;
+ focusBefore=document.activeElement;
+ stopMoving();if(document.pointerLockElement===view)document.exitPointerLock();
+ modal.className=kind;content.innerHTML=html;
+ $('.close').hidden=kind==='end';
+ modal.setAttribute('aria-label',content.querySelector('h2')?.textContent||'查看');
+ modal.showModal();content.scrollTop=modal.scrollTop=0;
+ if(kind==='lock')$('#wheels').focus({preventScroll:true});
+}
+function closePanel(){
+ if(!modal.open||solved)return;
+ modal.close();
+ if(pendingNotice){toast(pendingNotice);pendingNotice=''}
+ const target=focusBefore?.offsetParent?focusBefore:view;
+ target.focus({preventScroll:true});focusBefore=null;
+}
+function settings(){
+ const controls=isTouch?'左下摇杆移动，滑动环顾。靠近后轻触物件，或对准后轻触名称。':'用 W、A、S、D 走动，拖动鼠标或用方向键环顾。靠近后点击物件，或对准后按 E。';
+ showPanel('settings',head('WAGEN    /    10','操作与设置')+
+   '<p>'+controls+'</p>'+
+   '<p>观察车窗时视点固定。轻触玻璃可以开关窗，退出观察后继续走动。</p>'+
+   (isTouch?'':'<p><kbd>K</kbd> 知识手记　<kbd>M</kbd> 声音　<kbd>Esc</kbd> 返回</p>')+
+   '<div class="opts"><label><input id="reduced" type="checkbox" '+(reduce?'checked':'')+'> 减少动态效果</label>'+
+   (!isTouch&&view.requestPointerLock?'<button id="lockMouse">鼠标自由环顾</button>':'')+'</div>'+
+   '<small class="credit">爱因斯坦逃脱　 ·　 第一关　 /　 secret</small>');
+ $('#reduced').onchange=e=>{reduce=e.target.checked};
+ if($('#lockMouse'))$('#lockMouse').onclick=()=>{
+   closePanel();try{view.requestPointerLock()?.catch(()=>toast('可拖动鼠标环顾'))}catch{toast('可拖动鼠标环顾')}
+ };
+}
+
+
+let digits='';
+function openLock(){
+ digits='';
+ const buttons='123456789←0✓'.split('').map(c=>'<button data-key="'+c+'" aria-label="'+(c==='←'?'退格':c==='✓'?'开锁':c)+'">'+c+'</button>').join('');
+ showPanel('lock','<div class="lockhead">'+head('DR　 ·　 WAGEN   10','车厢密码锁')+
+   '<div id="wheels" aria-label="四位密码" aria-live="polite" tabindex="-1"></div>'+
+   '<div class="unit" aria-label="千米每小时，保留两位小数">km/h</div><p id="reply" role="status"></p></div><div id="pad">'+buttons+'</div>');
+ for(const b of content.querySelectorAll('#pad button'))b.onclick=()=>keypad(b.dataset.key);
+ updateDigits();
+}
+function updateDigits(msg=''){
+ $('#wheels').innerHTML=Array.from({length:4},(_,i)=>
+   '<span class="'+(i===digits.length?'current':'')+'">'+(digits[i]??'–')+'</span>').join('');
+ $('#reply').textContent=msg;
+}
+function keypad(key){
+ if(solved)return;
+ if(key==='✓'){
+   if(digits.length!==4){updateDigits('还差 '+(4-digits.length)+' 位');return}
+   if(digits!==model.lock){
+     sound.cue('error');digits='';updateDigits('锁舌没有动。');return;
+   }
+   sound.cue('open');solved=true;
+   updateDigits('锁舌弹开了。');modal.classList.add('unlocked');
+   setTimeout(()=>{
+     modal.close();$('#game').classList.add('solved');$('#aim').hidden=true;
+     $('#look').hidden=$('#joy').hidden=true;hideTips();speak('',0);
+     // 拉门前稍向后让出门扇的回转空间，贴门开锁也不会穿过门板。
+     x=4.02;z=1.53;yaw=-pi/2;pitch=-.109;
+     exiting=.001;
+   },790);
+   return;
+ }
+ sound.cue('click');
+ if(key==='←')digits=digits.slice(0,-1);
+ else if(key==='clear')digits='';
+ else if(digits.length<4)digits+=key;
+ updateDigits();
+}
+function escapeScene(dt){
+ exiting+=dt;
+ if(exiting>1.18 && !reduce){
+   const k=clamp((exiting-1.18)/1.63,0,1);
+   yaw+=angle(-pi/2-yaw)*(1-Math.exp(-dt*4));
+   pitch+=(-.06-pitch)*(1-Math.exp(-dt*4));
+   z+=(1.55-z)*(1-Math.exp(-dt*4.36));
+   x+=(5.86-x)*(1-Math.exp(-dt*k*3.4));
+ }
+ $('#veil').style.opacity=clamp((exiting-1.72)/.84,0,1);
+ if(exiting>2.7){
+   exiting=0;sound.cue('lock');
+   showPanel('end',head('WAGEN　 10　 →　 09','第一关 · 通过')+
+    '<p>我拉开车厢门，纵身一跃，跌进另一节车厢。<br>门在我身后重新锁死。</p>'+
+    '<small>第一人称试玩到此结束</small><div class="end-actions"><button id="again">重新开始</button>'+
+    (inTrial?'<button id="finishTrial">返回主菜单</button>':'')+'</div>');
+   $('#again').onclick=()=>{sound.stop();if(inTrial)tellMenu('restart');else location.reload()};
+   if(inTrial)$('#finishTrial').onclick=backToMenu;
+ }
+}
+function toggleMusic(){
+ muted=!muted;$('#music').setAttribute('aria-pressed',String(!muted));sound.setEnabled(!muted);
+ if(!muted)sound.start();
+ tellMenu('sound',{enabled:!muted});
+}
+function keyboard(e){
+ if(e.altKey||e.metaKey||e.ctrlKey)return;
+ if(!muted&&!e.repeat)sound.start();
+ if(modal.open){
+   if(e.key==='Escape'){e.preventDefault();closePanel();return}
+   if(e.code==='KeyK'&&modal.classList.contains('notebook')){closePanel();return}
+   if(modal.classList.contains('lock')){
+     const k=e.key;
+     if(k==='Enter'&&e.target.tagName==='BUTTON')return;
+     if(/^\d$/.test(k)||['Delete','Backspace','Enter'].includes(k)){
+       e.preventDefault();
+       if(!e.repeat)keypad(k==='Backspace'?'←':k==='Enter'?'✓':k==='Delete'?'clear':k);
+       $('#wheels').focus({preventScroll:true});
+     }
+   }
+   return;
+ }
+ if(solved||fade)return;
+ if(e.key==='Tab')return;
+ if(['Enter',' '].includes(e.key)&&e.target.tagName==='BUTTON')return;
+ if(e.code==='KeyM'&&!e.repeat){toggleMusic();return}
+ if(e.code==='KeyK'&&!e.repeat){journal();return}
+ if(e.code==='KeyH'&&!e.repeat){settings();return}
+ if(e.key==='Escape'){leaveWindow();return}
+ if(['KeyE','Space','Enter'].includes(e.code)){
+   e.preventDefault();
+   if(!e.repeat){
+     if(watching)lookOutside();
+     else choose(aimAt(center));
+   }
+   return;
+ }
+ if(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight','KeyW','KeyA','KeyS','KeyD','ShiftLeft'].includes(e.code)&&!watching){
+   hideTips();e.preventDefault();keys.add(e.code);
+   view.focus({preventScroll:true});
+ }
+}
+function bind(){
+ let joyId,tap=null;
+ window.addEventListener('resize',resize);
+ document.addEventListener('visibilitychange',()=>{prev=null;stopMoving()});
+ window.addEventListener('blur',stopMoving);
+ document.addEventListener('keydown',keyboard);
+ document.addEventListener('keyup',e=>keys.delete(e.code));
+ document.addEventListener('pointerdown',()=>{if(!muted)sound.start()},{capture:true});
+ $('#look').onclick=()=>choose(aimAt(center));
+ $('#journal').onclick=journal;$('#music').onclick=toggleMusic;
+ $('#help').onclick=settings;
+ $('#expand').onclick=async()=>{
+    try{if(document.fullscreenElement)await document.exitFullscreen();else await document.documentElement.requestFullscreen()}
+    catch{toast('当前浏览器无法进入全屏')}
+ };
+ $('.close').onclick=closePanel;
+ modal.oncancel=e=>{e.preventDefault();closePanel()};
+ // 点到弹窗边框以外时收起物件。
+ modal.onpointerdown=e=>{
+    const r=modal.getBoundingClientRect();
+    if(e.target===modal&&(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)){
+      e.preventDefault();closePanel();
+    }
+ };
+ $('#leave').onclick=leaveWindow;
+ view.oncontextmenu=e=>e.preventDefault();
+ view.onpointerdown=e=>{
+   tap=null;
+   if(e.button!==0||modal.open||solved||fade)return;
+   hideTips();
+   if(document.pointerLockElement===view){choose(aimAt(center));return}
+   const {clientX:a,clientY:b}=e;
+   pointer.set(e.pointerId,{a,b,lastX:a,lastY:b,drag:false});
+   view.setPointerCapture(e.pointerId);
+ };
+ view.onpointerleave=()=>{cursor=null;view.classList.remove('hot')};
+ view.onpointermove=e=>{
+   if(document.pointerLockElement===view){turn(e.movementX*.59,e.movementY*.59);return}
+   let p=pointer.get(e.pointerId);
+   if(e.pointerType==='mouse')cursor={x:e.clientX,y:e.clientY};
+   if(!p)return;
+   const a=e.clientX,b=e.clientY;
+   if(Math.hypot(a-p.a,b-p.b)>(e.pointerType==='mouse'?4:9))p.drag=true;
+   if(p.drag)turn(a-p.lastX,b-p.lastY);
+   p.lastX=a;p.lastY=b;
+ };
+ view.onpointercancel=e=>pointer.delete(e.pointerId);
+ view.onpointerup=e=>{
+   const p=pointer.get(e.pointerId);pointer.delete(e.pointerId);
+   tap=p&&!p.drag?{x:e.clientX,y:e.clientY}:null;
+ };
+ // 等此次轻触的 click 落定再打开面板，避免同一次触碰点中新的关闭键。
+ view.onclick=()=>{
+   const point=tap;tap=null;
+   if(!point||modal.open||solved||fade)return;
+   const at=atScreen(point.x,point.y);
+   if(watching){
+     if(at?.id==='window')lookOutside();
+     return;
+   }
+   choose(at);
+ };
+ function stick(e){
+   if(e.pointerId!==joyId)return;
+   const r=$('#joy').getBoundingClientRect(),u=e.clientX-r.left-r.width/2,v=e.clientY-r.top-r.height/2;
+   const limit=r.width*.32,ratio=Math.max(Math.hypot(u,v),limit);
+   stickX=u/ratio;stickY=v/ratio;
+   $('#joy i').style.transform='translate('+stickX*limit+'px,'+stickY*limit+'px)';
+ }
+ const joy=$('#joy');
+ joy.onpointerdown=e=>{
+   if(joyId!=null||watching||modal.open)return;
+   hideTips();joyId=e.pointerId;joy.setPointerCapture(joyId);stick(e);
+ };
+ joy.onpointermove=stick;
+ joy.onpointerup=joy.onpointercancel=joy.onlostpointercapture=e=>{
+    if(e.pointerId===joyId){joyId=null;stickX=stickY=0;$('#joy i').style.transform=''}
+ };
+ view.addEventListener('webglcontextlost',e=>{
+  e.preventDefault();stopMoving();$('#error').textContent='画面暂时中断，正在恢复…'
+ });
+ view.addEventListener('webglcontextrestored',()=>{$('#error').textContent='';prev=null});
+}
+try{
+  if(inTrial&&(!sound||!document.styleSheets.length||!window.THREE||!window.buildCoach||!window.buildWinter||!window.buildRelics)){
+    tellMenu('error');
+  }else init();
+}catch(e){
+  $('#error').textContent='车厢没能载入。请在支持 WebGL 的浏览器里打开试玩文件。';
+  tellMenu('error',{webgl:/webgl/i.test(e.message)});
+  if(!inTrial)throw e;
+}
+})();
