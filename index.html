@@ -1805,7 +1805,7 @@ body.sleeper-car #trainScene :is(.soldier,.coat,.circuit-icon,.door-buzzer,.door
 }
 body.sleeper-car #trainScene .window:is(:hover,:focus-visible){box-shadow:inset 0 0 0 1px #ffe8b985,0 0 8px #fff0cd69}
 body.sleeper-car #trainScene [data-scene-interactive]:focus-visible{outline:2px solid #ebc279;outline-offset:-2px}
-body.sleeper-car:has(:is(.knowledge-overlay,.modal-overlay).active) .toast{visibility:hidden}
+body.sleeper-car:has(.knowledge-overlay.active,.modal-overlay.active) #toast{display:none}
 body.sleeper-car :is(#coatModal,#soldierModal){
   padding:12px;background:#0a060493;backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px)
 }
@@ -3205,7 +3205,7 @@ html.preparing #infoOverlay .knowledge-panel{background:linear-gradient(126deg,#
 var isReleaseBuild = window.__EINSTEIN_RELEASE__ === true;
 var devToolsEnabled = !isReleaseBuild || window.__EINSTEIN_ALLOW_DEV_TOOLS__ === true;
 
-var circuitImageURL = 'circuit_diagram_v2.jpg';
+var circuitImageURL = 'circuit_diagram_v3.svg';
 var sceneTracks = {lecture:'aimili.mp3', train:'twin.mp3', nightExterior:'chai1.mp3'};
 var preparedTracks = window.__standaloneTracks || Object.create(null);
 var gameLoader = null;
@@ -3289,21 +3289,15 @@ var gameState = {
   // [v9 移除] 怀表拆线圈机制 - 怀表仅作为查看时间的工具保留
   pencilDissected: false,   // [v10 新增] 铅笔是否已拆解出石墨
   // [v8 移除] 反向线圈机制已删除
-  // [v8 新增] 蜂鸣器出厂铭牌 + 定值电阻调节
+  // 开门发声回路
   buzzerNameplateShown: false,    // 玩家是否已点击螺丝并显示出厂铭牌
-  customR: 0,                     // 定值电阻当前值 (Ω) - 由玩家调节
-  customRTarget: null,           // 定值电阻目标值 (Ω) - 静默通关阈值
+  customR: 0,                     // 已接入的石墨电阻 (Ω)，与出厂定值电阻分开
   circuitRSet: false,             // 石墨是否已经接入电路
   graphitePosition: null,         // 石墨当前接入位置
   buzzerSilent: false,           // 蜂鸣器是否已被钳制到静默(永久哑火)
   soldierDead: false,       // 士兵是否已死亡
   coldMindDoorHint: false,  // 冷静之心·门提示(一次性)
   citizenNegotiationShown: false, // 普世之人·谈判段(一次性)
-  // 电路系统状态(v2 拓扑:电源 + L_gate + R 干路,L1∥L2 两条支路)
-  R_var: 0,                       // 干路变阻器 0~20Ω
-  S1_closed: true,                // 门铃蜂鸣器 L1 支路开关
-  // S2_closed 已删(报警器支路移除)
-  buzzerShorted: false,           // L1 是否被铁丝短路烧毁
   memoFound: false,
   memoOpened: false,
   // [v17 新增] 军衣柜钥匙:是否已从士兵军衣内袋取得黄铜钥匙
@@ -3401,14 +3395,10 @@ gameState.soldierKeyTaken = false;
 gameState.soldierDead = false;
 gameState.coldMindDoorHint = false;
 gameState.citizenNegotiationShown = false;
-gameState.R_var = 0;
-gameState.S1_closed = true;
-gameState.buzzerShorted = false;
 gameState.buzzerUnscrewed = false;
 gameState.circuitUnscrewed = false;
 gameState.buzzerNameplateShown = false;
 gameState.customR = 0;
-gameState.customRTarget = null;
 gameState.graphitePosition = null;
 gameState.circuitRSet = false;
 gameState.buzzerSilent = false;
@@ -4436,7 +4426,7 @@ if(gameState.levelCompleted[2]){
 }
 // 冷静之心人格提示:获得密码但未解决士兵时,仅提示一次
 var hasColdMind = gameState.unlockedPersonalities.indexOf('cold_mind') !== -1;
-if(hasColdMind && !gameState.coldMindDoorHint && gameState.memoOpened && !gameState.soldierDead && !gameState.levelCompleted[2]){
+if(hasColdMind && !gameState.coldMindDoorHint && gameState.memoOpened && !gameState.soldierDead && !gameState.buzzerSilent && !gameState.levelCompleted[2]){
 gameState.coldMindDoorHint = true;
 showPersonalityEffect('cold_mind', '总有一种思路比别的思路更接近真相');
 say('🧊 冷静之心。\n\n我在门前停了一下，把问题拆开：\n· 密码已经有了\n· 士兵还在看门\n· 门上的蜂鸣器一响，他就会醒\n\n<em style="color:#c8a83a">「不能贸然开门。」</em>');
@@ -4471,19 +4461,11 @@ setTimeout(enterLevel2, 1800);
 }else if(gameState.level===2 && pwd===4271){
 r.innerHTML='<div class="success">🔓 密码正确!</div>';
 document.getElementById('doorLockIcon').textContent='🔓';
-if(gameState.soldierDead){
-// 士兵已死--蜂鸣器响了也没人听到了,直接通关
 setTimeout(function(){
+if(gameState.level!==2 || gameState.levelCompleted[2])return;
 closeDoorLock();
-completeLevel2();
+resolveLevel2Door();
 },1000);
-} else {
-// 士兵还活着 → 蜂鸣器开门提示 → 士兵醒 → 失败
-setTimeout(function(){
-closeDoorLock();
-triggerDoorBuzzerFail();
-},1000);
-}
 }else{
 // 第 2 关输错密码 → 提示门锁未弹开·玩家可重新尝试
 if(gameState.level===2){
@@ -4720,7 +4702,7 @@ captureDebateStepIndex = 0;
 if(failure) showFailModal(failure,true);
 }
 
-// 开门声无论士兵生死都会响；后续是否有人醒来由通关路线决定。
+// 只有抑制器未正常工作时才播放开门声并点亮蜂鸣器。
 function ringDoorBuzzer(){
 var doorBuzzer = document.getElementById('doorBuzzer');
 if(doorBuzzer){
@@ -4730,15 +4712,14 @@ setTimeout(function(){ doorBuzzer.classList.remove('active'); }, 800);
 playDoorBuzzerSound();
 }
 
-// 蜂鸣器大声响:门一开 → 蜂鸣器发开门提示声 → 声音太大 → 活着的士兵醒 → 失败
-function triggerDoorBuzzerFail(){
-// 蜂鸣器已钳制·门开静默通关
-if(gameState.buzzerSilent){
-closeDoorLock();
-completeLevel2Silent();
-return;
+// 是否发声只取决于电路。看守的状态决定发声后的后果。
+function resolveLevel2Door(){
+if(gameState.levelCompleted[2])return;
+if(!gameState.buzzerSilent)ringDoorBuzzer();
+if(gameState.buzzerSilent || gameState.soldierDead){
+  completeLevel2();
+  return;
 }
-ringDoorBuzzer();
 // 1.2s 后士兵醒 + 失败 modal
 setTimeout(function(){
 if(gameState.level===2 && !gameState.soldierDead && !gameState.levelCompleted[2]) failFlow('buzzer');
@@ -4790,28 +4771,18 @@ enterLevel3();
 };
 }
 
-// ===== 关卡 2 通关(刺杀路线)=====
 function completeLevel2(){
-if(gameState.levelCompleted[2]) return;
 gameState.solved = true;
 gameState.levelCompleted[2] = true;
-ringDoorBuzzer();
-// [v20 阶段 5] 标记第二关门的「已打开」状态·玩家可从第三关返回后再次点击进入第三关
 var l2Label = document.getElementById('l2DoorLabel');
 if(l2Label) l2Label.textContent = '车厢门（已打开）';
-sayWithContinue('🔓 门锁弹开了。我拉开车厢门。\n\n蜂鸣器响了。尖锐的双音在铁皮里回荡。我屏息听着——走廊没有脚步靠近。\n\n回头看，那个年轻士兵一动不动。这节车厢里，再不会有人被蜂鸣器吵醒了。\n\n<em style="color:#8a7a6a">「我以我的自由——换取了你的沉默。」</em>\n\n<span style="color:#c8a83a">——第二关·通过——</span>', transitionToLevel3);
+if(!gameState.buzzerSilent){
+  sayWithContinue('🔓 门锁弹开了。我拉开车厢门。\n\n蜂鸣器响了。尖锐的双音在铁皮里回荡。我屏息听着——走廊没有脚步靠近。\n\n回头看，那个年轻士兵一动不动。这节车厢里，再不会有人被蜂鸣器吵醒了。\n\n<em style="color:#8a7a6a">「我以我的自由——换取了你的沉默。」</em>\n\n<span style="color:#c8a83a">——第二关·通过——</span>', transitionToLevel3);
+}else if(gameState.soldierDead){
+  sayWithContinue('🔓 我拉开车厢门。蜂鸣器没有响。\n\n我回头看了一眼床边。原来，我本可以不杀他。\n\n<span style="color:#c8a83a">——第二关·通过——</span>', transitionToLevel3);
+}else{
+  sayWithContinue('🔓 门锁弹开了。我拉开车厢门——蜂鸣器没有响。床旁的士兵仍在沉睡。\n\n门外是下一节车厢的黑暗。怀表还在走，我跨了过去。\n\n<em style="color:#8a7a6a">「没有代价。只有命运被改写。」</em>\n\n<span style="color:#c8a83a">——第二关·通过——</span>', transitionToLevel3);
 }
-
-// [v8 重写] 静默通关:蜂鸣器被钳制(抑制器达到额定电压)
-function completeLevel2Silent(){
-if(gameState.levelCompleted[2]) return;
-gameState.solved = true;
-gameState.levelCompleted[2] = true;
-gameState.buzzerSilent = true;
-// [v20 阶段 5] 静默通关同样标记门的「已打开」状态
-var l2Label = document.getElementById('l2DoorLabel');
-if(l2Label) l2Label.textContent = '车厢门（已打开）';
-sayWithContinue('🔓 门锁弹开了。我拉开车厢门——蜂鸣器没有响。床旁的士兵仍在沉睡。\n\n门外是下一节车厢的黑暗。怀表还在走，我跨了过去。\n\n<em style="color:#8a7a6a">「没有代价。只有命运被改写。」</em>\n\n<span style="color:#c8a83a">——第二关·通过——</span>', transitionToLevel3);
 }
 
 // ===== 当前 Demo 的阶段通关结算 =====
@@ -4853,7 +4824,9 @@ summary = '你没有接受最显眼的答案，而是让物理规律替你打开
 }
 
 var route = gameState.soldierDead
-? '第二关中，你杀死了看守士兵；蜂鸣器虽然响起，却再没有人会被它惊醒。'
+? (gameState.buzzerSilent
+   ? '第二关中，你杀死了看守士兵，也用石墨接好了电路。开门时，蜂鸣器没有响。'
+   : '第二关中，你杀死了看守士兵。蜂鸣器虽然响起，却再没有人会被它惊醒。')
 : gameState.buzzerSilent
 ? '第二关中，你用石墨和电路让蜂鸣器保持沉默，在没有杀死看守的情况下打开了车厢门。'
 : gameState.startingLevel===4
@@ -5267,7 +5240,7 @@ return;
 }
 // 已拆开·已进入电路面板
 if(gameState.buzzerSilent){
-say('蜂鸣器已经被钳制了。电路不再工作。');
+say('我接好的石墨还在。开门时，蜂鸣器不会响。');
 return;
 }
 openBuzzerNameplate();
@@ -5278,12 +5251,9 @@ function openBuzzerNameplate(){
 var ov = ensureBuzzerNameplateModal();
 document.getElementById('buzzerNameplateBody').innerHTML = renderBuzzerNameplateBody();
 openPanelOverlay('buzzerNameplateModal');
-// 首次显示出厂铭牌时弹对话说明(v13z: 电学知识已在进入关卡 2 时提前解锁,此处不再重复 push)
 if(!gameState.buzzerNameplateShown){
 gameState.buzzerNameplateShown = true;
-setTimeout(function(){
-say('我看清了铭牌上的参数。\n\n抑制器：3 V，6 Ω。\n蜂鸣器：12 Ω。\n电源：12 V。\n\n最下面刻着一行字——\n抑制器达到正常工作电压后，蜂鸣器无法发声。');
-}, 600);
+say('我看清了铭牌上的小字。\n\n开门时，抑制器两端的电压恰好等于 '+circuitModel.ratedV+' V，蜂鸣器才会静音。');
 }
 }
 
@@ -5335,19 +5305,19 @@ var html = '<div style="padding:24px;background:#1a1410;display:flex;justify-con
 '</div>' +
 // 参数表 - 凹刻效果
 '<table style="width:100%;border-collapse:collapse;font-family:Georgia,serif">' +
-'<tr><td style="padding:5px 6px;color:#1a0a00;font-size:11px;width:60%;text-shadow:0 1px 0 #c8b878">电源 / VERSORGUNG</td><td style="padding:5px 6px;color:#1a0a00;font-size:13px;font-family:\'Courier New\',monospace;text-align:right;font-weight:bold;text-shadow:0 1px 0 #c8b878">12 V</td></tr>' +
-'<tr><td style="padding:5px 6px;color:#1a0a00;font-size:11px;text-shadow:0 1px 0 #c8b878">抑制器电压 / SPERR V</td><td style="padding:5px 6px;color:#1a0a00;font-size:13px;font-family:\'Courier New\',monospace;text-align:right;font-weight:bold;text-shadow:0 1px 0 #c8b878">3 V</td></tr>' +
-'<tr><td style="padding:5px 6px;color:#1a0a00;font-size:11px;text-shadow:0 1px 0 #c8b878">抑制器内阻 / SPERR R</td><td style="padding:5px 6px;color:#1a0a00;font-size:13px;font-family:\'Courier New\',monospace;text-align:right;font-weight:bold;text-shadow:0 1px 0 #c8b878">6 Ω</td></tr>' +
-'<tr><td style="padding:5px 6px;color:#1a0a00;font-size:11px;text-shadow:0 1px 0 #c8b878">蜂鸣器内阻 / SUMMER R</td><td style="padding:5px 6px;color:#1a0a00;font-size:13px;font-family:\'Courier New\',monospace;text-align:right;font-weight:bold;text-shadow:0 1px 0 #c8b878">12 Ω</td></tr>' +
-'<tr><td style="padding:5px 6px;color:#1a0a00;font-size:11px;text-shadow:0 1px 0 #c8b878">定值电阻 / SET R_s</td><td style="padding:5px 6px;color:#1a0a00;font-size:13px;font-family:\'Courier New\',monospace;text-align:right;font-weight:bold;text-shadow:0 1px 0 #c8b878">6 Ω</td></tr>' +
+'<tr><td style="padding:5px 6px;color:#1a0a00;font-size:11px;width:60%;text-shadow:0 1px 0 #c8b878">工作电源 / VERSORGUNG</td><td style="padding:5px 6px;color:#1a0a00;font-size:13px;font-family:\'Courier New\',monospace;text-align:right;font-weight:bold;text-shadow:0 1px 0 #c8b878">' + circuitModel.supplyV + ' V</td></tr>' +
+'<tr><td style="padding:5px 6px;color:#1a0a00;font-size:11px;text-shadow:0 1px 0 #c8b878">抑制器电压 / SPERR V</td><td style="padding:5px 6px;color:#1a0a00;font-size:13px;font-family:\'Courier New\',monospace;text-align:right;font-weight:bold;text-shadow:0 1px 0 #c8b878">' + circuitModel.ratedV + ' V</td></tr>' +
+'<tr><td style="padding:5px 6px;color:#1a0a00;font-size:11px;text-shadow:0 1px 0 #c8b878">抑制器内阻 / SPERR R</td><td style="padding:5px 6px;color:#1a0a00;font-size:13px;font-family:\'Courier New\',monospace;text-align:right;font-weight:bold;text-shadow:0 1px 0 #c8b878">' + circuitModel.suppressorOhm + ' Ω</td></tr>' +
+'<tr><td style="padding:5px 6px;color:#1a0a00;font-size:11px;text-shadow:0 1px 0 #c8b878">蜂鸣器内阻 / SUMMER R</td><td style="padding:5px 6px;color:#1a0a00;font-size:13px;font-family:\'Courier New\',monospace;text-align:right;font-weight:bold;text-shadow:0 1px 0 #c8b878">' + circuitModel.buzzerOhm + ' Ω</td></tr>' +
+'<tr><td style="padding:5px 6px;color:#1a0a00;font-size:11px;text-shadow:0 1px 0 #c8b878">定值电阻 / R<sub>s</sub></td><td style="padding:5px 6px;color:#1a0a00;font-size:13px;font-family:\'Courier New\',monospace;text-align:right;font-weight:bold;text-shadow:0 1px 0 #c8b878">' + circuitModel.fixedOhm + ' Ω</td></tr>' +
 '</table>' +
 // 分割线 + v13r 红色高亮提示
 '<div style="margin-top:10px;padding-top:8px;border-top:1px solid #2a1a0a;text-align:center">' +
 '<div style="color:#3a2a1a;font-size:9px;letter-spacing:1px;font-style:italic">- SPERR → SUMMER -</div>' +
 // v13r: 抑制器效果用红色突出
 '<div style="margin-top:6px;padding:8px 10px;background:#3a0a0a;border:1px solid #a04040;border-radius:3px;box-shadow:inset 0 0 6px rgba(160,64,64,0.4)">' +
-'<div style="color:#e04040;font-size:11px;font-weight:bold;letter-spacing:1px;text-shadow:0 0 4px rgba(224,64,64,0.6)">⚠ 抑制器达到 3 V 后</div>' +
-'<div style="color:#c83030;font-size:10px;margin-top:2px;text-shadow:0 0 3px rgba(200,48,48,0.5)">蜂鸣器被锁死·无法发声</div>' +
+'<div style="color:#e04040;font-size:11px;font-weight:bold;letter-spacing:1px;text-shadow:0 0 4px rgba(224,64,64,0.6)">开门瞬间 · 抑制器电压 = '+circuitModel.ratedV+' V</div>' +
+'<div style="color:#c83030;font-size:10px;margin-top:2px;text-shadow:0 0 3px rgba(200,48,48,0.5)">仅此时蜂鸣器静音</div>' +
 '</div>' +
 '</div>' +
 '</div>' +
@@ -5372,50 +5342,34 @@ unlockKnowledge('ohms_law');
 openCircuitModal();
 }
 
-// 电路系统 v2:原型题 3 拓扑
-// 干路:电源 12V + 内阻 0.5Ω + L_gate (门锁 3V/1Ω) + 变阻器 R (0~20Ω)
-// 两条并联支路:
-//   上支路:S1 + L1 (门铃蜂鸣器 6V/16Ω)
-//   下支路:S2 + L2 (报警器 9V/12Ω)
-// 玩家目标:L_gate 工作(门能开)+ L1 静默 + L2 静默(可选)
-// 解(S1、S2 都闭合时):
-//   L_gate ≥ 3V:R ≤ ? (始终满足 · 验算 R=20 → U_gate=12×1/20.36=0.59V ❌)
-// 门锁阻值需调整:R_total = 1 + 0.5 + R + 6.86 = 8.36 + R
-//   U_gate = 12/(8.36+R) × 1
-//   U_gate=3V → 12=3(8.36+R) → R=-4.36Ω (恒满足) ✓
-//   R=20时 U_gate=0.59V → 门锁失电
-// L1 静默 U<6V:82.29/(8.36+R) < 6 → R > 5.36Ω
-// L2 静默 U<9V:82.29/(8.36+R) < 9 → 恒满足
-// 矛盾:R>5.36让门锁失电
-// 调整:L1 额定改 4V(更小)→ R > 12.21Ω → U_gate=12×1/20.57=0.58V 仍失电
-// 最终参数采用:L1=6V/16Ω, L2=9V/12Ω, 门锁=3V/1Ω
-// 干路 R_total = 8.36 + R
-//   R=0:  U_gate=1.43V ❌
-//   R=1:  U_gate=1.29V ❌
-//   R=2:  U_gate=1.16V ❌
-// 门锁在这个参数下始终不足 3V--需要重新设计
-// 最终:采用门锁 2V/1Ω(额定低);U_gate=2V → R<1.86Ω
-// 但 R<1.86 时 L1=82.29/(8.36+R)/16×16=82.29/(8.36+R) > 6V → L1 工作中
-// 关键问题:门锁电压与 R 反相关,L1 电压也与 R 反相关
-// 真实解:门锁电压需达到 2V 时,R ≤ 1.86Ω;
-//         L1 静默需 R > 5.36Ω;
-//         两者矛盾。
-// 解决:把 L1 的额定电压从 6V 降到 2V(蜂鸣器可以"工作电压"是 2V)
-//   U_L1 = 82.29/(8.36+R)
-//   U_L1 < 2V → R > 32.78Ω(超出 R 范围)
-// 解决:把 R 范围扩大到 0~50Ω
-//   R > 32.78Ω 时 L1 静默,门锁 R<1.86 → 还是矛盾
-// 最终方案:使用 R_par 更小的参数
-//   L1=8Ω L2=6Ω → R_par=3.43Ω
-//   R_total = 2+0.5+R+3.43 = 5.93+R
-//   I = 12/(5.93+R)
-//   U_gate = 24/(5.93+R) ≥ 4V → R ≤ 0.07Ω
-//   U_L1 = 12*3.43/(5.93+R) = 41.16/(5.93+R) < 6V → R > 1.93Ω
-// 矛盾:R ≤ 0.07 且 R > 1.93 → 无解
+// 两处铭牌和开门时的计算共用出厂参数。工作电源视为理想电源。
+var circuitModel = Object.freeze({
+  supplyV: 12, ratedV: 3, suppressorOhm: 6, buzzerOhm: 12, fixedOhm: 6
+});
+
+// D 只驱动继电器。开门吸合后，C 路的蜂鸣器与定值电阻串联，和 B 路并联。
+// 先求并联部分的端电压，再取抑制器本身的分压。
+function suppressorVoltageAtDoorOpen(pos, resistance){
+  if(!['A','B','C','D'].includes(pos) || !Number.isFinite(resistance) || resistance<0)return NaN;
+  var m = circuitModel;
+  var main = pos==='A' ? resistance : 0;
+  var lower = m.suppressorOhm + (pos==='B' ? resistance : 0);
+  var upper = m.buzzerOhm + m.fixedOhm + (pos==='C' ? resistance : 0);
+  var parallel = lower * upper / (lower + upper);
+  var branchV = m.supplyV * parallel / (main + parallel);
+  return branchV * m.suppressorOhm / lower;
+}
+
 function openCircuitModal(){
 if(gameLoader && gameLoader.need(2,['diagram'],openCircuitModal)) return;
 var existing = document.getElementById('circuitOverlay');
-if(existing){ openPanelOverlay('circuitOverlay'); return; }
+if(existing){
+  // 可以先开电路箱再读铭牌，光锥重试后也要重新核对铭牌是否可见。
+  if(!!existing.querySelector('.instrument-plate')===gameState.buzzerNameplateShown){
+    openPanelOverlay('circuitOverlay');return;
+  }
+  existing.remove();
+}
 var html = '<div class="knowledge-overlay" id="circuitOverlay" role="dialog" aria-modal="true" aria-labelledby="circuitModalTitle" onclick="if(event.target===this)closeCircuitModal()">'+
 '<div class="knowledge-modal" style="max-width:'+(gameState.buzzerNameplateShown?'920px':'600px')+';border-color:#c8a83a;display:flex;gap:14px">' +
 // 左列
@@ -5424,14 +5378,14 @@ var html = '<div class="knowledge-overlay" id="circuitOverlay" role="dialog" ari
 // 顶部
 '<h2 id="circuitModalTitle" style="color:#c8a83a;text-align:center;letter-spacing:6px;margin:0 44px 6px"><svg class="line-icon" aria-hidden="true"><use href="#etch-circuit"/></svg>电路系统</h2>'+
 '<div style="text-align:center;color:#8a7a6a;font-size:12px;margin-bottom:14px">- 三等车厢·控制柜 -</div>'+
-// === 上窗口:电路图 (按炫爷原图) ===
+// 与石墨接入面板共用同一张电路图。
 '<div id="circuitSVGContainer" style="background:#f0e4c8;border:2px solid #4a3a1a;border-radius:6px;padding:8px;margin-bottom:10px;box-shadow:inset 0 0 20px rgba(74,58,26,0.3);text-align:center">' +
-'<img src="'+circuitImageURL+'" alt="电路图" style="max-width:100%;max-height:320px;height:auto;display:block;margin:0 auto;border:1px solid #8a7a6a">'+
+'<img src="'+circuitImageURL+'" alt="A 为工作电源干路。上支路 C 串联蜂鸣器、定值电阻和常开触点，下支路 B 接抑制器。D 为独立的门控回路。" style="max-width:100%;max-height:320px;height:auto;display:block;margin:0 auto;border:1px solid #8a7a6a">'+
 '</div>'+
 // 说明文案
 '<div style="background:#2a1a10;border-left:3px solid #c8a83a;padding:10px 14px;margin-bottom:12px;border-radius:4px">' +
 '<div style="color:#c8a83a;font-size:12px;font-weight:bold;letter-spacing:1px;margin-bottom:4px">开门发声系统的电路图</div>' +
-'<div style="color:#d4c5b5;font-size:13px;line-height:1.7;font-style:italic">门一开，右侧开关闭合，蜂鸣器便会得电。<br>图画得很乱，但线路关系还算清楚。</div>' +
+'<div style="color:#d4c5b5;font-size:13px;line-height:1.7;font-style:italic">我顺着虚线看过去。门一开，右侧开关闭合，继电器就会接通左上方的触点。</div>' +
 '</div>'+
 // === v13l: 下窗口 - 背包 (点开才显示物品 · 点物品 + 出现使用按钮) ===
 '<div style="background:#1a1008;border:1px solid #3a2a1a;border-radius:6px;padding:10px;margin-bottom:12px">' +
@@ -5461,16 +5415,16 @@ var html = '<div class="knowledge-overlay" id="circuitOverlay" role="dialog" ari
 '</div>' +
 // v13s: 加大字号 + 数值用金色高亮 - 让玩家一眼看到
 '<table style="width:100%;font-size:11px;border-collapse:collapse;font-family:Georgia,serif">' +
-'<tr style="border-bottom:1px dotted #4a3a1a"><td style="padding:4px 4px;color:#1a0a00;font-size:10px;text-shadow:0 1px 0 #c8b878">电源 V</td><td style="padding:4px 4px;color:#3a2a0a;font-family:\'Courier New\',monospace;text-align:right;font-weight:bold;font-size:14px;text-shadow:0 1px 0 #f0e090">12 V</td></tr>' +
-'<tr style="border-bottom:1px dotted #4a3a1a;background:rgba(192,48,48,0.08)"><td style="padding:4px 4px;color:#1a0a00;font-size:10px;text-shadow:0 1px 0 #c8b878">抑制器 V</td><td style="padding:4px 4px;color:#a02020;font-family:\'Courier New\',monospace;text-align:right;font-weight:bold;font-size:14px;text-shadow:0 0 4px rgba(160,32,32,0.5)">3 V</td></tr>' +
-'<tr style="border-bottom:1px dotted #4a3a1a"><td style="padding:4px 4px;color:#1a0a00;font-size:10px;text-shadow:0 1px 0 #c8b878">抑制器 R</td><td style="padding:4px 4px;color:#3a2a0a;font-family:\'Courier New\',monospace;text-align:right;font-weight:bold;font-size:14px;text-shadow:0 1px 0 #f0e090">6 Ω</td></tr>' +
-'<tr style="border-bottom:1px dotted #4a3a1a"><td style="padding:4px 4px;color:#1a0a00;font-size:10px;text-shadow:0 1px 0 #c8b878">蜂鸣器 R</td><td style="padding:4px 4px;color:#3a2a0a;font-family:\'Courier New\',monospace;text-align:right;font-weight:bold;font-size:14px;text-shadow:0 1px 0 #f0e090">12 Ω</td></tr>' +
-'<tr><td style="padding:4px 4px;color:#1a0a00;font-size:10px;text-shadow:0 1px 0 #c8b878">定值 R_s</td><td style="padding:4px 4px;color:#3a2a0a;font-family:\'Courier New\',monospace;text-align:right;font-weight:bold;font-size:14px;text-shadow:0 1px 0 #f0e090">6 Ω</td></tr>' +
+'<tr style="border-bottom:1px dotted #4a3a1a"><td style="padding:4px 4px;color:#1a0a00;font-size:10px;text-shadow:0 1px 0 #c8b878">工作电源</td><td style="padding:4px 4px;color:#3a2a0a;font-family:\'Courier New\',monospace;text-align:right;font-weight:bold;font-size:14px;text-shadow:0 1px 0 #f0e090">' + circuitModel.supplyV + ' V</td></tr>' +
+'<tr style="border-bottom:1px dotted #4a3a1a;background:rgba(192,48,48,0.08)"><td style="padding:4px 4px;color:#1a0a00;font-size:10px;text-shadow:0 1px 0 #c8b878">抑制器电压</td><td style="padding:4px 4px;color:#a02020;font-family:\'Courier New\',monospace;text-align:right;font-weight:bold;font-size:14px;text-shadow:0 0 4px rgba(160,32,32,0.5)">' + circuitModel.ratedV + ' V</td></tr>' +
+'<tr style="border-bottom:1px dotted #4a3a1a"><td style="padding:4px 4px;color:#1a0a00;font-size:10px;text-shadow:0 1px 0 #c8b878">抑制器 R</td><td style="padding:4px 4px;color:#3a2a0a;font-family:\'Courier New\',monospace;text-align:right;font-weight:bold;font-size:14px;text-shadow:0 1px 0 #f0e090">' + circuitModel.suppressorOhm + ' Ω</td></tr>' +
+'<tr style="border-bottom:1px dotted #4a3a1a"><td style="padding:4px 4px;color:#1a0a00;font-size:10px;text-shadow:0 1px 0 #c8b878">蜂鸣器 R</td><td style="padding:4px 4px;color:#3a2a0a;font-family:\'Courier New\',monospace;text-align:right;font-weight:bold;font-size:14px;text-shadow:0 1px 0 #f0e090">' + circuitModel.buzzerOhm + ' Ω</td></tr>' +
+'<tr><td style="padding:4px 4px;color:#1a0a00;font-size:10px;text-shadow:0 1px 0 #c8b878">定值 R<sub>s</sub></td><td style="padding:4px 4px;color:#3a2a0a;font-family:\'Courier New\',monospace;text-align:right;font-weight:bold;font-size:14px;text-shadow:0 1px 0 #f0e090">' + circuitModel.fixedOhm + ' Ω</td></tr>' +
 '</table>' +
 // v13r: 侧边小铭牌 - 抑制器效果用红色突出
 '<div style="margin-top:6px;padding:6px 4px;background:#3a0a0a;border:1px solid #a04040;border-radius:3px;box-shadow:inset 0 0 4px rgba(160,64,64,0.4);text-align:center">' +
-'<div style="color:#e04040;font-size:9px;font-weight:bold;letter-spacing:1px;text-shadow:0 0 3px rgba(224,64,64,0.6)">抑制器工作电压 3&nbsp;V</div>' +
-'<div style="color:#c83030;font-size:8px;margin-top:1px;text-shadow:0 0 2px rgba(200,48,48,0.5)">蜂鸣器锁死</div>' +
+'<div style="color:#e04040;font-size:9px;font-weight:bold;letter-spacing:1px;text-shadow:0 0 3px rgba(224,64,64,0.6)">开门时抑制器电压 = '+circuitModel.ratedV+'&nbsp;V</div>' +
+'<div style="color:#c83030;font-size:8px;margin-top:1px;text-shadow:0 0 2px rgba(200,48,48,0.5)">仅此时蜂鸣器静音</div>' +
 '</div>' +
 '</div>'
 : '')+
@@ -5543,10 +5497,10 @@ r.style.borderColor = '#3a2a1a';
 });
 // 判定物品: 能否接入电路
 if(it.id === 'graphite'){
-if(gameState.circuitRSet){
-useWrap.innerHTML = '<div style="color:#8a7a6a;font-size:12px;font-style:italic">已接入电路·R_s = '+(gameState.customR||0).toFixed(1)+' Ω</div>';
-} else {
 useWrap.style.display = 'block';
+if(gameState.circuitRSet){
+useWrap.innerHTML = '<div style="color:#8a7a6a;font-size:12px;font-style:italic">已接入 '+gameState.graphitePosition+' 点 · 石墨 '+(gameState.customR||0).toFixed(1)+' Ω</div>';
+} else {
 useWrap.innerHTML = '<button onclick="useCircuitItem(\'graphite\')" style="padding:8px 22px;background:linear-gradient(180deg,#3a2a1a,#4a3a1a);border:1px solid #c8a83a;border-radius:6px;color:#c8a83a;cursor:pointer;font-family:Georgia,serif;font-size:13px">⚡ 接入电路</button>';
 }
 } else {
@@ -5563,7 +5517,8 @@ if(id === 'graphite'){
 if(gameState.circuitRSet) return; // 已设置过
 closeCircuitModal(); // 先关电路 modal
 setTimeout(function(){
-var ov = ensureGraphiteInputModal();
+ensureGraphiteInputModal();
+gameState.graphitePosition = null;
 document.getElementById('graphiteInputBody').innerHTML = renderGraphiteInputBody();
 document.getElementById('graphiteInputBody').scrollTop=0;
 openPanelOverlay('graphiteInputModal');
@@ -5571,12 +5526,6 @@ openPanelOverlay('graphiteInputModal');
 return;
 }
 }
-
-// [v13d 重构] 渲染电路图 - 严格按炫爷原图:
-//   - 上半部分: 原边控制回路 (门开关 -> 电池 U1 -> R_s1 -> 原边线圈 4 圈)
-//   - 中部: 电磁铁铁芯 + 衔铁 (被吸下时副边开关闭合)
-//   - 下半部分: 副边工作回路 (电池 U2 -> R_s2 -> 蜂鸣器1/抑制器2 并联)
-//   - A 表 (副边干路), V 表 (并联两端)
 
 function ensureGraphiteInputModal(){
 var ov = document.getElementById('graphiteInputModal');
@@ -5588,16 +5537,14 @@ div.setAttribute('role', 'dialog');
 div.setAttribute('aria-modal', 'true');
 div.setAttribute('aria-labelledby', 'graphiteInputTitle');
 div.setAttribute('onclick', 'if(event.target===this)closeGraphiteInput()');
-// v13n: modal 加宽 (440→700) 容纳电路图 + 明确说明"接入干路作为电阻"
-// v14: 加 max-height + 滚动,避免 A/B/C/D 加进来后按钮被挤出视口
 div.innerHTML = '<div class="modal-content" style="max-width:700px;max-height:92vh;background:#1a1410;border:1px solid #c8a83a;border-radius:10px;padding:0;overflow:hidden;display:flex;flex-direction:column;position:relative">'+
 '<button class="panel-close-x panel-close-absolute" onclick="closeGraphiteInput()" aria-label="关闭石墨接入面板">×</button>'+
 '<div style="padding:12px 16px;background:linear-gradient(180deg,#3a2a1a,#2a1a10);border-bottom:2px solid #c8a83a">'+
-'<div id="graphiteInputTitle" style="padding-right:44px;color:#c8a83a;font-size:14px;letter-spacing:2px;font-family:Georgia,serif"><svg class="line-icon" aria-hidden="true"><use href="#etch-circuit"/></svg>接入干路·填入长度</div>'+
+'<div id="graphiteInputTitle" style="padding-right:44px;color:#c8a83a;font-size:14px;letter-spacing:2px;font-family:Georgia,serif"><svg class="line-icon" aria-hidden="true"><use href="#etch-circuit"/></svg>接入石墨</div>'+
 '</div>'+
 // v13n: 顶部嵌入电路图 (供计算参考)
 '<div class="graphite-diagram">'+
-'<img src="'+circuitImageURL+'" alt="电路图" style="max-width:100%;max-height:200px;height:auto;display:block;margin:0 auto;border:1px solid #8a7a6a">'+
+'<img src="'+circuitImageURL+'" alt="A 为工作电源干路。上支路 C 串联蜂鸣器、定值电阻和常开触点，下支路 B 接抑制器。D 为独立的门控回路。" style="max-width:100%;max-height:200px;height:auto;display:block;margin:0 auto;border:1px solid #8a7a6a">'+
 '<div>电路图</div>'+
 '</div>'+
 '<div id="graphiteInputBody" style="padding:16px;overflow-y:auto;flex:1;min-height:0"></div>'+
@@ -5611,15 +5558,18 @@ closePanelOverlay('graphiteInputModal');
 }
 
 // 石墨谜题唯一数据源：物理经验、计算和接入判定都从这里取值。
-var graphiteModel = {
+var graphiteModel = Object.freeze({
 rho: 1e-5,                    // Ω·m
 area: 1e-8,                   // m²
-maxLengthCm: 3,               // 从短铅笔中取出的石墨棒总长约 3 cm
-targetResistanceByPosition: { A: 6 }
-};
+maxLengthCm: 3                // 从短铅笔中取出的石墨棒总长约 3 cm
+});
 
 function graphiteResistanceForLengthCm(lengthCm){
 return graphiteModel.rho * (lengthCm / 100) / graphiteModel.area;
+}
+
+function graphitePowerOfTen(value){
+  return '10<sup>'+Math.log10(value)+'</sup>';
 }
 
 function toggleGraphiteParams(control){
@@ -5629,19 +5579,17 @@ control.setAttribute('aria-expanded',String(!params.hidden));
 }
 function renderGraphiteInputBody(){
 var hasPhysics = gameState.unlockedExperiences.indexOf('physics_experience')!==-1;
-// v13n: 爱因斯坦口吻介绍物理参数
-// v13r: 直接给数值, 注明来自物理经验, 不需玩家点能力
 var einsteinTip = hasPhysics ?
 '<div style="margin-top:8px;padding-top:8px;border-top:1px dashed #3a2a1a;font-size:11px;line-height:1.8">' +
 '<div style="display:flex;justify-content:space-between;background:#1a0a06;padding:6px 10px;border-radius:3px;margin-bottom:4px">' +
 '<span style="color:#8a7a6a">电阻率 ρ</span>' +
-'<span style="color:#c8a83a;font-family:monospace">10<sup>-5</sup> Ω·m</span>' +
+'<span style="color:#c8a83a;font-family:monospace">'+graphitePowerOfTen(graphiteModel.rho)+' Ω·m</span>' +
 '</div>' +
 '<div style="display:flex;justify-content:space-between;background:#1a0a06;padding:6px 10px;border-radius:3px">' +
 '<span style="color:#8a7a6a">横截面积 S</span>' +
-'<span style="color:#c8a83a;font-family:monospace">10<sup>-8</sup> m<sup>2</sup></span>' +
+'<span style="color:#c8a83a;font-family:monospace">'+graphitePowerOfTen(graphiteModel.area)+' m<sup>2</sup></span>' +
 '</div>' +
-'<div style="margin-top:6px;color:#8a7a6a">公式中的 L 使用米；输入框使用厘米，代入前需换算。</div>' +
+'<div style="margin-top:6px;color:#8a7a6a">公式中的 L 使用米。代入前把厘米换算成米。</div>' +
 '</div>' :
 '<div style="margin-top:8px;padding-top:8px;border-top:1px dashed #3a2a1a;font-size:11px;line-height:1.8;color:#8a7a6a">我还没有这块石墨的材料参数。</div>';
 var html = '<div style="margin-bottom:12px;padding:8px 10px;background:#0e0a06;border-radius:6px;border:1px solid #5a4a3a">' +
@@ -5666,15 +5614,15 @@ einsteinTip +
 '</div>' +
 // 数字输入
 '<div style="margin-bottom:12px">' +
-'<label for="graphiteInputL" style="display:block;color:#c8a83a;font-size:12px;margin-bottom:6px;letter-spacing:1px">接入长度 L</label>' +
+'<label for="graphiteInputL" style="display:block;color:#c8a83a;font-size:12px;margin-bottom:6px;letter-spacing:1px">接入长度 L（可用 '+graphiteModel.maxLengthCm+' cm）</label>' +
 '<div style="display:flex;gap:8px;align-items:center">' +
-'<input type="number" id="graphiteInputL" inputmode="decimal" step="0.01" min="0" max="'+graphiteModel.maxLengthCm+'" placeholder="填入长度..." style="flex:1;padding:8px;background:#0e0a06;border:1px solid #5a4a3a;border-radius:4px;color:#c8a83a;font-size:16px;font-family:monospace;text-align:center" />' +
+'<input type="number" id="graphiteInputL" inputmode="decimal" oninput="document.getElementById(\'graphiteInputFeedback\').textContent=\'\'" step="0.01" min="0" max="'+graphiteModel.maxLengthCm+'" placeholder="填入长度..." style="flex:1;padding:8px;background:#0e0a06;border:1px solid #5a4a3a;border-radius:4px;color:#c8a83a;font-size:16px;font-family:monospace;text-align:center" />' +
 '<span style="color:#8a7a6a;font-size:12px">cm</span>' +
 '</div>' +
 '</div>' +
-'<div id="graphiteInputFeedback" style="margin-bottom:12px;padding:8px;background:rgba(200,168,58,0.05);border-radius:4px;color:#a8b89a;font-size:11px;text-align:center;min-height:32px"></div>' +
+'<div id="graphiteInputFeedback" role="status" style="margin-bottom:12px;padding:8px;background:rgba(200,168,58,0.05);border-radius:4px;color:#a8b89a;font-size:11px;text-align:center;min-height:32px"></div>' +
 '<div style="display:flex">' +
-'<button onclick="confirmGraphiteInput()" style="width:100%;min-height:44px;padding:10px;background:#4a3a1a;border:1px solid #c8a83a;border-radius:6px;color:#c8a83a;cursor:pointer;font-family:Georgia,serif;font-size:13px">✓ 确认接入干路</button>' +
+'<button onclick="confirmGraphiteInput()" style="width:100%;min-height:44px;padding:10px;background:#4a3a1a;border:1px solid #c8a83a;border-radius:6px;color:#c8a83a;cursor:pointer;font-family:Georgia,serif;font-size:13px">确认接入</button>' +
 '</div>';
 return html;
 }
@@ -5702,10 +5650,11 @@ if(fb) fb.innerHTML = '';
 
 // [v13 新增] 确认接入并判定
 function confirmGraphiteInput(){
+if(gameState.circuitRSet)return;
 var inputEl = document.getElementById('graphiteInputL');
 if(!inputEl) return;
-var L = parseFloat(inputEl.value);
-if(isNaN(L) || L <= 0){
+var L = Number(inputEl.value);
+if(!Number.isFinite(L) || L <= 0){
 document.getElementById('graphiteInputFeedback').innerHTML = '<span style="color:#a04040">⚠ 请输入大于 0 的数</span>';
 return;
 }
@@ -5719,30 +5668,18 @@ if(!pos){
 document.getElementById('graphiteInputFeedback').innerHTML = '<span style="color:#a04040">⚠ 请先选择接入位置 (A / B / C / D)</span>';
 return;
 }
-// 接入位置决定所需电阻；实际电阻由物理经验中的 ρ、S 和玩家输入长度共同计算。
+// 只容许浮点舍入误差。铭牌按额定值触发，过压也不静音。
 var actualResistance = graphiteResistanceForLengthCm(L);
-var targetResistance = graphiteModel.targetResistanceByPosition[pos];
-var ok = targetResistance !== undefined && Math.abs(actualResistance - targetResistance) < 0.05;
-
-if(ok){
+var voltage = suppressorVoltageAtDoorOpen(pos, actualResistance);
+if(Math.abs(voltage - circuitModel.ratedV) < 1e-9){
 gameState.customR = actualResistance;
-gameState.customRTarget = targetResistance;
 gameState.circuitRSet = true;
 gameState.buzzerSilent = true;
 closeGraphiteInput();
-say('这段石墨的电阻约为 '+actualResistance.toFixed(2)+' Ω。\n\n抑制器已经达到正常工作电压 3 V.\n\n<em>开门后蜂鸣器不再发声.</em>');
-setTimeout(function(){
-showToast('⚡', '抑制器正常工作', '开门不再发出声音');
-}, 1500);
+say('我把石墨接在了 '+pos+' 点，电阻是 '+actualResistance.toFixed(1)+' Ω。\n\n开门时，抑制器两端正好是 '+circuitModel.ratedV+' V。蜂鸣器不会响。');
 } else {
-// 接入位置或长度错误
 var feedback = document.getElementById('graphiteInputFeedback');
-var lengthM = L / 100;
-var msg = '❌ 位置 '+pos+' · 长度 L = '+L.toFixed(2)+' cm = '+lengthM.toFixed(4)+' m · 石墨电阻约 '+actualResistance.toFixed(2)+' Ω · 似乎抑制器没有正常工作';
-feedback.innerHTML = '<div style="background:rgba(160,64,64,0.1);border:1px solid #a04040;padding:10px;border-radius:4px;margin-bottom:8px">' +
-'<span style="color:#a04040;display:block;line-height:1.7;font-size:12px">'+msg+'</span>' +
-'</div>' +
-'<div style="color:#c8a83a;font-size:11px;text-align:center;font-style:italic">似乎抑制器没有正常工作 · 调整位置或长度</div>';
+feedback.innerHTML = '<span style="color:#a04040">'+pos+' 点 · '+L+' cm · '+actualResistance.toFixed(2)+' Ω<br>我算了一遍。开门时，抑制器的电压不对。</span>';
 // 按钮闪一下提示错误
 var btn = document.querySelector('#graphiteInputModal button[onclick="confirmGraphiteInput()"]');
 if(btn){
@@ -5771,29 +5708,6 @@ if(container){ container.style.display = 'none'; container.innerHTML = ''; }
 if(useWrap){ useWrap.style.display = 'none'; useWrap.innerHTML = ''; }
 }
 
-// 电路计算 (v2 拓扑)
-//
-// 干路:12V 电源 + r=0.5Ω 内阻 + L_gate (4V/2Ω) + R (0~20Ω) 串联
-// 两条并联支路(S1/S2 各自独立控制)
-//   上支路:S1 + L1 (6V/16Ω)
-//   下支路:S2 + L2 (9V/12Ω)
-//
-// 有效并联电阻 R_par =
-//   S1,S2 都闭:R1 || R2 = 16*12/28 = 6.86Ω
-//   只 S1 闭    :16Ω (L1 单独)
-//   只 S2 闭    :12Ω (L2 单独)
-//   都断        :∞ (开路)
-//
-// 干路总电阻 R_total = 2 + 0.5 + R + R_par
-// 干路电流 I = 12 / R_total
-// U_L_gate = I × 2   (门锁电压)
-// U_L1, U_L2 = I × R_par 各端电压 = U_并联(两支路并联后电压相同)
-//   单支路时:U_L1 = I × 16, U_L2 = I × 12
-//
-// 验证:R=5 时
-//   R_total = 2 + 0.5 + 5 + 6.86 = 14.36Ω
-//   I = 0.836A
-//   U_gate = 1.67V ❌ 门锁失电
 function playDoorBuzzerSound(){
 if(!gameState.bgmOn) return;
 // 开门提示声:较响亮的双音(低频嗡鸣,模拟蜂鸣器)
@@ -6011,7 +5925,7 @@ var knowledge = [
 
 // ===== 电学(关卡 2 解锁)=====
 // v13z: 精简为两条核心知识 - 欧姆定律 + 电阻率公式
-{id:'ohms_law',category:'电学', icon:'⚡',label:'欧姆定律',body:'<p>电路中有三个最基本的量:<strong>电压 U</strong>、<strong>电流 I</strong>、<strong>电阻 R</strong>。</p><p>· <strong>电压 U</strong>是"推动电流的力"--水塔的水压。<br>· <strong>电流 I</strong>是电荷的流动--水流本身。<br>· <strong>电阻 R</strong>是"阻碍电流的墙"--管路是粗是细。</p><p>三者被一个简单的等式联系在一起:</p><p style="text-align:center;font-size:15px;margin:12px 0;color:#c8a83a"><strong>U = I · R</strong></p><p style="text-align:center;color:#8a7a6a;font-size:13px">电压 = 电流 × 电阻</p><p>这是<strong>欧姆定律</strong>。它说明三件事:</p><p>· 电压越高·电流越大。<br>· 电阻越大·电流越小。<br>· 三者只要知道两个·就能反推第三个。</p>'},
+{id:'ohms_law',category:'电学', icon:'⚡',label:'欧姆定律',body:'<p>电路中有三个最基本的量:<strong>电压 U</strong>、<strong>电流 I</strong>、<strong>电阻 R</strong>。</p><p>· <strong>电压 U</strong>是"推动电流的力"--水塔的水压。<br>· <strong>电流 I</strong>是电荷的流动--水流本身。<br>· <strong>电阻 R</strong>是"阻碍电流的墙"--管路是粗是细。</p><p>三者被一个简单的等式联系在一起:</p><p style="text-align:center;font-size:15px;margin:12px 0;color:#c8a83a"><strong>U = I · R</strong></p><p style="text-align:center;color:#8a7a6a;font-size:13px">电压 = 电流 × 电阻</p><p>电阻一定时，电压越高，电流越大。电压一定时，电阻越大，电流越小。</p><p>串联时电流相同，各段电压相加。<br><strong>R = R₁ + R₂</strong></p><p>并联时各支路两端电压相同，支路电流相加。<br><strong>1/R = 1/R₁ + 1/R₂</strong></p>'},
 {id:'resistivity_formula',category:'电学', icon:'📐',label:'电阻率公式',body:'<p>导体的电阻由材料、长度和粗细共同决定：</p><p style="text-align:center;font-size:15px;margin:12px 0;color:#c8a83a"><strong>R = ρ · L / S</strong></p><p>ρ 是材料的电阻率；L 越长，电阻越大；截面积 S 越大，电阻越小。</p><p>石墨的电阻率高于金属。改变石墨芯接入电路的长度，就能连续改变电阻。</p><p style="background:rgba(200,168,58,.06);border:1px solid #5a4a3a;border-radius:6px;padding:10px;margin-top:10px;font-size:13px"><strong style="color:#c8a83a">记忆点</strong><br>材料决定 ρ；长度增加，R 增大；导体变粗，R 减小。</p>'}
 ,
 // ===== 光学（第四关·只在亲手观察相应现象后记录） =====
@@ -6324,7 +6238,7 @@ window.__memoPage = cur;
 } else {
 descHtml = '<div style="color:#d4c5b5;font-size:13px;line-height:1.7;margin-bottom:10px">'+it.desc+
 (it.id==='graphite' && gameState.unlockedExperiences.indexOf('physics_experience')!==-1 ?
-'<div style="margin-top:10px;padding:10px;background:rgba(200,168,58,0.06);border:1px solid #5a4a3a;border-radius:6px"><strong style="color:#c8a83a">【物理经验】</strong><br/>· 电阻率 ρ = 10<sup>-5</sup> Ω·m<br/>· 横截面积 S = 10<sup>-8</sup> m<sup>2</sup><br/>· 电阻关系：R = ρL/S<br/>· 公式中的长度 L 使用 m；从 cm 代入时需先除以 100。</div>' : '')
+'<div style="margin-top:10px;padding:10px;background:rgba(200,168,58,0.06);border:1px solid #5a4a3a;border-radius:6px"><strong style="color:#c8a83a">【物理经验】</strong><br/>· 电阻率 ρ = '+graphitePowerOfTen(graphiteModel.rho)+' Ω·m<br/>· 横截面积 S = '+graphitePowerOfTen(graphiteModel.area)+' m<sup>2</sup><br/>· 电阻关系：R = ρL/S<br/>· 公式中的 L 使用米。厘米数除以 100 即为米数。</div>' : '')
 +'</div>';
 }
 items.innerHTML = '<div class="item-detail">'+
@@ -6416,7 +6330,7 @@ btns += '<div style="font-size:11px;color:#8a7a6a;font-style:italic;align-self:c
 // 只显示"使用"按钮
 if(id === 'graphite'){
 if(gameState.circuitRSet){
-btns += '<div style="font-size:11px;color:#8a7a6a;font-style:italic;align-self:center">已接入电路·R_s = '+(gameState.customR||0).toFixed(1)+' Ω</div>';
+btns += '<div style="font-size:11px;color:#8a7a6a;font-style:italic;align-self:center">已接入 '+gameState.graphitePosition+' 点 · 石墨 '+(gameState.customR||0).toFixed(1)+' Ω</div>';
 } else {
 btns += '<button onclick="useBackpackItem(\'graphite\')" style="'+btnStyle+'background:'+darkGold+';border:1px solid '+gold+';color:'+gold+'">使用</button>';
 }
@@ -7053,8 +6967,8 @@ var alreadyOpened = isDoor ? gameState.buzzerUnscrewed : gameState.circuitUnscre
 var stateKey = isDoor ? 'buzzerUnscrewed' : 'circuitUnscrewed';
 var label = isDoor ? '蜂鸣器' : '电路箱';
 var sayText = isDoor
-? '刺刀顺着螺纹旋转,四颗黄铜小螺丝松脱了。蜂鸣器后壳微微翘起--可以看见背后的铭牌了。'
-: '电路箱的螺丝一样被挑开了。里面是一块灰绿色胶木板,上面嵌着变阻器、开关与几条铜线接出的门锁。';
+? '我用刀尖旋松了四颗螺丝。后壳翘起一角，底下露出一块黄铜铭牌。'
+: '我撬开电路箱。灰绿色的胶木板上，几根铜线绕过一只继电器。';
 
 if(alreadyOpened){
 // 已经拆过:再点提示可以进入下一步
@@ -7652,7 +7566,6 @@ function snapshotLevel2(){
     pencilDissected: gameState.pencilDissected,
     buzzerNameplateShown: gameState.buzzerNameplateShown,
     customR: gameState.customR,
-    customRTarget: gameState.customRTarget,
     circuitRSet: gameState.circuitRSet,
     graphitePosition: gameState.graphitePosition,
     buzzerSilent: gameState.buzzerSilent,
@@ -7660,9 +7573,6 @@ function snapshotLevel2(){
     soldierDead: gameState.soldierDead,
     coldMindDoorHint: gameState.coldMindDoorHint,
     citizenNegotiationShown: gameState.citizenNegotiationShown,
-    R_var: gameState.R_var,
-    S1_closed: gameState.S1_closed,
-    buzzerShorted: gameState.buzzerShorted,
     soldierKeyTaken: gameState.soldierKeyTaken,
     pwdFound: gameState.pwdFound
   };

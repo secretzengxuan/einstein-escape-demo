@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 384" width="760" height="384" fill="none">
+  <title>第九节车厢 · 开门发声电路</title>
+  <desc>左侧工作电路，干路 A 连接电源。上支路 C 串联蜂鸣器、定值电阻和常开触点，下支路 B 接抑制器。右侧门开关和线圈位于独立的控制回路 D，虚线表示继电器联动。</desc>
+  <style>
+    .wire{stroke:#36291e;stroke-width:5;stroke-linejoin:round;stroke-linecap:round}
+    .pin{fill:#36291e}
+    text{fill:#36291e;font:700 32px 'Songti SC','Noto Serif CJK SC',serif;text-anchor:middle}
+    .letter{font:bold 36px Georgia,serif}
+    .link{stroke:#796044;stroke-width:3.5;stroke-dasharray:10 8}
+  </style>
+  <!-- 左侧为工作回路。开门时，继电器使常开触点闭合。 -->
+  <g class="wire">
+    <path d="M32 101H68 M176 101H204 M274 101H350 M401 101H435V338H207 M189 338H32V101"/>
+    <path d="M32 222H159 M271 222H435"/>
+    <path d="M189 315V361 M207 301V375"/>
+    <rect x="68" y="83" width="108" height="36" rx="3" fill="#264460"/>
+    <rect x="204" y="86" width="70" height="30" fill="#f4e8cf"/>
+    <rect x="159" y="204" width="112" height="36" rx="3" fill="#9c3727"/>
+    <path d="M350 101L397 66"/>
+    <g class="pin">
+      <circle cx="32" cy="222" r="5"/><circle cx="435" cy="222" r="5"/>
+      <circle cx="350" cy="101" r="5"/><circle cx="401" cy="101" r="5"/>
+    </g>
+  </g>
+  <text x="122" y="65" style="fill:#1c395a">蜂鸣器</text>
+  <text x="239" y="66" class="letter" font-style="italic">R<tspan font-size="25" dy="6">s</tspan></text>
+  <text x="215" y="185" style="fill:#922b1e">抑制器</text>
+  <g class="letter">
+    <text class="letter" x="310" y="82">C</text>
+    <text class="letter" x="310" y="203">B</text>
+    <text class="letter" x="310" y="319">A</text>
+  </g>
+  <!-- 虚线只表示机械联动，控制电源与工作电源不相连。 -->
+  <path class="link" d="M374 83V26H579V99"/>
+  <g class="wire">
+    <path d="M488 338V101H529 M629 101H708V172 M708 230V338H559 M541 338H488"/>
+    <path d="M529 101a10 17 0 0 1 20 0a10 17 0 0 1 20 0a10 17 0 0 1 20 0a10 17 0 0 1 20 0a10 17 0 0 1 20 0"/>
+    <path d="M530 117H628 M530 126H628 M541 315V361 M559 301V375"/>
+    <path d="M708 230L673 176"/>
+    <circle class="pin" cx="708" cy="172" r="5"/><circle class="pin" cx="708" cy="230" r="5"/>
+  </g>
+  <text x="579" y="165">继电器</text>
+  <text x="611" y="233">门开关</text>
+  <text class="letter" x="634" y="319">D</text>
+</svg>
