@@ -102,6 +102,7 @@ function remember(text){
  });
 }
 function stopMoving(){
+ resetCursor();
  keys.clear();stickX=stickY=0;pointer.clear();$('#joy i').style.transform='';stepDist=0;
 }
 function discovery(key,title){
@@ -126,11 +127,31 @@ function aimAt(u){
  return hit;
 }
 const atScreen=(clientX,clientY)=>aimAt({x:clientX/innerWidth*2-1,y:1-clientY/innerHeight*2});
-let cursor=null;
+let cursor=null,mousePaused=false;
+const pauseHint='鼠标已释放 · 点击画面继续环顾';
+const locked=()=>document.pointerLockElement===view;
+function resetCursor(){
+ cursor=null;view.classList.remove('hot');
+}
+function pauseMouse(){
+ resetCursor();
+ if(locked())document.exitPointerLock();
+ if(!mousePaused)toast(pauseHint);
+ mousePaused=true;
+}
+function lockMouse(){
+ if(mousePaused&&$('#message').textContent===pauseHint)$('#message').hidden=true;
+ mousePaused=false;
+ resetCursor();
+ view.focus({preventScroll:true});
+ if(!view.requestPointerLock||locked())return;
+ // 浏览器拒绝锁定时仍能直接移动鼠标转向。
+ try{view.requestPointerLock()?.catch(()=>{})}catch{}
+}
 function syncFocus(){
  const o=free()?aimAt(center):null;
- if(cursor){
-   view.classList.toggle('hot',!document.pointerLockElement&&!modal.open&&!fade&&!solved&&!!atScreen(cursor.x,cursor.y));
+ if(cursor&&watching){
+   view.classList.toggle('hot',!modal.open&&!fade&&!!atScreen(cursor.x,cursor.y));
  }
  if(active===o)return;
  active=o;
@@ -345,23 +366,20 @@ function showPanel(kind,html){
 function closePanel(){
  if(!modal.open||solved)return;
  modal.close();
+ resetCursor();
  if(pendingNotice){toast(pendingNotice);pendingNotice=''}
  const target=focusBefore?.offsetParent?focusBefore:view;
  target.focus({preventScroll:true});focusBefore=null;
 }
 function settings(){
- const controls=isTouch?'左下摇杆移动，滑动环顾。靠近后轻触物件，或对准后轻触名称。':'用 W、A、S、D 走动，拖动鼠标或用方向键环顾。靠近后点击物件，或对准后按 E。';
+ const controls=isTouch?'左下摇杆移动，滑动环顾。靠近后轻触物件，或对准后轻触名称。':'用 W、A、S、D 走动，移动鼠标或按方向键环顾。靠近并对准物件，单击左键或按 E 观察。';
  showPanel('settings',head('WAGEN    /    10','操作与设置')+
    '<p>'+controls+'</p>'+
    '<p>观察车窗时视点固定。轻触玻璃可以开关窗，退出观察后继续走动。</p>'+
-   (isTouch?'':'<p><kbd>K</kbd> 知识手记　<kbd>M</kbd> 声音　<kbd>Esc</kbd> 返回</p>')+
-   '<div class="opts"><label><input id="reduced" type="checkbox" '+(reduce?'checked':'')+'> 减少动态效果</label>'+
-   (!isTouch&&view.requestPointerLock?'<button id="lockMouse">鼠标自由环顾</button>':'')+'</div>'+
+   (isTouch?'':'<p>点击空白处可连续转向。按 <kbd>Esc</kbd> 释放鼠标，点击画面继续环顾。</p><p><kbd>K</kbd> 知识手记　<kbd>M</kbd> 声音　<kbd>H</kbd> 设置</p>')+
+   '<div class="opts"><label><input id="reduced" type="checkbox" '+(reduce?'checked':'')+'> 减少动态效果</label></div>'+
    '<small class="credit">爱因斯坦逃脱　 ·　 第一关　 /　 secret</small>');
  $('#reduced').onchange=e=>{reduce=e.target.checked};
- if($('#lockMouse'))$('#lockMouse').onclick=()=>{
-   closePanel();try{view.requestPointerLock()?.catch(()=>toast('可拖动鼠标环顾'))}catch{toast('可拖动鼠标环顾')}
- };
 }
 
 
@@ -447,12 +465,19 @@ function keyboard(e){
    return;
  }
  if(solved||fade)return;
- if(e.key==='Tab')return;
+ if(e.key==='Tab'){
+   if(locked())pauseMouse();
+   return;
+ }
  if(['Enter',' '].includes(e.key)&&e.target.tagName==='BUTTON')return;
  if(e.code==='KeyM'&&!e.repeat){toggleMusic();return}
  if(e.code==='KeyK'&&!e.repeat){journal();return}
  if(e.code==='KeyH'&&!e.repeat){settings();return}
- if(e.key==='Escape'){leaveWindow();return}
+ if(e.key==='Escape'){
+   if(watching)leaveWindow();
+   else if(!e.repeat&&(!isTouch||cursor||locked()))pauseMouse();
+   return;
+ }
  if(['KeyE','Space','Enter'].includes(e.code)){
    e.preventDefault();
    if(!e.repeat){
@@ -491,29 +516,46 @@ function bind(){
     }
  };
  $('#leave').onclick=leaveWindow;
+ // 锁定后浏览器提供不受屏幕边缘限制的相对位移。普通移动和相对位移只取其一。
+ document.addEventListener('pointerlockchange',()=>{
+   resetCursor();
+   if(locked()){
+     if(!free()||mousePaused)document.exitPointerLock();
+   }else if(free())pauseMouse();
+ });
+ document.addEventListener('mousemove',e=>{
+   if(locked()&&!mousePaused)turn(e.movementX,e.movementY);
+ });
  view.oncontextmenu=e=>e.preventDefault();
  view.onpointerdown=e=>{
    tap=null;
    if(e.button!==0||modal.open||solved||fade)return;
    hideTips();
-   if(document.pointerLockElement===view){choose(aimAt(center));return}
+   if(e.pointerType==='mouse'&&!watching){
+     tap='mouse';return;
+   }
    const {clientX:a,clientY:b}=e;
    pointer.set(e.pointerId,{a,b,lastX:a,lastY:b,drag:false});
    view.setPointerCapture(e.pointerId);
  };
- view.onpointerleave=()=>{cursor=null;view.classList.remove('hot')};
+ view.onpointerleave=resetCursor;
  view.onpointermove=e=>{
-   if(document.pointerLockElement===view){turn(e.movementX*.59,e.movementY*.59);return}
-   let p=pointer.get(e.pointerId);
-   if(e.pointerType==='mouse')cursor={x:e.clientX,y:e.clientY};
-   if(!p)return;
    const a=e.clientX,b=e.clientY;
-   if(Math.hypot(a-p.a,b-p.b)>(e.pointerType==='mouse'?4:9))p.drag=true;
+   if(e.pointerType==='mouse'){
+     if(locked()||modal.open||fade||solved)return;
+     if(cursor&&!mousePaused)turn(a-cursor.x,b-cursor.y);
+     cursor={x:a,y:b};
+     return;
+   }
+   const p=pointer.get(e.pointerId);
+   if(!p)return;
+   if(Math.hypot(a-p.a,b-p.b)>9)p.drag=true;
    if(p.drag)turn(a-p.lastX,b-p.lastY);
    p.lastX=a;p.lastY=b;
  };
- view.onpointercancel=e=>pointer.delete(e.pointerId);
+ view.onpointercancel=e=>{tap=null;pointer.delete(e.pointerId);resetCursor()};
  view.onpointerup=e=>{
+   if(tap==='mouse')return;
    const p=pointer.get(e.pointerId);pointer.delete(e.pointerId);
    tap=p&&!p.drag?{x:e.clientX,y:e.clientY}:null;
  };
@@ -521,6 +563,12 @@ function bind(){
  view.onclick=()=>{
    const point=tap;tap=null;
    if(!point||modal.open||solved||fade)return;
+   if(point==='mouse'){
+     const hit=mousePaused?null:aimAt(center);
+     if(hit)choose(hit);
+     else lockMouse();
+     return;
+   }
    const at=atScreen(point.x,point.y);
    if(watching){
      if(at?.id==='window')lookOutside();
