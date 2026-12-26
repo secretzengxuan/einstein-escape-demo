@@ -1,5 +1,5 @@
-/* 第十节车厢。米制世界，车身沿 X 轴，Z=0 是前窗净口平面。 */
-window.buildCoach=function(scene,renderer,camera,model){
+/* 第十、九节车厢共用木饰、穹顶和活动门。米制世界，车身沿 X 轴，Z=0 是前窗净口平面。 */
+window.buildCoach=function(scene,renderer,camera,model,sleeper){
 'use strict';
 const T=THREE,pi=Math.PI,half=pi/2, v=(x,y,z)=>new T.Vector3(x,y,z);
 let seed=1940;
@@ -138,8 +138,11 @@ function wallSection(p,a,b,base=0,top=2.73,panels=1){
    }
  }
 }
-wallSection(shell,-18.6,-3,0,2.73,13);wallSection(shell,3,5.4,0,2.73,2);
-wallSection(shell,-3,3,0,.88,6);wallSection(shell,-3,3,2.46,2.73,6);
+const opening=sleeper?1.08:3;
+wallSection(shell,-18.6,-opening,0,2.73,sleeper?15:13);
+wallSection(shell,opening,5.4,0,2.73,sleeper?4:2);
+wallSection(shell,-opening,opening,0,.88,sleeper?2:6);
+wallSection(shell,-opening,opening,2.46,2.73,sleeper?2:6);
 wallSection(back,-5.4,18.6,0,2.73,20);wallSection(rear,-1.54,1.54,0,2.73,3);
 wallSection(end,-1.54,-.565);wallSection(end,.565,1.54);
 wallSection(end,-.565,.565,2.27,2.73);
@@ -190,14 +193,14 @@ box(-6.6,2.999,1.545,24,.042,.465,trim);
 // 窗口的内棱固定在 z=0。内侧压条按视线退让，保证眼到两侧净口的夹角为 90°。
 for(const side of [-1,1]){
  for(const [d,w,h,m] of [[0,.061,.038,black],[.067,.017,.025,brass],[.1,.101,.073,wood],[.172,.023,.086,edge],[.20,.025,.044,trim]]){
-  box(side*(3+d+w/2),1.67,h*.5,w,1.58+d*2,h,m);
-  box(0,1.67+side*(.79+d+w/2),h*.5,6+2*d+2*w,w,h,m);
+  box(side*(opening+d+w/2),1.67,h*.5,w,1.58+d*2,h,m);
+  box(0,1.67+side*(.79+d+w/2),h*.5,2*(opening+d+w),w,h,m);
  }
- for(let n=0;n<5;n++)bolt(side*3.156,1.04+n*.31,.082,shell,brass,.013);
+ for(let n=0;n<5;n++)bolt(side*(opening+.156),1.04+n*.31,.082,shell,brass,.013);
 }
-box(0,.783,.113,6.51,.078,.29,trim);box(0,.828,.128,6.44,.023,.257,edge);
-rod(0,.773,.255,.014,6.47,brass,'x');
-for(const x of [-2.49,2.49]){
+box(0,.783,.113,2*opening+.51,.078,.29,trim);box(0,.828,.128,2*opening+.44,.023,.257,edge);
+rod(0,.773,.255,.014,2*opening+.47,brass,'x');
+for(const x of [.51-opening,opening-.51]){
  box(x,.861,.10,.25,.049,.107,brass);
  for(let a of [-1,1])bolt(x+a*.094,.862,.154);
  rod(x,.89,.13,.028,.12,iron,'x');
@@ -214,15 +217,15 @@ const mist=canvas(1536,400,(g,w,h)=>{
  ['#bfddff7a','#afd5eb06','#6c90b006','#e6f3ff72'].forEach((c,i)=>f.addColorStop([0,.11,.81,1][i],c));
  g.fillStyle=f;g.fillRect(0,0,w,h);
 });
-const glass=plane(0,1.67,.002,6,1.58,basic(0xffffff,{map:mist,transparent:true,depthWrite:false}));
+const glass=plane(0,1.67,.002,2*opening,1.58,basic(0xffffff,{map:mist,transparent:true,depthWrite:false}));
 // 右窗柱与壁灯之间，窗宽刻在接近视线的黄铜牌上。测量时净口不被遮挡。
 const winLabel=[3.559,1.467,.078];
-const windowSign=plate(...winLabel,.584,.302,[['D R    ·    FENSTER',.255,.142],['6,0 m',.63,.396]]);
-windowSign.name='window-sign';
+const windowSign=!sleeper&&plate(...winLabel,.584,.302,[['D R    ·    FENSTER',.255,.142],['6,0 m',.63,.396]]);
+if(windowSign)windowSign.name='window-sign';
 const spec=[-3.49,1.38,.042];
-plate(...spec,.425,.318,[['D  R    ·    1937',.208,.151],['WAGEN  —  III',.413,.111],['LÄNGE    24,0 m',.63,.14],['BREITE    3,0 m',.82,.123]]);
+if(!sleeper)plate(...spec,.425,.318,[['D  R    ·    1937',.208,.151],['WAGEN  —  III',.413,.111],['LÄNGE    24,0 m',.63,.14],['BREITE    3,0 m',.82,.123]]);
 // 铸铁暖气及墙面接触阴影
-for(const x of [-1.68,1.68]){
+for(const x of (sleeper?[0]:[-1.68,1.68])){
  shadow(x,.315,.067,3.17,.9);
  shadow(x,.004,.179,2.69,.658,shell,true);
  for(const y of [.154,.505])rod(x,y,.166,.051,2.34,pipe,'x');
@@ -263,16 +266,20 @@ function bench(x,z,p=shell){
  box(0,.465,.581,2.065,.079,.035,trim,g);
  rod(0,.494,.594,.006,2.066,edge,'x',g);
 }
-bench(-4.495,0);bench(-3.62,0,back);bench(3.23,0,back);
+if(sleeper)bench(-.55,0,back);
+else {bench(-4.495,0);bench(-3.62,0,back);bench(3.23,0,back)}
 for(let x=-8;x>-18;x-=2.44){bench(x,0);bench(-x,0,back)}
-const relics=buildRelics(scene,renderer,camera);
-const {watch,helmet,chain}=relics;
+const relics=sleeper?null:buildRelics(scene,renderer,camera);
+const {watch,helmet,chain}=relics||{};
+const resting=v(-4.31,.536,.393);
+let watchShadow;
+if(!sleeper){
 helmet.position.set(-4.442,1.46,.237);
 shadow(-4.43,1.54,.058,.775,.582);shadow(-4.43,1.9,.059,.128,.966);
-const resting=v(-4.31,.536,.393);
 watch.position.copy(resting);watch.rotation.x=-half;
 chain.position.set(resting.x+.014,.511,resting.z-.137);
-const watchShadow=shadow(resting.x,.512,resting.z,.339,.29,scene,true);
+watchShadow=shadow(resting.x,.512,resting.z,.339,.29,scene,true);
+}
 // 行李架和行李。所有后景物件都没有新增线索。
 function rack(p,x,len){
  for(let i=0;i<8;i++)rod(x,2.112,.093+i*.057,.012,len,i===7?brass:iron,'x',p);
@@ -299,13 +306,53 @@ rack(back,-.12,9.56);
 for(const [x,w,h] of [[-3.72,.76,.309],[-2.75,.61,.26],[-.9,.82,.39],[2.36,.79,.367],[3.16,.68,.271],[4.28,.74,.32]]){
  luggage(back,x,2.128+h*.5,.297,w,h,.365,x<0?felt:leather);
 }
-for(let x of [-4.5,3.9])luggage(back,x,.207,.31,.654,.39,.46,felt);
-// 押运隔栅。后方抽象的黑暗列车空间仍有纵深。
-for(const x of [-5.94,-12.18]){
- for(let z=.035;z<3.1;z+=.118)rod(x,1.394,z,.017,2.825,iron);
- for(const y of [.112,.83,1.92,2.689])box(x,y,1.545,.088,.057,3.09,black);
- for(const z of [.975,2.084])box(x,1.411,z,.083,2.813,.095,iron);
- box(x,.376,1.545,.045,.7,3.06,trim);
+for(let x of (sleeper?[-3.75,3.25]:[-4.5,3.9]))luggage(back,x,.207,.31,.654,.39,.46,felt);
+if(!sleeper){
+  // 押运隔栅。后方抽象的黑暗列车空间仍有纵深。
+  for(const x of [-5.94,-12.18]){
+   for(let z=.035;z<3.1;z+=.118)rod(x,1.394,z,.017,2.825,iron);
+   for(const y of [.112,.83,1.92,2.689])box(x,y,1.545,.088,.057,3.09,black);
+   for(const z of [.975,2.084])box(x,1.411,z,.083,2.813,.095,iron);
+   box(x,.376,1.545,.045,.7,3.06,trim);
+  }
+}else{
+  // 第九节的后门。从车内看见横闩与上一节的编号。
+  const partition=group(-4.72,0,1.545,shell);partition.rotation.y=half;
+  wallSection(partition,-1.55,1.55,0,2.73,3);
+  box(0,2.825,0,3.12,.52,.1,trim,partition);
+  box(0,1.15,.087,1.19,2.3,.096,wood,partition);
+  for(const side of [-1,1]){
+    box(side*.557,1.15,.161,.078,2.3,.065,trim,partition);
+    box(0,1.15+side*1.097,.16,1.15,.102,.066,trim,partition);
+  }
+  box(0,1.64,.145,.79,.71,.03,mat(0x202833,.39,.3,{map:worn,emissive:0x111d30}),partition);
+  for(const y of [.31,.92,1.24])box(0,y,.15,.937,.073,.043,trim,partition);
+  box(0,1.08,.23,1.58,.086,.054,iron,partition);
+  for(const x of [-.724,-.39,.39,.724]){
+    box(x,1.08,.267,.062,.133,.036,brass,partition);
+    bolt(x,1.08,.29,partition);
+  }
+  plate(0,1.66,.18,.44,.18,[['№  10',.53,.52]],true,partition);
+  // 深靛色的折帘、铜线管与接线盒。窗外沿用同一片运动的雪原。
+  const cloth=mat(0x293844,.95,0,{map:worn});
+  rod(0,2.533,.171,.021,2.98,brass,'x');
+  for(const side of [-1,1]){
+    for(let i=0;i<7;i++){
+      const x=side*(.958+i*.056);
+      const fall=1.664+.036*Math.cos(i*2);
+      ring(x,2.512,.171,.042,.007,gold).rotation.y=half;
+      oval(x,1.66,.167,.061,fall*.56,.077,cloth);
+      box(x,1.652,.162,.066,fall,.072,cloth);
+    }
+    box(side*1.129,1.427,.248,.431,.052,.024,brass);
+  }
+  for(const x of [3.52,4.58]){
+    rod(x,2.107,.096,.018,.964,pipe);
+    for(const y of [1.88,2.379,2.55])rod(x,y,.096,.034,.052,brass);
+  }
+  rod(4.428,2.57,.096,.021,1.837,pipe,'x');
+  rod(4.047,1.51,.103,.019,.987,brass,'x');
+  for(const x of [3.52,4.58])oval(x,2.57,.095,.041,.041,.041,brass);
 }
 for(const x of [-5.24,-1.34,1.43,4.6]){
  for(const y of [.414,.586])box(x,y,3.02,.057,.199,.058,iron);
@@ -380,12 +427,14 @@ const passageLight=canvas(250,260,(g,w,h)=>{
  }
 });
 plane(0,1.608,-1.222,.541,.536,basic(0xffffff,{map:passageLight}),end);
-plate(0,2.045,-1.201,.38,.131,[['№  9',.54,.53]],true,end);
+plate(0,2.045,-1.201,.38,.131,[[sleeper?'№  8':'№  9',.54,.53]],true,end);
 plane(0,1.602,-1.176,1.079,1.164,haze(0xb9e0f0,.28,true),end);
 rod(-.349,1.082,-1.151,.036,.192,gold,'x',end);
 plane(0,.059,-.73,1.15,1.29,haze(0x9eafbf,.29,true),end).rotation.x=-half;
-plate(0,2.396,.117,.62,.224,[['DR    ·    D-ZUG WAGEN',.236,.17],['№  10',.625,.398]],true,end);
-const note=group(-.986,1.352,.072,end);note.rotation.z=.102;
+plate(0,2.396,.117,.62,.224,[['DR    ·    D-ZUG WAGEN',.236,.17],[sleeper?'№  9':'№  10',.625,.398]],true,end);
+let note;
+if(!sleeper){
+note=group(-.986,1.352,.072,end);note.rotation.z=.102;
 note.name='duty-note';
 const paper=canvas(384,512,(g,w,h)=>{
  g.fillStyle='#d5b781';g.fillRect(0,0,w,h);dirt(g,w,h,40);
@@ -401,6 +450,7 @@ const paper=canvas(384,512,(g,w,h)=>{
 shadow(.013,-.025,-.011,.5,.625,note);
 plane(0,0,0,.248,.333,mat(0xfff0da,.86,0,{map:paper,emissiveMap:paper,emissive:0x907953}),note);
 rod(0,.139,.008,.013,.022,gold,'z',note);
+}
 
 
 // 铆合笼灯。只在探索区用局部光，其余亮度烘进小型反光贴片。
@@ -429,10 +479,17 @@ function lightFixture(p,x,y,power){
    lamp.add(set(a,0,.024,.52));
  }
 }
-lightFixture(shell,-5.248,2.087,2.86);lightFixture(end,-.967,1.962,2.55);
-lightFixture(shell,3.752,2.069,1.52);
-lightFixture(back,1.57,1.725,2.26);lightFixture(back,-4.02,1.728,0);
-for(let k of [-7,-10.5,-14,-17])lightFixture(shell,k,1.973,0);
+if(!sleeper){
+  lightFixture(shell,-5.248,2.087,2.86);lightFixture(end,-.967,1.962,2.55);
+  lightFixture(shell,3.752,2.069,1.52);
+  lightFixture(back,1.57,1.725,2.26);lightFixture(back,-4.02,1.728,0);
+  for(let k of [-7,-10.5,-14,-17])lightFixture(shell,k,1.973,0);
+}else{
+  lightFixture(shell,-2.23,2.05,2.56);
+  lightFixture(end,.994,2.016,2.25);
+  lightFixture(shell,2.903,2.115,1.87);
+  lightFixture(back,2.37,1.733,1.16);
+}
 for(let side of [-1,1]){
  const x=side*5;
  const beam=plane(x,.004,.59,2.18,1.4,haze(0xffbc61,.18,true));beam.rotation.x=-half;
@@ -446,11 +503,11 @@ const env=canvas(1024,512,(g,w,h)=>{
 });
 env.mapping=T.EquirectangularReflectionMapping;
 scene.environment=env;
-const hemi=new T.HemisphereLight(0xc0cde0,0x796e67,.404);
+const hemi=new T.HemisphereLight(0xc0cde0,0x796e67,sleeper?.255:.404);
 scene.add(hemi);
-scene.add(set(new T.DirectionalLight(0xb4c4d9,.82),-2.7,5,-3.3));
+scene.add(set(new T.DirectionalLight(0xb4c4d9,sleeper?.39:.82),-2.7,5,-3.3));
 scene.add(set(new T.DirectionalLight(0xb6bdd1,.204),1.4,2.8,3));
-const daylight=new T.PointLight(0xabc6dd,4.35,5.35,1.32);
+const daylight=new T.PointLight(0xabc6dd,sleeper?2.28:4.35,5.35,1.32);
 scene.add(set(daylight,0,1.85,.45));
 plane(0,1.44,.058,6.8,2.76,cold,back);
 plane(.5,.002,1.22,7.91,3.56,cold).rotation.x=-half;
@@ -461,7 +518,7 @@ const lightMask=canvas(1024,256,(g,w,h)=>{
  a.addColorStop(0,'#fff');a.addColorStop(.27,'#0002');a.addColorStop(1,'#000');
  g.fillStyle=a;g.fillRect(0,0,w,h);
 });
-plane(.36,.005,1.485,7.176,3.06,basic(0xbce1ff,{map:lightMask,transparent:true,depthWrite:false,blending:T.AdditiveBlending,opacity:.178})).rotation.x=-half;
+plane(.36,.005,1.485,sleeper?3.12:7.176,3.06,basic(0xbce1ff,{map:lightMask,transparent:true,depthWrite:false,blending:T.AdditiveBlending,opacity:.178})).rotation.x=-half;
 // 接缝、阴影、接触磨损。透明平面单独排序。
 for(const [p,x,w] of [[shell,-.18,11.08],[back,.18,11.08],[end,0,3.07]]){
  for(let y of [.091,2.59])shadow(x,y,.085,w*1.29,.67,p);
@@ -505,21 +562,46 @@ function held(on){
  else {scene.add(watch);watch.position.copy(resting);watch.rotation.set(-half,0,0)}
  chain.visible=watchShadow.visible=!on;
 }
+// 可动道具独立于静态实例批次，重试时复用同一个车厢。
+let guard,board;
+if(sleeper){
+ const kit={T,group,box,rod,oval,mesh,plane,canvas,mat,basic,shadow,ring,bolt,plate,iron,gold,brass,wood,trim,leather,black,cloth:felt,rnd,batch};
+ guard=buildGuardProps(kit);
+ board=buildSwitchboard(kit);
+ for(const [part,x,y,z] of [[guard.guard,-2.56,0,.073],[guard.coat,2.09,0,.073],
+   [board.circuit,3.52,1.51,.079],[board.buzzer,4.58,1.51,.079]]){
+   scene.add(set(part,x,y,z));
+ }
+}
 function update(t,dt,reduced,watching,opened,doorT){
- relics.updateWatch(t);
+ if(sleeper){
+   guard.update(t,reduced,sleeper);
+   board.update(t,reduced,sleeper);
+ }else relics.updateWatch(t);
  if(watching){
    const h=Math.tan(camera.fov*pi/360)*.54,w=h*camera.aspect;
    const wide=camera.aspect>1.1;
    const r=Math.min(h*(wide?.279:.32),w*.32);
    watch.scale.setScalar(r/.092);
    watch.position.set((wide?.932:.86)*w-r,(wide?-1.018:-.772)*h+r,-.54);
- }else watch.scale.setScalar(1);
+ }else if(watch)watch.scale.setScalar(1);
  glass.material.opacity+=(Number(!opened)-glass.material.opacity)*(1-Math.exp(-dt*9));
  dust.visible=!reduced;dust.position.set(Math.sin(t*.44)*.12,Math.sin(t*.55)*.067,0);
  pivot.rotation.y=doorT*1.44;
  for(const s of sprites)s.material.opacity=reduced?.46:.46+.025*Math.sin(t*3);
 }
 // 车门端墙旋转了 90°。纸条的交互中心跟随实物，不能把墙面局部坐标当成世界坐标。
+if(sleeper)return {update,door:pivot,targets:[
+ ['guard','看守的士兵',-1.91,1.013,.527,1.043,1.492,.951],
+ ['bed','床铺',-3.106,.46,.52,1.36,.81,.942],
+ ['coat','脱下的物品',2.09,1.102,.258,1.084,2.204,.477],
+ ['buzzer','蜂鸣器',4.58,1.51,.215,.578,.582,.323],
+ ['circuit','电路箱',3.52,1.51,.215,.718,.815,.323],
+ ['nightWindow','车窗',0,1.67,.014,2*opening,1.58,.042],
+ ['rear','来时的门',-4.493,1.15,1.545,.103,2.3,1.213],
+ ['door','车门密码锁',5.238,1.137,1.53,.262,2.258,1.18],
+ ['number','车厢序号',5.247,2.396,1.53,.116,.26,.73]
+]};
 const noteAt=note.getWorldPosition(v());
 return {held,update,door:pivot,
  targets:[

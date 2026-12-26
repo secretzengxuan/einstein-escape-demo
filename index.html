@@ -2597,7 +2597,7 @@ html.preparing #infoOverlay .knowledge-panel{background:linear-gradient(126deg,#
     <nav class="menu-list" id="menuModes" aria-label="主菜单">
       <button class="menu-choice" id="menuStory"><svg class="line-icon" aria-hidden="true"><use href="#etch-book"/></svg>故事模式</button>
       <button class="menu-choice" id="menuLevels"><svg class="line-icon" aria-hidden="true"><use href="#etch-compass"/></svg>关卡模式</button>
-      <button class="menu-choice" id="menuTrial" title="第一关 · 第一人称" aria-label="探索模式，第一关第一人称"><svg class="line-icon" aria-hidden="true"><use href="#etch-eye"/></svg>探索模式</button>
+      <button class="menu-choice" id="menuTrial" title="第一、二关 · 第一人称" aria-label="探索模式，第一关和第二关第一人称"><svg class="line-icon" aria-hidden="true"><use href="#etch-eye"/></svg>探索模式</button>
       <button class="menu-small" id="menuAuthor" onclick="toggleInfo()"><svg class="line-icon" aria-hidden="true"><use href="#etch-info"/></svg>作者信息</button>
     </nav>
     <nav class="menu-list" id="menuChapters" aria-label="选择关卡" hidden>
@@ -9217,14 +9217,14 @@ function startGameLoading(){
     const frame=document.createElement('iframe');
     frame.id='trialFrame';
     frame.name='einstein-trial';
-    frame.title='探索模式 · 第十节车厢 · 第一人称';
+    frame.title='探索模式 · 第十、九节车厢 · 第一人称';
     frame.allowFullscreen=true;
     frame.inert=true;
     trial={frame,ready:false,failed:false};
     menu.hidden=menu.inert=true;
     gate.style.setProperty('--arrival-photo','var(--menu-photo)');
     gate.classList.add('trial-loading');
-    get('assetTitle').textContent='第一关 · 第一人称';
+    get('assetTitle').textContent='探索模式 · 第十节车厢';
     retry.textContent='重新加载';
     retry.hidden=true;
     cancel.hidden=false;
@@ -9245,7 +9245,7 @@ function startGameLoading(){
     };
     const embedded=get('trialDocument');
     if(embedded)frame.srcdoc=JSON.parse(embedded.textContent);
-    else frame.src='第一关·第一人称/index.html';
+    else frame.src='第一关·第一人称/index.html?v=48f489aeac96e2b5';
     document.body.appendChild(frame);
   }
   window.addEventListener('message',event=>{

@@ -58,7 +58,8 @@ window.buildWinter = function buildWinter(scene, renderer, model) {
   const dome=new THREE.Mesh(new THREE.SphereGeometry(1050,36,24),new THREE.ShaderMaterial({
     side:THREE.BackSide,depthWrite:false,
     vertexShader:'varying float y; void main(){y=position.y/1050.0;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0);}',
-    fragmentShader:'varying float y; void main(){gl_FragColor=vec4(mix(vec3(0.81,0.87,0.91),vec3(0.35,0.43,0.52),smoothstep(0.0,0.8,y)),1.0);}'
+    uniforms:{horizon:{value:new THREE.Vector3(.81,.87,.91)},zenith:{value:new THREE.Vector3(.35,.43,.52)}},
+    fragmentShader:'uniform vec3 horizon,zenith; varying float y; void main(){gl_FragColor=vec4(mix(horizon,zenith,smoothstep(0.0,0.8,y)),1.0);}'
   }));
   dome.renderOrder=-100;
   world.add(dome);
@@ -372,6 +373,14 @@ window.buildWinter = function buildWinter(scene, renderer, model) {
     for(const band of drift) band.map.offset.x=(model.speed*seconds/band.width)%1;
   }
   updateWinter(0,0,false);
+  // 入夜时只改变光色，视差、风雪和列车速度始终共用一个时钟。
+  updateWinter.night=()=>{
+    for(const object of world.children){
+      if(object.material?.color)object.material.color.setRGB(.095,.185,.32);
+    }
+    dome.material.uniforms.horizon.value.set(.22,.32,.48);
+    dome.material.uniforms.zenith.value.set(.04,.08,.15);
+  };
   return updateWinter;
 };
 })();

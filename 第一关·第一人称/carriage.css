@@ -221,3 +221,223 @@ details[open] summary:after{content:"−"}
  .in-trial .mark>div{display:none}
  #backToMenu span{display:inline}
 }
+
+/* 第九节。沿用黄铜、旧纸与木板面板，表单与按钮由同一滚动区承载。 */
+#bag{padding:0 15px;letter-spacing:.14em}
+#bag kbd{height:20px;min-width:19px;color:#ecd2a6;border-color:#b5956a99}
+#useWeapon{position:absolute;bottom:max(6%,env(safe-area-inset-bottom));right:max(5%,env(safe-area-inset-right));width:72px;height:72px;border-radius:50%;display:grid;justify-items:center;align-content:center;color:#f7ddb5;font-size:13px;letter-spacing:.1em;border:1px solid #e3b878ad;background:radial-gradient(ellipse at 50% 25%,#523c29c4,#1d150ef2);box-shadow:0 3px 14px #0007,inset 0 0 0 4px #1d130a7a}
+#useWeapon svg{display:block;width:36px;height:36px}
+#useWeapon:active{border-color:#fcd691;background:#614930}
+#bag i{position:absolute;width:7px;height:7px;right:3px;top:3px;background:#f9c472;box-shadow:0 0 9px #f4a55b;border-radius:50%}
+#equipped{position:absolute;bottom:max(3%,env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);width:max-content;max-width:90vw;text-align:center;pointer-events:none;padding:6px 16px;font-size:14px;letter-spacing:.06em;color:#efd9ae;border:1px solid #b09159a3;background:#130f0bcd;border-radius:4px}
+.sleeper #hint{bottom:14%}
+.sleeper ~ .lock #wheels span:nth-child(2){margin-right:0}
+.sleeper ~ .lock #wheels span:nth-child(2)::before{display:none}
+.sleeper ~ .lock #reply{margin-top:15px}
+.alarm #shade{box-shadow:inset 0 0 14vw #a61907ad;background:radial-gradient(ellipse at center,transparent 33%,#240401cc)}
+.end #arrest{display:block;width:100%;max-height:32dvh;object-fit:cover;object-position:50% 41%;border:1px solid #b4835261;filter:sepia(.15)}
+.end-actions button,.action{border:1px solid #b591606b;background:linear-gradient(130deg,#413023,#201a13);min-height:46px;border-radius:4px;letter-spacing:.08em;color:#f0d9b8;padding:8px 15px}
+.end-actions button:first-child,.action.primary{color:#ffdf9d;border-color:#cca568;background:linear-gradient(130deg,#594128,#36271b)}
+.action.danger{color:#ffc8ab;border-color:#a4573b;background:linear-gradient(130deg,#562b1e,#341711)}
+.end-actions button:hover,.action:hover{border-color:#ffe1a4;background:#66462e}
+.supply{width:min(505px,93vw)}
+.supply #content{padding:30px var(--gutter)}
+.supply h2{padding-right:16px;margin:5px 0 16px;font-size:clamp(20px,2.2vw,26px);letter-spacing:.1em}
+.supply p{color:#e6d7c2;line-height:1.8}
+.supply .eyebrow,.memo .eyebrow{padding-right:27px}
+.supply .close{background:radial-gradient(ellipse,#261b13 25%,transparent 70%)}
+.actions,.search,.bag-list{display:grid;gap:10px}
+.actions{margin-top:20px;grid-auto-flow:column;grid-auto-columns:1fr}
+.search{margin-top:22px}
+.search .action,.search>span{text-align:left;padding:11px 19px}
+.search>span{border:1px solid #876f5059;color:#b19c81;border-radius:4px}
+.pack{width:min(575px,93vw)}
+.bag-list{grid-template-columns:repeat(2,minmax(0,1fr));margin-top:8px}
+.pack .smalltitle{margin-top:16px}
+.bag-list .slot{position:relative;display:flex;align-items:center;gap:10px;text-align:left;padding:9px 10px;font-size:15px;letter-spacing:.06em}
+.slot:only-child{grid-column:1/-1}
+.slot em{position:absolute;top:1px;right:5px;font-style:normal;color:#eab674;font-size:12px}
+.pack.loadout{width:min(815px,94vw)}
+.pack-body{display:grid;grid-template-columns:minmax(0,1.8fr) minmax(220px,1fr);gap:clamp(18px,2.4vw,32px)}
+.pack-body .smalltitle:first-child{margin-top:0}
+.rack{border-left:1px solid #d6ae753b;padding-left:clamp(16px,2.4vw,32px)}
+.rack .smalltitle{display:flex;justify-content:space-between;align-items:center}
+.rack small{color:#d3bb98;font-size:12px;letter-spacing:.1em}
+.weapon-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin-top:8px}
+.weapon-slot{display:flex;position:relative;flex-direction:column;align-items:center;justify-content:center;min-height:104px;padding:12px 0 4px;gap:2px;letter-spacing:.04em;font-size:14px;white-space:nowrap}
+.weapon-slot kbd{position:absolute;top:5px;left:5px;font-size:12px;color:#e2bf8e;border-color:#a9885b78;min-width:18px;height:19px}
+.vacant{border:1px solid #b6a18245;border-radius:4px;background:#130f0b70;color:#ae885a6e;padding:0}
+.vacant kbd{color:#ae9476;background:none;border-color:transparent}
+.weapon-slot.drawn,.binding [aria-pressed=true]{color:#ffda92;border-color:#dcad68;background:radial-gradient(ellipse at top,#7a553566,transparent),#3b2a19;box-shadow:inset 0 0 0 3px #1d130d, inset 0 0 0 4px #c295594a}
+.binding{display:flex;align-items:center;gap:8px;border-block:1px solid #b68d593d;padding:12px 0;margin-top:18px}
+.binding span{color:#dbb277;font-size:14px;letter-spacing:.1em;margin-right:auto}
+.binding button{font:18px Georgia;color:#dcc6a6;border:1px solid #987b56a8;border-radius:4px;background:#170f0970}
+.binding button:hover{border-color:#e2b070}
+@media(max-height:560px),(max-width:780px){
+ .pack-body{grid-template-columns:minmax(0,1.8fr) minmax(195px,1fr);gap:16px}
+ .rack{padding-left:16px}
+ .weapon-grid{gap:6px;margin-top:5px}
+ .weapon-slot{min-height:79px;padding:8px 0 2px;font-size:13px}
+ .weapon-slot kbd{top:2px;left:1px;min-width:15px;height:17px}
+ .binding{margin-top:10px;padding:8px 0}
+}
+@media(max-width:680px){
+ .pack-body{grid-template-columns:minmax(0,1fr)}
+ .rack{border:none;padding:0;grid-row:1}
+ .weapon-grid{grid-template-columns:repeat(4,minmax(0,1fr))}
+ .weapon-slot{font-size:12px;letter-spacing:0}
+ .binding{gap:4px}
+}
+@media(max-width:384px){
+ .weapon-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .binding span{letter-spacing:0;font-size:13px}
+}
+@media(min-width:546px) and (max-height:410px){
+ .loadout #content{padding:14px 20px}
+ .loadout .eyebrow{display:none}
+ .loadout h2{margin:0 0 5px}
+ .loadout .pack-body{grid-template-columns:minmax(0,1.9fr) minmax(168px,1fr);gap:12px}
+ .loadout .rack{grid-column:2;grid-row:1;border-left:1px solid #d6ae753b;padding-left:12px}
+ .loadout .weapon-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .loadout .bag-list{grid-template-columns:repeat(2,minmax(0,1fr));margin-top:4px;gap:5px}
+ .loadout .bag-list .slot{padding:3px 6px;gap:5px;font-size:14px}
+ .loadout .bag-list .slot .relic{width:37px;height:37px}
+ .loadout .slot.weapon-slot{font-size:12px;letter-spacing:0}
+ .loadout .smalltitle{font-size:13px}
+ .loadout .bag-list+.smalltitle{margin-top:6px}
+}
+@media(max-width:520px){
+ .weapon-info p{text-wrap:balance}
+}
+.relic{display:inline-block;flex:none;width:50px;height:50px;background-size:300% 300%;vertical-align:middle;filter:drop-shadow(0 2px 2px #0007)}
+.relic.atlas{background-image:var(--items,none);clip-path:inset(2%);text-align:center;font-size:29px}
+h2 .relic{width:65px;height:65px;margin-right:.5em}
+.has-items .atlas span{display:none}
+#circuitHint{grid-column:1/-1;margin:0;font-size:14px;color:#eac696}
+.memo{width:min(535px,94vw)}
+.memo .action{color:#422812;border-color:#745333;background:#8e603825;font-weight:bold}
+.memo .action:hover{background:#a780515c}
+.memo-code{display:block;font:italic bold 28px/2.1 Georgia;text-align:center;letter-spacing:.18em;color:#552819}
+.timepiece{text-align:center}
+.timepiece h2{padding-right:0}
+.dial{width:min(38dvh,215px);aspect-ratio:1;margin:20px auto 10px;position:relative;border-radius:50%;background:radial-gradient(closest-side,#ecdfbe 3%,#e0d5ae 50%,#cab487 90%,transparent 91%),repeating-conic-gradient(#634f35 0deg 1deg,#e5d0a9 1deg 6deg);box-shadow:0 0 0 4px #8a582e,0 0 0 6px #e8cc87,0 0 0 10px #614424,0 6px 18px #000;outline:2px solid #332614;outline-offset:-2px}
+.dial b{position:absolute;color:#372916;transform:translate(-50%,-50%);font:bold 14px Georgia}
+.dial b:nth-child(1){left:50%;top:13%}.dial b:nth-child(2){left:88%;top:50%}.dial b:nth-child(3){left:50%;top:87%}.dial b:nth-child(4){left:12%;top:50%}
+.dial i{position:absolute;bottom:50%;left:calc(50% - 2px);background:#27201a;transform-origin:50% 100%;width:4px;height:24%;border-radius:80% 80% 0 0}
+.dial i:nth-of-type(2){height:34%;width:3px}
+.dial i:last-child{width:1px;height:41%;background:#931b0d}
+.dial:after{content:"";position:absolute;inset:47%;border-radius:50%;background:#9e7145;border:1px solid #342519}
+#time{display:block;margin-top:20px;color:#e8c68e;font:19px Georgia;letter-spacing:.13em}
+.engraving .rule{color:#571906;border-top:1px solid #674327;font-weight:bold;margin:0;padding-top:12px;font-size:15px}
+.board{width:min(885px,95vw)}
+.schematic{display:grid;grid-template-columns:1.25fr 1fr;align-items:center;gap:26px}
+.drawing{background:#ebd7b3;color:#392614;border-radius:4px;box-shadow:inset 0 0 22px #905e2c83;padding:9px}
+.drawing img{display:block;width:100%}
+.drawing p{color:#392614}
+.supply .relay{font-size:14px;color:#d8bea0}
+.rating{margin:8px 0;padding:10px 15px;border:1px solid #92734591;background:linear-gradient(118deg,#976b3130,#62452112)}
+.rating>div{display:flex;justify-content:space-between;padding:4px 0;font-size:15px;letter-spacing:.07em}
+.rating>div+div{border-top:1px dashed #92734562}
+.rating b{color:#f7ce89;font-family:Georgia}
+.rating .rule,.supply .connected{color:#f5c08c;font-size:14px;margin:8px 0 0;line-height:1.65}
+#wireForm .formula{margin:0}
+#wireForm fieldset{border:0;padding:0;display:flex;gap:8px;margin:10px 0 13px;min-width:0}
+#wireForm legend{font-size:15px;margin:0 0 7px;padding:0}
+#wireForm fieldset label{position:relative;flex:1;cursor:pointer}
+#wireForm input[type=radio]{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer}
+#wireForm fieldset span{display:grid;place-items:center;min-height:44px;border-radius:4px;border:1px solid #a18256;font:20px Georgia;color:#f4ce90}
+#wireForm input:checked+span{background:#d8b176;color:#291708;border-color:#f6d3a1}
+#wireForm input:focus-visible+span{outline:2px solid #ffebcf;outline-offset:3px}
+.length{display:flex;align-items:center;gap:12px}
+.length input{flex:1;min-width:0;min-height:44px;user-select:text;-webkit-user-select:text;border:1px solid #9f7951;color:#ffeabf;background:#130e0b;padding:6px 12px;font:20px Georgia;outline-color:#efca93}
+#reading{min-height:24px;line-height:1.55;font-size:14px;margin:9px 0;color:#ffb498}
+#wireForm .actions{margin-top:0}
+@media(max-height:560px),(max-width:680px){
+ #bag{padding:0 8px;gap:4px;font-size:14px}
+ .supply #content{padding:16px 28px 20px}
+ .supply h2{margin:3px 0 10px;font-size:20px}
+ .supply p{font-size:15px;margin:6px 0;line-height:1.6}
+ .supply .eyebrow,.memo .eyebrow{font-size:10px}
+ .supply .actions,.search{margin-top:12px}
+ .board #content{padding:15px 26px}
+ .schematic{gap:16px}
+ .supply .relay,.rating .rule{font-size:13px}
+ .rating{padding:6px 10px}
+ .rating>div{font-size:14px;padding:2px 0}
+ .pack .smalltitle{margin-top:8px}
+ .slot .relic{width:41px;height:41px}
+ .bag-list{gap:6px;margin-top:5px}
+ .bag-list .slot{padding:4px 8px}
+ #equipped{font-size:12px;bottom:2%;padding:6px 9px}
+ .sleeper #hint{bottom:13%;max-width:61%}
+ #wireForm fieldset{margin:0 0 6px}
+ #wireForm .formula{padding:4px}
+}
+@media(max-width:660px){
+ .schematic{grid-template-columns:1fr}
+ .board #content{padding:22px 20px}
+ .board{width:min(490px,95vw)}
+ .drawing img{max-height:36dvh}
+ .board h2{padding-right:36px}
+}
+@media(max-width:520px){
+ #bag{padding:0}
+ #bag kbd{display:none}
+ #bag span{display:none}
+ .sleeper header{gap:5px}
+ .sleeper nav{gap:4px}
+ .sleeper #hint{bottom:24%;max-width:88%}
+ .supply #content{padding:24px 18px}
+ .bag-list{grid-template-columns:1fr}
+ .supply h2{letter-spacing:.05em;padding-right:28px}
+ h2 .relic{width:47px;height:47px;margin-right:6px}
+ .in-trial .sleeper .mark h1{letter-spacing:0;font-size:13px}
+ .sleeper #equipped{max-width:91vw;bottom:2%}
+}
+@media(max-width:390px){
+ .sleeper .mark>div{display:none}
+ .in-trial .sleeper #backToMenu span{display:none}
+}
+
+
+/* 横屏手机优先保留电路、输入区与翻页键。 */
+.supply,.memo,.ratings,.end{user-select:none;-webkit-user-select:none}
+.board-ref summary{color:#eac18f;font-size:15px}
+.sleeper.reading-sign #look{top:67%}
+@media (orientation:landscape) and (max-height:625px){
+ .ratings{width:min(510px,90vw)}
+ .ratings .engraving{padding:17px 30px}
+ .ratings .engraving h2{font-size:20px;margin:2px 0 6px}
+ .ratings .engraving dl{font-size:14px}
+ .ratings .engraving dl>div{padding:4px 0}
+ .ratings .rule{font-size:14px;line-height:1.5;padding-top:7px}
+ .memo{width:min(670px,92vw)}
+ .memo .stationery{padding:19px 35px}
+ .memo .stationery h2{font-size:20px;margin:4px 0 6px}
+ .memo .stationery p{font-size:16px;line-height:1.65;margin:7px 0}
+ .memo .actions{margin-top:8px}
+ .memo-code{line-height:1.5}
+ .board .eyebrow{display:none}
+ .board .close{right:3px;top:1px}
+ .board h2{font-size:18px;margin:0 0 7px}
+ .board #content{padding:13px 25px}
+ .board .schematic{align-items:start}
+ .wiring .drawing{padding:5px}
+ .wiring .drawing img{max-height:45dvh}
+ .wiring .relay{margin:4px 0;line-height:1.4;font-size:13px}
+ .board-ref{margin:0}
+ .board-ref summary,#wireForm summary{font-size:14px;min-height:44px}
+ #wireForm .formula{line-height:1.25}
+ #wireForm .params{margin:3px 0 0}
+ #wireForm legend{font-size:14px;margin-bottom:3px}
+ #wireForm label{font-size:15px}
+ .supply #reading{font-size:13px;line-height:1.4;margin:4px 0;min-height:20px}
+ .board .actions{margin-top:6px}
+ .sleeper.reading-sign #look{top:calc(50% + 41px)}
+}
+@media (orientation:landscape) and (max-width:660px){
+ .board{width:94vw}
+ .board .schematic{grid-template-columns:1fr 1fr;gap:12px}
+ .board #content{padding:12px 17px}
+ .board .action{font-size:14px;padding:7px 5px}
+}

@@ -148,6 +148,16 @@
   function cue(name) {
     if (!audible() || !ctx || ctx.state === 'closed') return;
     switch (name) {
+      case 'buzzer':
+        // 门触点接通后的双音，静音设置仍由总混音控制。
+        for(const t of [0,.38,.76]){
+          strike(t,854,.14,.34,854);
+          strike(t+.015,1210,.068,.31,1210);
+        }
+        break;
+      case 'swing':
+        strike(0, -720, .096, .21, -2160, .046);
+        break;
       case 'paper':
         strike(0, -1710, .11, .19, -3440, .048);
         strike(.09, -2470, .084, .26, -920, .036);

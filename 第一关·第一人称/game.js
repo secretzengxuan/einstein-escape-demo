@@ -1,4 +1,4 @@
-/* 第一关 · 独立第一人称试玩。这里的运行状态与原版完全隔离。 */
+/* 探索模式 · 第十、九节车厢。这里的运行状态与原版完全隔离。 */
 (()=>{
 'use strict';
 const $=s=>document.querySelector(s),view=$('#view'),modal=$('#modal'),content=$('#content');
@@ -7,7 +7,8 @@ const model=Object.freeze({length:24,width:3,windowWidth:6,treeDistance:30,perio
  get speed(){return this.windowWidth/this.width*this.treeDistance/this.period},
  get lock(){return String(Math.round(this.speed*3.6*100)).padStart(4,'0')}
 });
-let scene,renderer,camera,coach,winter,targets,ray,intersection;
+let scene,renderer,camera,coach,winter,targets,ray,intersection,sleeper=null;
+let knifeView=null,bagOpen=false,relockAfterPanel=false;
 let x=-5.38,z=1.8,yaw=-1.12,pitch=-.132,height=1.58,eye=1.58;
 let playTime=2,phase=0,prev,stepDist=0,keys=new Set(),stickX=0,stickY=0;
 let watching=false,held=false,origin=null,fade=null,exiting=0,solved=false,muted=false;
@@ -15,12 +16,19 @@ let reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
 const state={inertia:false,ranging:false,tree:false,note:false,plate:false,spec:false,opened:false};
 const sound=window.railSound;
 const isTouch=matchMedia('(pointer:coarse)').matches||navigator.maxTouchPoints>1;
-const center={x:0,y:0},pointer=new Map();
+const center={x:0,y:0},pointer=new Map(),weaponButton=$('#useWeapon');
 let active=null,focusBefore=null,pendingNotice="";
 function backToMenu(){
  sound.stop();
  if(document.pointerLockElement===view)document.exitPointerLock();
  tellMenu('back');
+}
+function setCoach(next){
+ coach=next;
+ targets=coach.targets.map(([id,label,x,y,z,w,h,d])=>{
+   const volume=new THREE.Box3().setFromCenterAndSize(new THREE.Vector3(x,y,z),new THREE.Vector3(w,h,d));
+   return {id,label,volume};
+ });
 }
 function init(){
  const T=THREE;
@@ -29,12 +37,8 @@ function init(){
  scene=new T.Scene();camera=new T.PerspectiveCamera(68,1,.018,1200);
  scene.add(camera);
  ray=new T.Raycaster();intersection=new T.Vector3();
- coach=buildCoach(scene,renderer,camera,model);
+ setCoach(buildCoach(scene,renderer,camera,model));
  winter=buildWinter(scene,renderer,model);
- targets=coach.targets.map(([id,label,x,y,z,w,h,d])=>{
-   const position=new T.Vector3(x,y,z),volume=new T.Box3().setFromCenterAndSize(position,new T.Vector3(w,h,d));
-   return {id,label,volume};
- });
  resize();
  const g=document.createElement('canvas');g.width=g.height=176;
  const c=g.getContext('2d'),img=c.createImageData(176,176);
@@ -42,6 +46,7 @@ function init(){
  c.putImageData(img,0,0);$('#grain').style.backgroundImage='url('+g.toDataURL()+')';
  $('#expand').hidden=!document.documentElement.requestFullscreen;
  if(isTouch){
+   $('#bag kbd').hidden=true;
    $('#controls').innerHTML='<span>摇杆移动</span><span>滑动环顾</span><span>轻触观察</span>';
    $('#joy').hidden=false;
  }
@@ -105,8 +110,11 @@ function stopMoving(){
  resetCursor();
  keys.clear();stickX=stickY=0;pointer.clear();$('#joy i').style.transform='';stepDist=0;
 }
-function discovery(key,title){
- if(!state[key]){state[key]=true;remember('获得了「'+title+'」知识');}
+function discovery(key,title,notice){
+ if(state[key])return false;
+ state[key]=true;
+ remember(notice||'获得了「'+title+'」知识');
+ return true;
 }
 // 以射线实际落点计算水平距离，低处的怀表也能拿到，斜看长窗时无法隔空开窗。
 const reach=1.5;
@@ -139,11 +147,14 @@ function pauseMouse(){
  if(!mousePaused)toast(pauseHint);
  mousePaused=true;
 }
-function lockMouse(){
+function resumeMouse(){
  if(mousePaused&&$('#message').textContent===pauseHint)$('#message').hidden=true;
  mousePaused=false;
  resetCursor();
  view.focus({preventScroll:true});
+}
+function lockMouse(){
+ resumeMouse();
  if(!view.requestPointerLock||locked())return;
  // 浏览器拒绝锁定时仍能直接移动鼠标转向。
  try{view.requestPointerLock()?.catch(()=>{})}catch{}
@@ -156,8 +167,9 @@ function syncFocus(){
  if(active===o)return;
  active=o;
  $('#look').hidden=!o;$('#aim').classList.toggle('active',!!o);
- $('#game').classList.toggle('reading-sign',o?.id==='windowPlate'||o?.id==='spec'||o?.id==='number');
- $('#look').innerHTML=o?(isTouch?'':'<kbd>E</kbd>')+o.label:'';
+ $('#game').classList.toggle('reading-sign',o?.id==='windowPlate'||o?.id==='spec'||o?.id==='number'||o?.id==='circuit'||o?.id==='buzzer');
+ const label=o?.id==='guard'&&sleeper?.state.dead?'已死的士兵':o?.label;
+ $('#look').innerHTML=o?(isTouch?'':'<kbd>E</kbd>')+label:'';
 }
 const free=()=>!modal.open&&!watching&&!fade&&!solved;
 function turn(dx,dy){
@@ -173,10 +185,13 @@ function walk(dt){
  const h=stickX+axis('KeyD','KeyA'),f=-stickY+axis('KeyW','KeyS');
  const amount=Math.hypot(h,f);if(!amount)return 0;
  const speed=dt*(keys.has('ShiftLeft')?2.32:1.63)/Math.max(1,amount);
- const nx=clamp(x+(h*Math.cos(yaw)-f*Math.sin(yaw))*speed,-5.635,5.006);
+ const nx=clamp(x+(h*Math.cos(yaw)-f*Math.sin(yaw))*speed,sleeper?-4.14:-5.635,5.006);
  const nz=clamp(z-(h*Math.sin(yaw)+f*Math.cos(yaw))*speed,.439,2.82);
  // 在长凳边保留身体宽度，贴边时允许沿另一轴滑动。
- const solid=(a,b)=>(a<-3.24&&b<.805)||(b>2.292&&(Math.abs(a-3.62)<1.264||Math.abs(a+3.23)<1.264));
+ const solid=sleeper?(a,b)=>
+   (a>-3.97&&a<-1.14&&b<1.25)||(a>1.33&&a<2.88&&b<.79)||
+   (a>2.95&&b<.66)||(b>2.29&&(Math.abs(a-.55)<1.28||Math.abs(a-3.75)<.61||Math.abs(a+3.25)<.61)):
+   (a,b)=>(a<-3.24&&b<.805)||(b>2.292&&(Math.abs(a-3.62)<1.264||Math.abs(a+3.23)<1.264));
  const oldX=x,oldZ=z;
  if(!solid(nx,z))x=nx;if(!solid(x,nz))z=nz;
  return Math.hypot(x-oldX,z-oldZ);
@@ -190,6 +205,22 @@ function angle(d){return Math.atan2(Math.sin(d),Math.cos(d))}
 function choose(hit){
  if(!hit||!free())return;
  hideTips();stopMoving();inspect(hit.id);
+}
+function useWeapon(hit=aimAt(center)){
+ if(!free()||!sleeper?.armed())return;
+ const id=hit?.id;
+ sleeper.useWeapon(id);
+ // 对准看守只进入抉择，确认前不能挥刀。
+ if(!modal.open){
+   knifeView?.swing();
+   if(!id)sound.cue('swing');
+ }
+}
+function displayWeapon(dt,walking){
+ const drawn=free()&&sleeper.armed()==='knife';
+ if(drawn&&!knifeView)knifeView=buildKnifeView(camera);
+ knifeView?.update(dt,drawn,sleeper.state.dead,walking,reduce);
+ if(isTouch&&weaponButton.hidden===drawn)weaponButton.hidden=!drawn;
 }
 function frame(now){
  const delta=prev==null?0:(now-prev)/1000,dt=Math.min(.072,delta);
@@ -208,6 +239,7 @@ function frame(now){
    syncFocus();
    winter(playTime,dt,reduce);
    coach.update(playTime,dt,reduce,held,state.opened,Math.min(1,exiting/1.18));
+   if(sleeper)displayWeapon(dt,walking);
    renderer.render(scene,camera);
  }
  requestAnimationFrame(frame);
@@ -266,6 +298,7 @@ function lookOutside(){
  }else speak('风灌了进来。那排树离我约 30 米。',3200);
 }
 function inspect(id){
+ if(sleeper){sleeper.inspect(id);return}
  // 看过窗宽信息、观察车窗或举表计时，就可以回想测距原理。树距仍须靠物理经验判断。
  if(id==='window'||id==='spec'||id==='windowPlate'||(id==='watch'&&state.inertia)){
    discovery('ranging','视觉测距');
@@ -329,7 +362,7 @@ const diagram='<svg class="diagram" role="img" aria-label="眼睛、窗框两端
 const head=(a,b)=>'<small class="eyebrow">'+a+'</small><h2>'+b+'</h2>';
 function journal(){
  $('#journal i').hidden=true;sound.cue('paper');
- const entries=[];
+ const entries=[],extra=sleeper?.notes()||'';
  if(state.inertia)entries.push(['参考系','<p>车窗相对我静止，树却在向后退。判断运动，总要先选定一个参照物。</p><p>列车匀速直行时，我可以把车厢看作惯性系。以车厢为参考系，树后退的速度大小等于列车的地面速度。</p>']);
  if(state.note)entries.push(['速度与位移','<p>匀速直线运动中，物体在相等的时间内通过相等的距离。</p><p class="formula">v = Δx / Δt</p><p>位移用米，时间用秒，得到的速度单位是米每秒。</p><p class="formula">1 m/s = 3.6 km/h</p>']);
  if(state.ranging)entries.push(['视觉测距','<p>我站定不动，看同一棵树从右窗框移到左窗框。两条视线与窗宽、树的位移构成两个相似三角形。</p>'+diagram+
@@ -343,7 +376,8 @@ function journal(){
  const list=entries.map(([title,body])=>'<details><summary>'+title+'</summary>'+body+'</details>').join('');
  showPanel('notebook',head('PHYSIK　 /　 1940','知识手记')+
    '<div class="experience"><b>物理经验</b><p>我量过的长度、见过的角度，都还记在这里。</p></div>'+
-   (list?'<div class="smalltitle">力　学</div>'+list:'<p class="empty">这一页还是空的。</p>')+
+   extra+
+   (list?'<div class="smalltitle">力　学</div>'+list:extra?'':'<p class="empty">这一页还是空的。</p>')+
    (marks.length?'<div class="observations"><b>观察记录</b>'+marks.map(line=>'<p>'+line+'</p>').join('')+'</div>':''));
  for(const d of content.querySelectorAll('details'))d.ontoggle=()=>{
    if(!d.open)return;
@@ -354,31 +388,43 @@ function journal(){
  };
 }
 function showPanel(kind,html){
- if(modal.open||fade||solved&&kind!=='end')return;
- focusBefore=document.activeElement;
+ if(fade||solved&&kind!=='end')return;
+ sleeper?.onPanelChange();
+ if(!modal.open){
+   focusBefore=document.activeElement;
+   relockAfterPanel=!!sleeper&&locked();
+ }
  stopMoving();if(document.pointerLockElement===view)document.exitPointerLock();
  modal.className=kind;content.innerHTML=html;
  $('.close').hidden=kind==='end';
  modal.setAttribute('aria-label',content.querySelector('h2')?.textContent||'查看');
- modal.showModal();content.scrollTop=modal.scrollTop=0;
+ if(!modal.open)modal.showModal();
+ content.scrollTop=modal.scrollTop=0;
+ if(kind!=='lock'){
+   const target=kind==='end'?content.querySelector('button'):$('.close');
+   target?.focus({preventScroll:true});
+ }
  if(kind==='lock')$('#wheels').focus({preventScroll:true});
 }
 function closePanel(){
  if(!modal.open||solved)return;
- modal.close();
+ sleeper?.onPanelChange();modal.close();
  resetCursor();
  if(pendingNotice){toast(pendingNotice);pendingNotice=''}
  const target=focusBefore?.offsetParent?focusBefore:view;
  target.focus({preventScroll:true});focusBefore=null;
+ bagOpen=false;
+ if(relockAfterPanel&&free())lockMouse();
+ relockAfterPanel=false;
 }
 function settings(){
- const controls=isTouch?'左下摇杆移动，滑动环顾。靠近后轻触物件，或对准后轻触名称。':'用 W、A、S、D 走动，移动鼠标或按方向键环顾。靠近并对准物件，单击左键或按 E 观察。';
- showPanel('settings',head('WAGEN    /    10','操作与设置')+
+ const controls=isTouch?'左下摇杆移动，滑动环顾。靠近后轻触物件，或对准后轻触名称。':'用 W、A、S、D 走动，移动鼠标或按方向键环顾。靠近并对准物件，按 E 观察。'+(sleeper?'空手时也可单击左键观察。':'也可单击左键观察。');
+ showPanel('settings',head(sleeper?'WAGEN    /    09':'WAGEN    /    10','操作与设置')+
    '<p>'+controls+'</p>'+
-   '<p>观察车窗时视点固定。轻触玻璃可以开关窗，退出观察后继续走动。</p>'+
+   (sleeper?'<p>'+(isTouch?'在背包的武器栏里装备或收起武器。对准后轻触右下角的用刀按钮。':'按 <kbd>B</kbd> 开关背包。<kbd>1</kbd> 至 <kbd>4</kbd> 切换武器，再按当前编号收起。持刀时用左键出刀。')+'临时选中的工具可点空白处取消。</p>':'<p>观察车窗时视点固定。轻触玻璃可以开关窗，退出观察后继续走动。</p>')+
    (isTouch?'':'<p>点击空白处可连续转向。按 <kbd>Esc</kbd> 释放鼠标，点击画面继续环顾。</p><p><kbd>K</kbd> 知识手记　<kbd>M</kbd> 声音　<kbd>H</kbd> 设置</p>')+
    '<div class="opts"><label><input id="reduced" type="checkbox" '+(reduce?'checked':'')+'> 减少动态效果</label></div>'+
-   '<small class="credit">爱因斯坦逃脱　 ·　 第一关　 /　 secret</small>');
+   '<small class="credit">爱因斯坦逃脱　 ·　 探索模式　 /　 secret</small>');
  $('#reduced').onchange=e=>{reduce=e.target.checked};
 }
 
@@ -387,9 +433,10 @@ let digits='';
 function openLock(){
  digits='';
  const buttons='123456789←0✓'.split('').map(c=>'<button data-key="'+c+'" aria-label="'+(c==='←'?'退格':c==='✓'?'开锁':c)+'">'+c+'</button>').join('');
- showPanel('lock','<div class="lockhead">'+head('DR　 ·　 WAGEN   10','车厢密码锁')+
+ showPanel('lock','<div class="lockhead">'+head(sleeper?'DR　 ·　 WAGEN   09':'DR　 ·　 WAGEN   10','车厢密码锁')+
    '<div id="wheels" aria-label="四位密码" aria-live="polite" tabindex="-1"></div>'+
-   '<div class="unit" aria-label="千米每小时，保留两位小数">km/h</div><p id="reply" role="status"></p></div><div id="pad">'+buttons+'</div>');
+   (sleeper?'':'<div class="unit" aria-label="千米每小时，保留两位小数">km/h</div>')+
+   '<p id="reply" role="status"></p></div><div id="pad">'+buttons+'</div>');
  for(const b of content.querySelectorAll('#pad button'))b.onclick=()=>keypad(b.dataset.key);
  updateDigits();
 }
@@ -402,16 +449,24 @@ function keypad(key){
  if(solved)return;
  if(key==='✓'){
    if(digits.length!==4){updateDigits('还差 '+(4-digits.length)+' 位');return}
-   if(digits!==model.lock){
+   if(digits!==(sleeper?sleeper.code:model.lock)){
      sound.cue('error');digits='';updateDigits('锁舌没有动。');return;
    }
-   sound.cue('open');solved=true;
+   sound.cue('open');solved=true;stopMoving();$('.close').hidden=true;
    updateDigits('锁舌弹开了。');modal.classList.add('unlocked');
    setTimeout(()=>{
      modal.close();$('#game').classList.add('solved');$('#aim').hidden=true;
      $('#look').hidden=$('#joy').hidden=true;hideTips();speak('',0);
      // 拉门前稍向后让出门扇的回转空间，贴门开锁也不会穿过门板。
      x=4.02;z=1.53;yaw=-pi/2;pitch=-.109;
+     if(sleeper&&!sleeper.state.position){
+       sleeper.state.alarm=true;sound.cue('buzzer');
+       if(!sleeper.state.dead){
+         $('#game').classList.add('alarm');
+         setTimeout(captured,1190);
+         return;
+       }
+     }
      exiting=.001;
    },790);
    return;
@@ -434,13 +489,89 @@ function escapeScene(dt){
  $('#veil').style.opacity=clamp((exiting-1.72)/.84,0,1);
  if(exiting>2.7){
    exiting=0;sound.cue('lock');
-   showPanel('end',head('WAGEN　 10　 →　 09','第一关 · 通过')+
-    '<p>我拉开车厢门，纵身一跃，跌进另一节车厢。<br>门在我身后重新锁死。</p>'+
-    '<small>第一人称试玩到此结束</small><div class="end-actions"><button id="again">重新开始</button>'+
-    (inTrial?'<button id="finishTrial">返回主菜单</button>':'')+'</div>');
-   $('#again').onclick=()=>{sound.stop();if(inTrial)tellMenu('restart');else location.reload()};
-   if(inTrial)$('#finishTrial').onclick=backToMenu;
+   if(!sleeper)enterSleeper();
+   else finishSleeper();
  }
+}
+// 换车保留摄像机、雪景、声音和时钟。前一节已锁死，不再占用显存。
+function unloadCoach(){
+ const outside=scene.getObjectByName('winter');
+ scene.remove(outside,camera);
+ const resources=new Set([scene.environment]);
+ scene.traverse(node=>{
+   if(node.geometry)resources.add(node.geometry);
+   if(node.isInstancedMesh)resources.add(node);
+   const materials=Array.isArray(node.material)?node.material:[node.material];
+   for(const material of materials)if(material){
+     resources.add(material);
+     for(const value of Object.values(material))if(value?.isTexture)resources.add(value);
+   }
+ });
+ for(const resource of resources)resource?.dispose();
+ scene.clear();scene.environment=null;
+ scene.add(camera,outside);
+ winter.night();
+}
+function enterSleeper(){
+ sleeper=createSleeper({$,sound,head,showPanel,closePanel,speak,toast,plateHTML,openLock,discovery,knowledge:state,seconds:()=>playTime,isTouch,resumeMouse});
+ sleeper.preload();
+ state.opened=false;sound.setWindow(false);
+ unloadCoach();
+ setCoach(buildCoach(scene,renderer,camera,model,sleeper.state));
+ $('#game').classList.add('sleeper');
+ $('h1').textContent='第 9 节车厢';
+ view.setAttribute('aria-label',view.getAttribute('aria-label').replace('第十节车厢','第九节车厢')+'，B 背包，数字 1 至 4 切换武器，左键使用');
+ $('#bag').hidden=false;
+ resetSleeper(true);
+}
+function resetSleeper(intro=false){
+ bagOpen=relockAfterPanel=false;
+ modal.close();stopMoving();sleeper.reset();
+ speak('',0);$('#message').hidden=true;pendingNotice='';focusBefore=null;
+ $('#game').classList.remove('alarm');
+ x=-3.95;z=2.13;yaw=-1.085;pitch=-.167;eye=height=1.58;
+ exiting=0;mousePaused=false;active=null;
+ $('#veil').style.opacity=0;
+ if(intro){
+   showPanel('end',head('WAGEN　 10　 →　 09','第九节车厢')+
+     '<p>门在我身后锁死了。我扶住车壁。<br>床头坐着个德国士兵，头一点一点的。</p>'+
+     '<p>我把手按在大衣内袋上。怀表还在走。</p><div class="end-actions"><button id="enterNine">继续</button></div>');
+   $('#enterNine').onclick=()=>{resumeSleeper();if(!isTouch)toast('按 B 键打开背包')};
+ }else resumeSleeper();
+}
+function resumeSleeper(){
+ modal.close();solved=false;stopMoving();
+ $('#game').classList.remove('solved');
+ $('#aim').hidden=false;$('#joy').hidden=!isTouch;
+ active=null;view.focus({preventScroll:true});
+ speak('他睡着了。我得轻一点。',4400);
+}
+function captured(){
+ const first=!state.lightcone;state.lightcone=true;
+ showPanel('end',head('WAGEN　 09　 /　 1940','历史已被锁定')+
+   '<img id="arrest" alt="蜂鸣器惊醒了看守">'+
+   '<p>锁舌弹开了。蜂鸣器还在响，床上的看守已经用枪指着我。</p>'+
+   (first?'<small>获得了「光锥与重始」</small>':'')+
+   '<div class="end-actions"><button id="retryNine">重回第九节</button>'+
+   (inTrial?'<button id="finishTrial">返回主菜单</button>':'')+'</div>');
+ const still=$('#arrest');still.onerror=()=>still.hidden=true;still.src=sleeper.capture;
+ $('#retryNine').onclick=()=>resetSleeper();
+ if(inTrial)$('#finishTrial').onclick=backToMenu;
+}
+function finishSleeper(){
+ const {dead,position}=sleeper.state;
+ const words=!position?'蜂鸣器响了。我屏息听着，走廊里没有脚步声。<br>这节车厢里，再不会有人被吵醒了。':
+   dead?'门开了。蜂鸣器没响。<br>我回头看了一眼床边。原来，我本可以不杀他。':
+   '锁舌弹开了。蜂鸣器一声也没响。<br>那个人还在睡。我轻轻带上了门。';
+ showPanel('end',head('WAGEN　 09　 →　 08','第二关 · 通过')+'<p>'+words+'</p>'+
+   '<small>第一人称探索到此结束</small><div class="end-actions"><button id="again">重新开始</button>'+
+   '<button id="replayNine">重玩第二关</button>'+(inTrial?'<button id="finishTrial">返回主菜单</button>':'')+'</div>');
+ $('#again').onclick=()=>{sound.stop();if(inTrial)tellMenu('restart');else location.reload()};
+ $('#replayNine').onclick=()=>resetSleeper();
+ if(inTrial)$('#finishTrial').onclick=backToMenu;
+}
+function backpack(){
+ if(sleeper&&free()){hideTips();bagOpen=true;sleeper.inventory()}
 }
 function toggleMusic(){
  muted=!muted;$('#music').setAttribute('aria-pressed',String(!muted));sound.setEnabled(!muted);
@@ -452,6 +583,7 @@ function keyboard(e){
  if(!muted&&!e.repeat)sound.start();
  if(modal.open){
    if(e.key==='Escape'){e.preventDefault();closePanel();return}
+   if(e.code==='KeyB'&&(bagOpen||modal.classList.contains('pack'))){if(!e.repeat)closePanel();return}
    if(e.code==='KeyK'&&modal.classList.contains('notebook')){closePanel();return}
    if(modal.classList.contains('lock')){
      const k=e.key;
@@ -471,9 +603,16 @@ function keyboard(e){
  }
  if(['Enter',' '].includes(e.key)&&e.target.tagName==='BUTTON')return;
  if(e.code==='KeyM'&&!e.repeat){toggleMusic();return}
+ if(e.code==='KeyB'&&!e.repeat){backpack();return}
+ if(sleeper&&free()&&/^(Digit|Numpad)[1-4]$/.test(e.code)){
+   e.preventDefault();
+   if(!e.repeat)sleeper.selectWeapon(Number(e.code.slice(-1))-1);
+   return;
+ }
  if(e.code==='KeyK'&&!e.repeat){journal();return}
  if(e.code==='KeyH'&&!e.repeat){settings();return}
  if(e.key==='Escape'){
+   if(sleeper?.cancel())return;
    if(watching)leaveWindow();
    else if(!e.repeat&&(!isTouch||cursor||locked()))pauseMouse();
    return;
@@ -500,6 +639,8 @@ function bind(){
  document.addEventListener('keyup',e=>keys.delete(e.code));
  document.addEventListener('pointerdown',()=>{if(!muted)sound.start()},{capture:true});
  $('#look').onclick=()=>choose(aimAt(center));
+ weaponButton.onclick=()=>useWeapon();
+ $('#bag').onclick=backpack;
  $('#journal').onclick=journal;$('#music').onclick=toggleMusic;
  $('#help').onclick=settings;
  $('#expand').onclick=async()=>{
@@ -564,9 +705,14 @@ function bind(){
    const point=tap;tap=null;
    if(!point||modal.open||solved||fade)return;
    if(point==='mouse'){
-     const hit=mousePaused?null:aimAt(center);
+     if(mousePaused){lockMouse();return}
+     const hit=aimAt(center);
+     if(sleeper?.armed()){
+       if(!locked()&&!hit)lockMouse();
+       useWeapon(hit);return;
+     }
      if(hit)choose(hit);
-     else lockMouse();
+     else if(!sleeper?.cancel())lockMouse();
      return;
    }
    const at=atScreen(point.x,point.y);
@@ -574,7 +720,7 @@ function bind(){
      if(at?.id==='window')lookOutside();
      return;
    }
-   choose(at);
+   if(at)choose(at);else sleeper?.cancel();
  };
  function stick(e){
    if(e.pointerId!==joyId)return;
@@ -598,7 +744,8 @@ function bind(){
  view.addEventListener('webglcontextrestored',()=>{$('#error').textContent='';prev=null});
 }
 try{
-  if(inTrial&&(!sound||!document.styleSheets.length||!window.THREE||!window.buildCoach||!window.buildWinter||!window.buildRelics)){
+  if(!sound||!document.styleSheets.length||!window.THREE||!window.buildCoach||!window.buildWinter||!window.buildRelics||!window.buildKnifeView||!window.buildGuardProps||!window.buildSwitchboard||!window.createSleeper){
+    $('#error').textContent='车厢文件没有载入完整，请重新打开。';
     tellMenu('error');
   }else init();
 }catch(e){

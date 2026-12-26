@@ -356,3 +356,147 @@ window.buildRelics = function buildRelics(scene, renderer, camera) {
   for(const g of [helmet,watch,chain,hour,minute,second]) batch(g);
   return {helmet,watch,chain,updateWatch};
 };
+
+// 靴刺刀用独立的相机空间模型。刀尖朝前，握把是挥动的支点。
+window.buildKnifeView=function buildKnifeView(camera){
+  'use strict';
+  const T=THREE,view=new T.Group(),knife=new T.Group();
+  view.name='手持靴刺刀';view.visible=false;
+  camera.add(view);view.add(knife);
+  const metal=(color,roughness,metalness,options={})=>new T.MeshStandardMaterial({
+    color,roughness,metalness,emissive:color,emissiveIntensity:.09,...options
+  });
+  const gold=metal(0xc4975d,.31,.62),patina=metal(0x755236,.53,.42),
+    wood=metal(0x8e4a29,.53,.04),dark=metal(0x3a2416,.65,.08),
+    skin=metal(0xc58b67,.81,0),nail=metal(0xdba783,.63,0),
+    wool=metal(0x423830,.96,0),seam=metal(0x665445,.91,0);
+  const sphere=new T.SphereGeometry(1,18,12),unit=new T.BoxGeometry();
+  function add(g,m,x=0,y=0,z=0){
+    const o=new T.Mesh(g,m);o.position.set(x,y,z);knife.add(o);return o;
+  }
+  function shape(g,m,x,y,z,w,h,d){
+    const o=add(g,m,x,y,z);o.scale.set(w,h,d);return o;
+  }
+  function oval(m,...dims){return shape(sphere,m,...dims)}
+  function pin(x,y,z,r){
+    const p=add(new T.CylinderGeometry(r,r,.002,16),gold,x,y,z);
+    p.rotation.x=Math.PI/2;
+    shape(unit,dark,x,y,z+.0011,r*1.27,.0007,.0002).rotation.z=-.36;
+  }
+  // 刀身由分段截面生成，刃口、血槽和刀背各有自己的折面。
+  const rows=[[.069,-.026,.024],[.085,-.026,.024],[.222,-.025,.024],
+    [.248,-.021,.024],[.267,-.013,.022],[.287,.001,.017],[.298,.014,.0142]];
+  const ridges=[[0,.0002],[.068,.0014],[.297,.0041],[.53,.0041],[.58,.0029],[.714,.0029],[.76,.0041],[.955,.0041],[1,.0032]];
+  const xyz=[],uv=[],indices=[];
+  for(const face of [1,-1]){
+    for(const [y,l,r] of rows){
+      for(const [u,d] of ridges){
+        xyz.push(l+u*(r-l),y,d*face*Math.min(1,(r-l)/.04));
+        uv.push(u,(y-.069)/.229);
+        const k=xyz.length/3-1,n=ridges.length;
+        if(y>.069&&u>0)indices.push(k-n-1,k-n,k,k-n-1,k,k-1);
+      }
+    }
+  }
+  const count=rows.length*ridges.length;
+  for(let i=ridges.length*2-1;i<count;i+=ridges.length){
+    const j=i-ridges.length;
+    indices.push(j,i,i+count,j,i+count,j+count);
+  }
+  const bladeMesh=new T.BufferGeometry();
+  bladeMesh.setAttribute('position',new T.Float32BufferAttribute(xyz,3));
+  bladeMesh.setAttribute('uv',new T.Float32BufferAttribute(uv,2));
+  bladeMesh.setIndex(indices);bladeMesh.computeVertexNormals();
+  const sheet=document.createElement('canvas');sheet.width=192;sheet.height=768;
+  const c=sheet.getContext('2d'),glint=c.createLinearGradient(0,0,192,0);
+  for(const [x,color] of [[0,'#fff6e3'],[.06,'#fffffa'],[.07,'#afafa9'],[.298,'#d4d8d5'],[.30,'#767e82'],[.53,'#b5bbba'],[.58,'#42484d'],[.713,'#59626a'],[.76,'#e0ded1'],[.78,'#929797'],[.948,'#969c9a'],[.96,'#fef5e4'],[1,'#c4c0b2']])glint.addColorStop(x,color);
+  c.fillStyle=glint;c.fillRect(0,0,192,768);
+  let seed=178;
+  function random(){seed=(Math.imul(1664525,seed)+1013904223)>>>0;return seed/4294967296}
+  for(let i=0;i<1600;i++){
+    c.fillStyle=i%2?'#f3e5d126':'#202a361f';
+    c.fillRect(random()*192,random()*768,.45+random(),2+random()**4*104);
+  }
+  function snapshot(){
+    const copy=document.createElement('canvas');copy.width=192;copy.height=768;
+    copy.getContext('2d').drawImage(sheet,0,0);
+    const tex=new T.CanvasTexture(copy);tex.colorSpace=T.SRGBColorSpace;return tex;
+  }
+  const clean=snapshot();
+  for(let i=0;i<125;i++){
+    const t=random(),x=16+random()*154,y=(i%4?737:262)-t*168;
+    c.fillStyle=i%3?'#5e1711bb':'#862014b0';
+    c.beginPath();c.ellipse(x,y,1+random()*21*(1-t),1+random()**3*80*(1-t),-.1,0,Math.PI*2);c.fill();
+  }
+  const red=snapshot();
+  const blade=metal(0xffffff,.31,.47,{side:T.DoubleSide,map:clean,emissiveMap:clean,emissiveIntensity:.28});
+  add(bladeMesh,blade);
+  // 黄铜护手、木质握柄、铆钉与尾帽。
+  const rim=new T.Shape();
+  rim.moveTo(-.052,-.006);rim.lineTo(.054,-.006);rim.lineTo(.058,.005);
+  rim.lineTo(-.044,.008);rim.lineTo(-.051,.013);rim.closePath();
+  add(new T.ExtrudeGeometry(rim,{depth:.026,bevelSize:.002,bevelThickness:.002,bevelSegments:3}),gold,0,.059,-.013);
+  shape(unit,patina,0,.055,.016,.096,.002,.001);
+  for(const s of [-1,1])pin(s*.04,.061,.016,.003);
+  shape(unit,dark,0,-.007,0,.037,.122,.024);
+  shape(unit,wood,0,-.007,.011,.035,.119,.011);
+  for(const y of [.042,-.055])pin(0,y,.017,.0042);
+  shape(unit,patina,0,-.071,0,.046,.014,.032);
+  shape(unit,gold,0,-.064,0,.044,.003,.033);
+  // 四指自掌心绕入，拇指压在食指第二节上。袖口随手腕转动。
+  oval(skin,.021,-.023,-.014,.037,.056,.034);
+  oval(skin,.024,-.065,-.011,.039,.057,.032).rotation.z=.23;
+  for(let j=0;j<4;j++){
+    const y=.024-j*.0225,r=.0127-j*.00068;
+    oval(skin,-.021,y,-.003,r*1.2,r,.029);
+    oval(skin,-.011,y,.022,.025-j*.0017,r,.012).rotation.z=.075;
+    oval(skin,.012-j*.002,y+.002,.021,.014,r*.94,.011);
+    oval(nail,.013-j*.002,y+.003,.031,.007,.005,.0017);
+  }
+  oval(skin,.032,-.004,.014,.022,.042,.018).rotation.z=.3;
+  oval(skin,.016,.023,.037,.014,.03,.012).rotation.z=.91;
+  oval(nail,.004,.0315,.047,.0072,.0102,.0026).rotation.z=.98;
+  function cuff(m,y,r1,r2,h){
+    const part=add(new T.CylinderGeometry(r1,r2,h,26),m,.03,y,-.012);
+    part.rotation.z=.06;
+  }
+  cuff(wool,-.18,.049,.069,.211);
+  cuff(seam,-.079,.051,.051,.006);
+  cuff(dark,-.088,.051,.052,.012);
+  cuff(wool,-.099,.053,.055,.019);
+  // 合并手部、袖口和铆钉的相同几何体。
+  for(const g of [sphere,unit]){
+    const batches=new Map();
+    for(const child of knife.children)if(child.geometry===g){
+      if(!batches.has(child.material))batches.set(child.material,[]);
+      batches.get(child.material).push(child);
+    }
+    for(const [m,parts] of batches){
+      if(parts.length<2)continue;
+      const inst=new T.InstancedMesh(g,m,parts.length);
+      parts.forEach((o,i)=>{o.updateMatrix();inst.setMatrixAt(i,o.matrix);knife.remove(o)});
+      knife.add(inst);
+    }
+  }
+  let elapsed=1,step=0,bob=0;
+  function swing(){if(elapsed>.31)elapsed=0}
+  function update(dt,shown,stained,walking,reduced){
+    view.visible=!!shown;
+    if(!shown){elapsed=1;bob=0;return}
+    blade.map=blade.emissiveMap=stained?red:clean;
+    const a=camera.aspect,z=.073,h=Math.tan(camera.fov*Math.PI/360)*z;
+    const tiny=Math.min(1,a/.95),tilt=Math.atan(Math.min(.92,.39*a));
+    elapsed=Math.min(1,elapsed+dt);
+    bob+=((walking?1:0)-bob)*(1-Math.exp(-10*dt));
+    if(walking)step+=dt*9;
+    const k=Math.min(1,elapsed/.39);
+    const thrust=reduced?0:Math.sin(Math.PI*k)**2;
+    const arc=reduced?0:Math.sin(2*Math.PI*k)*thrust;
+    const sway=reduced?0:.013*bob*Math.sin(step);
+    // 按画幅和视野换算相机空间尺寸，近墙时仍处于眼前。
+    view.position.set(h*a*(.69-.19*thrust+.12*arc+sway),h*(-.78+.24*thrust+.12*arc+sway),-z);
+    view.scale.setScalar(h*2.27*(.57+.43*tiny));
+    knife.rotation.set(-.17-.39*thrust,.15+.26*arc,tilt+.72*thrust-.47*arc+sway,'ZXY');
+  }
+  return {update,swing};
+};
