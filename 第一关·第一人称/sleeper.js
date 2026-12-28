@@ -1,8 +1,9 @@
-// 第九节 · 卧铺车厢。物件、接线、看守按本次时间线记录，知识由手记保管。
+// 第九节起共享背包。车外沿用同一组物品、已读标记和武器格。
 window.createSleeper=function(api){
 'use strict';
 const {$,sound,head,showPanel,closePanel,speak,toast,plateHTML,openLock,discovery,knowledge,seconds,isTouch,resumeMouse}=api;
 const atlas='../scenes/ui-essentials.webp?v=11d174fd8e93cfb5';
+const optics='../scenes/ui-optics.webp?v=ab03cf1d3dcae8e7';
 const capture='../scenes/capture-buzzer.webp?v=f8c8d6127ef2831f';
 const drawing='../circuit_diagram_v3.svg?v=690fe7c7cba15022';
 const code='4271';
@@ -23,10 +24,21 @@ const fresh=new Set(),bag=new Set();
 const weapons=new Set(['knife']);
 const sites=['memo','pencil','knife'];
 const labels=['左侧口袋','右侧口袋','军靴'];
-let held='',clockTimer;
+const drawers=[['reading_glasses','myopia_glasses'],['military_transfer_file']];
+const parts={reading_glasses:['convex_lens','reading_frame'],myopia_glasses:['concave_lens','myopia_frame']};
+const opticsItems={
+ reading_glasses:['老花镜','镜架略有变形。镜片没有裂痕，中央比边缘厚。',0,'👓'],
+ myopia_glasses:['近视眼镜','细金属镜架保存完好。镜片中央比边缘薄。',1,'👓'],
+ convex_lens:['凸透镜','从老花镜上拆下的镜片，中间比边缘厚。',2,'🔍'],
+ concave_lens:['凹透镜','从近视眼镜上拆下的镜片，中间比边缘薄。',3,'🔎'],
+ reading_frame:['老花镜镜架','拆去镜片的细金属镜架。鼻梁处的卡口还很牢。',4,'👓'],
+ myopia_frame:['近视眼镜镜架','拆去镜片的细金属镜架。鼻梁处的卡口还很牢。',5,'👓']
+};
+let held='',clockTimer,eight=null,field=null,bagPage=0,circuitPage=0;
 function reset(){
+ eight=null;bagPage=circuitPage=0;
  Object.assign(state,{dead:false,keyTaken:false,stained:false,coatEmpty:false,buzzerOpen:false,circuitOpen:false,
-   alarm:false,position:'',resistance:0,length:0,plate:false,read:false,
+   alarm:false,position:'',resistance:0,length:0,plate:false,read:false,departure:null,
    slots:Array(4).fill(''),weapon:''});
  fresh.clear();bag.clear();bag.add('watch');
  updateTouchWeapon();
@@ -34,6 +46,19 @@ function reset(){
  updateMarker();
 }
 function updateMarker(){$('#bag i').hidden=!fresh.size}
+function hasKnife(){return bag.has('knife')}
+function bindEight(scene){
+ eight=scene;
+ syncDrawers();
+ // 进第八节才请求光学物品图。资源不可用时仍显示相应图标。
+ if(document.documentElement.classList.contains('has-optics'))return;
+ const img=new Image();
+ img.onload=()=>{
+   document.documentElement.style.setProperty('--optics','url("'+optics+'")');
+   document.documentElement.classList.add('has-optics');
+ };
+ img.src=optics;
+}
 function updateTouchWeapon(){
  if(isTouch)$('#useWeapon').innerHTML=icon('knife')+'用刀';
 }
@@ -51,7 +76,8 @@ function preload(){
 function item(id){
  const {dead,stained}=state;
  switch(id){
- case 'watch':return ['镀金怀表','我从上一节车厢带来的怀表。表背有几道浅浅的划痕。',0,'⌚'];
+ case 'watch':return ['镀金怀表','我从第十节车厢带来的怀表。表背有几道浅浅的划痕。',0,'⌚'];
+ case 'military_transfer_file':return ['押运交接文件','牛皮纸袋的封口松了。目的地的印章上涂满黑墨。',6,'📁'];
  case 'memo':return ['德军中士备忘录','一本磨损的随身笔记，纸页间夹着一枝干花。封皮内侧贴着一张剪报。',1,'📓'];
  case 'pencil':return ['半截铅笔','木杆上有两排浅浅的齿痕。黑色的 HB 铅芯只剩三厘米左右。',2,'✏️'];
  case 'graphite':return ['石墨棒','我剥去了木壳。里面藏着一截细细的石墨，长约 '+m.maxLengthCm+' cm。',3,'✎'];
@@ -60,18 +86,33 @@ function item(id){
    ['黄铜钥匙','齿形简单，柄上缠着一圈细麻绳。',4,'🔑'];
  case 'knife':return dead?['沾血的刺刀','我擦过刀刃。护手和刃槽里还留着暗红的血。']:
    ['德军靴刺刀','我掀开一角旧布。刀刃很薄，木柄上还留着体温。'];
+ default:return opticsItems[id]||field?.items[id];
  }
 }
 function icon(id){
  if(id==='knife')return '<svg class="relic" viewBox="0 0 100 100" aria-hidden="true"><use href="#boot-knife"/>'+(state.dead?'<use href="#boot-knife-stain"/>':'')+'</svg>';
- const [,,i,fallback]=item(id);
- return '<span class="relic atlas" aria-hidden="true" style="background-position:'+i%3*50+'% '+Math.floor(i/3)*50+'%"><span>'+fallback+'</span></span>';
+ const [,,i,fallback,sheet]=item(id);
+ return '<span class="relic '+(sheet||(opticsItems[id]?'optics':'atlas'))+'" aria-hidden="true" style="background-position:'+i%3*50+'% '+Math.floor(i/3)*50+'%"><span>'+fallback+'</span></span>';
 }
 const button=(id,text,kind='')=>'<button type="button" class="action '+kind+'" id="'+id+'">'+text+'</button>';
 const row=(...parts)=>'<div class="actions">'+parts.join('')+'</div>';
 const back=()=>button('previous','返回');
 const use=(id,fn)=>{$('#'+id).onclick=fn};
-const slot=id=>button('item-'+id,icon(id)+'<span>'+item(id)[0]+'</span>'+(fresh.has(id)?'<em>新</em>':''),'slot');
+const itemType=id=>weapons.has(id)?'近战武器':id.endsWith('_uniform')?'服装':id==='memo'||id==='military_transfer_file'||id.endsWith('_list')?'文件类':'工具类';
+function bindField(create){
+ field=create({$,sound,head,showPanel,closePanel,speak,toast,bag,fresh,inventory,detail,icon,item,itemType,updateMarker,knowledge,
+   button,row,use,back,discovery,disarm(){cancel();state.weapon=''}});
+ return field;
+}
+function slot(id,number){
+ const key=number?'<kbd>'+number+'</kbd>':'';
+ if(!id)return '<div class="vacant'+(number?' weapon-slot':'')+'" aria-hidden="true">'+key+'</div>';
+ const active=state.weapon===id||field?.equipped(id);
+ const badge=fresh.has(id)?'<em>新</em>':'';
+ const label=field?.compact[id]||item(id)[0].replace(/德军中士|交接|眼镜(?=镜架)/,'<span class="long-name">$&</span>');
+ return button('item-'+id,key+icon(id)+'<span class="slot-name">'+label+'</span>'+badge,
+   'slot'+(number?' weapon-slot':'')+(active?' drawn':''));
+}
 function coat(){
  sound.cue('paper');
  showPanel('supply',head('MANTEL　 /　 09','脱下的物品')+
@@ -82,6 +123,51 @@ function coat(){
  for(const id of sites)if(!taken(id))use('search-'+id,()=>preview(id));
 }
 function taken(id){return bag.has(id)||(id==='pencil'&&bag.has('graphite'))}
+// 拆下镜片后原物会从背包消失。抽屉只看这副眼镜是否曾被取走。
+function inDrawer(id){return !bag.has(id)&&!parts[id]?.some(part=>bag.has(part))&&!field?.installed(id)}
+function syncDrawers(){
+ drawers.forEach((ids,i)=>{eight.state.drawers[i]=!ids.some(inDrawer)});
+}
+function cabinet(){
+ const empty=eight.state.drawers.every(Boolean);
+ showPanel('supply cabinet',head('SPIND　 /　 08','生活用品柜')+
+   '<p>'+(empty?'我拉开的两只抽屉还敞着。能带走的东西都拿走了。':'上下两只浅抽屉，铜把手上的漆已经磨光了。')+'</p>'+
+   '<div class="search">'+button('drawer1','检查第一个抽屉')+button('drawer2','检查第二个抽屉')+'</div>');
+ use('drawer1',()=>drawer(0));use('drawer2',()=>drawer(1));
+}
+function drawer(index){
+ const remaining=drawers[index].filter(inDrawer);
+ const text=index===0?(remaining.length?'我拨开叠好的手帕，针线包旁边放着眼镜。':'两副眼镜都拿走了。只剩下针线包和手帕。'):
+   (remaining.length?'几张空白勤务表下面露出一个牛皮纸文件袋。':'文件袋已经拿走了。只剩下几张空白勤务表。');
+ sound.cue('paper');
+ showPanel('supply cabinet',head('生活用品柜　 /　 08',index===0?'第一个抽屉':'第二个抽屉')+
+   '<p>'+text+'</p>'+(remaining.length?'<div class="drawer-items">'+remaining.map(id=>button('search-'+id,icon(id)+item(id)[0])).join('')+'</div>':'')+row(back()));
+ remaining.forEach(id=>use('search-'+id,()=>previewDrawer(id,index)));
+ use('previous',cabinet);
+}
+function previewDrawer(id,index){
+ const [name,desc]=item(id);
+ showPanel('supply',head(itemType(id),icon(id)+name)+'<p>'+desc+'</p>'+row(button('take','拾取','primary'),back()));
+ use('previous',()=>drawer(index));
+ use('take',()=>{
+   if(!inDrawer(id))return;
+   bag.add(id);fresh.add(id);updateMarker();syncDrawers();
+   closePanel();sound.cue(index===0?'glass':'paper');
+   toast('获得了「'+name+'」');
+   speak(index===0?'我小心地把'+name+'收进衣袋。':'我抽出文件袋。墨水已经渗透了纸背。');
+ });
+}
+function inspectEight(id){
+ if(held==='key'){
+   cancel();
+   if(id!=='wardrobe')speak('我试了一下。没什么用。');
+   else if(eight.state.open)speak('军衣柜的锁已经开了。');
+   else eight.unlock();
+   return true;
+ }
+ if(id!=='cabinet')return false;
+ cabinet();return true;
+}
 function guard(){
  const dead=state.dead;
  showPanel('supply',head('WACHE　 /　 09',dead?'士兵的尸体':'士兵的军衣')+
@@ -91,7 +177,7 @@ function guard(){
 }
 function preview(id){
  const [name,desc]=item(id);
- showPanel('supply',head(weapons.has(id)?'近战武器':id==='memo'?'文件类':'工具类',icon(id)+name)+'<p>'+desc+'</p>'+
+ showPanel('supply',head(itemType(id),icon(id)+name)+'<p>'+desc+'</p>'+
    row(button('take','拾取','primary'),back()));
  use('previous',id==='key'?guard:coat);
  use('take',()=>{
@@ -117,6 +203,7 @@ function selectWeapon(index){
  if(!id||!bag.has(id)){toast('第 '+(index+1)+' 格 · 空');return}
  const sheathe=armed()===id;
  cancel();
+ field?.stow(false);
  state.weapon=sheathe?'':id;
  if(!isTouch)resumeMouse();
  sound.cue('metal');
@@ -124,13 +211,7 @@ function selectWeapon(index){
  toast(sheathe?'已收起「'+name+'」':'已装备「'+name+'」'+(isTouch?'':' · 左键使用 · E 观察'));
 }
 function rack(){
- const slots=state.slots.map((id,i)=>{
-   const key='<kbd>'+(i+1)+'</kbd>';
-   if(!id)return '<div class="weapon-slot vacant" aria-label="武器格 '+(i+1)+'，空">'+key+'<span>◇</span></div>';
-   const active=id===state.weapon;
-   return button('item-'+id,key+icon(id)+'<span>'+item(id)[0]+'</span>'+
-     (fresh.has(id)?'<em>新</em>':''),'slot weapon-slot'+(active?' drawn':''));
- }).join('');
+ const slots=state.slots.map((id,i)=>slot(id,i+1)).join('');
  return '<section class="rack"><div class="smalltitle">武器栏<small>'+
    (state.weapon?(state.slots.indexOf(state.weapon)+1)+' 号 · 已装备':'未装备')+
    '</small></div><div class="weapon-grid">'+slots+'</div></section>';
@@ -148,31 +229,66 @@ function weaponDetail(id){
    $('.binding [aria-pressed=true]').setAttribute('aria-pressed','false');
    key.setAttribute('aria-pressed','true');sound.cue('click');
  };
- use('previous',()=>inventory());
+ use('previous',()=>inventory(false,id));
  use('use',()=>{closePanel();selectWeapon(state.slots.indexOf(id))});
 }
-function inventory(circuit=false){
+function inventory(circuit=false,restore=''){
  cancel();
- const items=[...bag].filter(id=>!circuit||!weapons.has(id)),tools=items.filter(id=>id!=='memo'&&!weapons.has(id));
- const section=(name,ids)=>ids.length?'<div class="smalltitle">'+name+'</div><div class="bag-list">'+ids.map(id=>slot(id)).join('')+'</div>':'';
- const supplies=section('文件类',items.filter(id=>id==='memo'))+section('工具类',tools);
- showPanel('supply pack'+(circuit?'':' loadout'),head('GEPÄCK　 /　 09',circuit?'电路箱 · 背包':'背包')+
-   (circuit?supplies+row(back()):'<div class="pack-body"><section>'+supplies+'</section>'+rack()+'</div>'));
+ const items=[...bag].filter(id=>!weapons.has(id));
+ const pages=Math.ceil(items.length/6),index=items.indexOf(restore);
+ const requested=circuit?circuitPage:bagPage;
+ const page=index<0?Math.max(0,Math.min(pages-1,requested)):Math.floor(index/6);
+ if(circuit)circuitPage=page;else bagPage=page;
+ const visible=items.slice(6*page,6*page+6);
+ const slots=visible.map(id=>slot(id)).join('')+slot().repeat(6-visible.length);
+ const pager=pages>1?'<div class="bag-pager"><button type="button" id="bagPrev" aria-label="上一页"'+(page===0?' disabled':'')+'>‹</button>'+
+   '<span>第 '+(page+1)+' / '+pages+' 页</span><button type="button" id="bagNext" aria-label="下一页"'+(page===pages-1?' disabled':'')+'>›</button></div>':'';
+ const supplies='<section><div class="smalltitle">随身物品<small>'+items.length+' 件</small></div><div class="bag-grid">'+slots+'</div></section>';
+ showPanel('supply pack'+(circuit?' at-board':' loadout')+(pager?' paged':'')+(field&&!circuit?' outdoor-bag':''),head('GEPÄCK　 /　 '+(field?.outside()?'IV':eight?.active()?'08':'09'),circuit?'电路箱 · 背包':'背包')+pager+
+   (field&&!circuit?field.toolbar():'')+
+   '<div class="pack-body">'+supplies+(circuit?'':rack())+'</div>'+
+   '<div class="bag-preview" role="status" aria-atomic="true"></div>'+(circuit?row(back()):''));
+ if(field&&!circuit)field.bindToolbar();
+ if(pager){
+   use('bagPrev',()=>inventory(circuit,items[(page-1)*6]));
+   use('bagNext',()=>inventory(circuit,items[(page+1)*6]));
+ }
  if(circuit)use('previous',()=>board());
- for(const id of items)use('item-'+id,()=>{
-   fresh.delete(id);updateMarker();$('#item-'+id+' em')?.remove();
-   if(circuit){
-     if(id==='graphite'){
-       showPanel('supply',head('工具类',icon(id)+item(id)[0])+'<p>'+item(id)[1]+'</p>'+params()+
-        row(button('install','使用','primary'),back()));
-       use('install',()=>board(true));use('previous',()=>inventory(true));
-     }else{
-       const line=$('#circuitHint')||document.createElement('p');
-       line.id='circuitHint';line.role='status';line.textContent='我没法把'+item(id)[0]+'接在这里。';
-       $('#item-'+id).after(line);line.scrollIntoView({block:'nearest'});
-     }
-   }else detail(id);
- });
+ const previewBox=$('.bag-preview');
+ function highlight(id){
+   const tile=$('#item-'+id);
+   if(!tile||tile.classList.contains('inspected'))return;
+   $('.slot.inspected')?.classList.remove('inspected');
+   tile.classList.add('inspected');
+   const [name,desc]=item(id);
+   const extra=state.weapon===id||field?.equipped(id)?' · 已装备':id==='graphite'&&state.position?' · 已接入 '+state.position+' 点':'';
+   const brief=id==='memo'?desc.split('。')[0]+'。':desc;
+   previewBox.innerHTML=icon(id)+'<div><strong>'+name+'</strong><small>'+itemType(id)+extra+'</small><p>'+brief+'</p></div>';
+ }
+ // 预览只读，移到其他格子不会翻阅文件、装备武器或清掉「新」。
+ for(const id of bag){
+   const tile=$('#item-'+id);
+   if(!tile)continue;
+   tile.setAttribute('aria-label',[weapons.has(id)?'武器格 '+(state.slots.indexOf(id)+1):'',item(id)[0],fresh.has(id)?'新获得':''].filter(Boolean).join('，'));
+   tile.setAttribute('aria-description',item(id)[1]+(state.weapon===id?' 已装备。':''));
+   tile.onpointerenter=()=>highlight(id);
+   tile.onfocus=()=>highlight(id);
+   tile.onclick=()=>{
+     highlight(id);fresh.delete(id);updateMarker();tile.querySelector('em')?.remove();
+     if(circuit)tile.setAttribute('aria-label',item(id)[0]);
+     if(circuit){
+       if(id==='graphite'){
+         showPanel('supply',head('工具类',icon(id)+item(id)[0])+'<p>'+item(id)[1]+'</p>'+params()+
+          row(button('install','使用','primary'),back()));
+         use('install',()=>board(true));use('previous',()=>inventory(true,id));
+       }else{
+         previewBox.querySelector('p').textContent='我没法把'+item(id)[0]+'接在这里。';
+       }
+     }else detail(id);
+   };
+ }
+ if(restore&&$('#item-'+restore))$('#item-'+restore).focus({preventScroll:true});
+ else highlight(visible[0]);
 }
 function memo(page){
  const pages=[
@@ -185,19 +301,51 @@ function memo(page){
  sound.cue('paper');
  showPanel('paper memo','<div class="stationery">'+head('F. KLATT　 /　 '+(page+1)+'  ·  4','德军中士备忘录')+'<p>'+pages[page]+'</p>'+
  row(button('prevPage',page?'上一页':'背包'),button('nextPage',page===3?'合上':'下一页'))+'</div>');
- use('prevPage',()=>page?memo(page-1):inventory());
+ use('prevPage',()=>page?memo(page-1):inventory(false,'memo'));
  use('nextPage',()=>page===3?closePanel():memo(page+1));
 }
+function handover(page){
+ const contents=[
+   ['特别押运列车 · 夜间交接单','列车抵达后，第 1—8 节的押运人员须在外场完成交接。第 9、10 节属于特别关押区，只由车内的专门看守负责。','目的地一栏被黑墨反复涂过，只剩下“中央设施”几个压痕。'],
+   ['特别关押区附则','到站后，任何外场人员不得靠近第 9、10 节车门。若车内无人回应，不得自行开门，须立即通知本部值夜军官。<br>车内传出的呼救、敲击或其他异常声响，不得写入普通勤务记录。','末尾没有单位名称和地址，只有一枚暗红色“绝密”印章。']
+ ];
+ const [title,body,note]=contents[page];
+ sound.cue('paper');
+ showPanel('paper memo handover','<div class="stationery">'+head('押运交接文件　 /　 '+(page+1)+' · 2',title)+
+    (page?'<span class="seal" aria-hidden="true">绝密</span>':'')+
+    '<p>'+body+'</p><p class="annotation">'+note+'</p>'+row(button('prevPage',page?'上一页':'背包'),button('nextPage',page?'合上':'下一页'))+'</div>');
+ use('prevPage',()=>page?handover(0):inventory(false,'military_transfer_file'));
+ use('nextPage',()=>page?closePanel():handover(1));
+}
+function splitGlasses(id){
+ if(!bag.delete(id))return;
+ const [lens,frame]=parts[id];
+ for(const part of parts[id]){bag.add(part);fresh.add(part)}
+ updateMarker();
+ const fact=eight.discoverOptics(lens==='convex_lens'?'convex':'concave');
+ closePanel();sound.cue('metal');
+ // 同一次提示中依次出现镜片、镜架，后续广播不会被延迟回调覆盖。
+ toast('获得了「'+item(lens)[0]+'」');
+ const follow=document.createElement('span');
+ follow.className='item-followup';
+ follow.textContent='获得了「'+item(frame)[0]+'」';
+ $('#message').appendChild(follow);
+ speak('我掰开固定爪，取下完整的镜片。'+(fact?'\n获得了「'+fact+'」知识':''));
+}
 function detail(id){
+ if(field?.items[id]){field.detail(id);return}
  if(weapons.has(id)){weaponDetail(id);return}
  if(id==='memo'){memo(0);return}
  const [name,desc]=item(id),fitted=id==='graphite'&&state.position;
- showPanel('supply',head('工具类',icon(id)+name)+'<p>'+desc+'</p>'+
+ const useLabel=fitted?'':parts[id]?'拆开镜片':opticsItems[id]?'':id==='military_transfer_file'?'阅读':id==='pencil'?'分解':'使用';
+ showPanel('supply',head(itemType(id),icon(id)+name)+'<p>'+desc+'</p>'+
    (id==='graphite'?params():'')+(fitted?connection():'')+
-   row(fitted?'':button('use',id==='pencil'?'分解':'使用','primary'),back()));
- use('previous',()=>inventory());
- if(fitted)return;
+   row(useLabel?button('use',useLabel,'primary'):'',back()));
+ use('previous',()=>inventory(false,id));
+ if(!useLabel)return;
  use('use',()=>{
+   if(parts[id]){splitGlasses(id);return}
+   if(id==='military_transfer_file'){handover(0);return}
    if(id==='watch'){pocketWatch();return}
    if(id==='pencil'){
      bag.delete(id);bag.add('graphite');fresh.add('graphite');updateMarker();
@@ -208,7 +356,7 @@ function detail(id){
    closePanel();
    if(id==='graphite'){speak('我捏着石墨棒。只有把它接进线路，电阻才会改变。');return}
    if(!isTouch)resumeMouse();
-   held=id;$('#equipped').hidden=false;
+   field?.stow(false);held=id;$('#equipped').hidden=false;
    $('#equipped').textContent=name+'已选中 · 点击物品使用 · 点击空白取消';
  });
 }
@@ -222,7 +370,7 @@ function pocketWatch(){
    document.querySelectorAll('.dial i').forEach((hand,i)=>hand.style.transform='rotate('+(t/[43200,3600,60][i])+'turn)');
  }
  tick();clockTimer=setInterval(tick,200);
- use('previous',()=>inventory());
+ use('previous',()=>inventory(false,'watch'));
 }
 function onPanelChange(){clearInterval(clockTimer)}
 function cancel(){
@@ -240,7 +388,7 @@ function decide(confirm=false){
    state.dead=true;fresh.add('knife');updateMarker();updateTouchWeapon();sound.cue('lock');
    speak('',0);
    showPanel('supply resolve',head('获得了「不惜一切」人格','我松开了手')+
-     '<p>车轮又碾过一道接缝。我等了很久，都没再听见他的呼吸。</p><p>'+
+     '<p>'+(eight?.state.safe?'窗外还在下雪。':'车轮又碾过一道接缝。')+'我等了很久，都没再听见他的呼吸。</p><p>'+
      (state.read?'那包白巧克力，他带不回去了。':'一个人在边境站写下拘捕令。另一个人为它付出了一切。')+'</p>'+row(button('continueAfter','继续')));
    use('continueAfter',()=>{closePanel();toast('获得了「沾血的刺刀」')});
  });
@@ -302,6 +450,10 @@ function board(wiring=false){
 }
 function useWeapon(id){
  if(armed()!=='knife')return;
+ if(eight?.active()){
+   if(id)speak(id==='wardrobe'&&!eight.state.open?'刀尖顶在锁面上，滑开了。':'我试了一下。没什么用。');
+   return;
+ }
  if(id==='guard'&&!state.dead){decide();return}
  if(id==='buzzer'||id==='circuit'){
    const key=id+'Open';
@@ -317,7 +469,7 @@ function inspect(id){
  switch(id){
  case 'number':speak('黄铜牌上刻着「№ 9」。');break;
  case 'rear':sound.cue('lock');speak('我试着推了一下。来时的门已经锁死了。');break;
- case 'nightWindow':speak('雪还在下。山影一座接一座地往后退。');break;
+ case 'nightWindow':speak(eight?.state.safe?'雪还在下。窗外的灯已经不动了，列车停了。':'雪还在下。山影一座接一座地往后退。');break;
  case 'bed':speak(state.dead?'毛毯上洇开了一片暗红。':'床单皱成一团。我能听见他睡梦里的呼吸声。');break;
  case 'coat':coat();break;
  case 'guard':guard();break;
@@ -343,5 +495,5 @@ function notes(){
  return html;
 }
 reset();
-return {state,code,reset,inspect,inventory,notes,cancel,onPanelChange,preload,capture,armed,selectWeapon,useWeapon};
+return {state,code,reset,inspect,inventory,notes,cancel,onPanelChange,preload,capture,armed,selectWeapon,useWeapon,bindEight,inspectEight,hasKnife,bindField};
 };

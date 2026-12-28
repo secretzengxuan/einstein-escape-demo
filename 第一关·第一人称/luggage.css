@@ -1,0 +1,54 @@
+/* 第八节与卧铺车厢共用物件格。镜片的图集在进入第八节时才加载。 */
+.relic.optics{background-image:var(--optics,none);clip-path:inset(2%);text-align:center;font-size:29px}
+.has-optics .relic.optics span{display:none}
+.drawer-items{display:grid;grid-template-columns:repeat(auto-fit,minmax(134px,1fr));gap:8px;margin-top:16px}
+.drawer-items .action{display:flex;align-items:center;justify-content:center;gap:6px;padding:6px;letter-spacing:.04em}
+.handover .stationery h2{font-size:clamp(18px,2.5vw,24px);letter-spacing:.06em;text-wrap:balance}
+.handover .stationery p{text-wrap:pretty}
+.handover .stationery .annotation{font-size:15px;color:#75442b;line-height:1.6;letter-spacing:.04em}
+.handover .stationery .seal{position:absolute;top:32px;right:62px;transform:rotate(-7deg);padding:2px 6px 2px 10px;letter-spacing:.28em;color:#8d3023;border:3px double currentColor;font-weight:700;opacity:.82}
+.item-followup{display:block;animation:appear .2s ease-out .8s backwards}
+.bag-pager{position:absolute;top:35px;right:76px;display:flex;align-items:center;gap:5px;color:#edd1a0}
+.bag-pager span{font-size:13px;letter-spacing:.06em}
+.bag-pager button{min-height:44px;min-width:44px;color:#fce0ab;border-radius:4px;font:25px/1 Georgia}
+.bag-pager button:hover:enabled{background:#93673244}
+.bag-pager button:disabled{opacity:.38;cursor:default}
+@media(max-height:620px),(max-width:780px){
+ .bag-pager{top:16px;right:60px}
+ .drawer-items{margin-top:8px}
+ .drawer-items .relic{width:40px;height:40px}
+}
+@media(max-height:450px) and (min-width:521px){
+ .bag-pager{top:1px;gap:2px}
+ .paged .pack-body{padding-top:7px}
+ .paged.pack{--cell:clamp(55px,18.3vh,82px)}
+ .paged.at-board .bag-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+ .paged.at-board .slot .relic{width:34px;height:34px}
+}
+@media(max-width:520px){
+ .paged .eyebrow{visibility:hidden}
+ .bag-pager{gap:0;right:50px;top:21px}
+ .handover .stationery{padding-inline:20px}
+ .handover .stationery p{text-wrap:balance}
+ .handover .stationery .seal{top:14px;right:49px;font-size:13px;padding:1px 4px 1px 6px}
+}
+@media(max-height:595px) and (max-width:520px){
+ .pack.loadout #content{padding-block:12px}
+ .handover .stationery{padding-block:20px}
+ .handover .stationery p{font-size:16px;line-height:1.65}
+}
+@media(max-height:350px) and (min-width:521px){
+ .supply .search{gap:5px}
+ .supply .search .action,.supply .search>span{padding-block:7px}
+ .pack.at-board .bag-grid{grid-template-columns:repeat(6,minmax(0,1fr))}
+ .pack.at-board .slot{font-size:12px}
+ .pack.at-board .long-name{display:none}
+}
+@media(max-height:625px) and (orientation:landscape){
+ .handover .stationery .seal{top:13px;right:59px;font-size:13px}
+}
+@media(max-height:400px) and (orientation:landscape){
+ .handover .stationery{padding:14px 26px}
+ .handover .stationery h2{font-size:18px;margin:0}
+ .handover .stationery p,.handover .stationery .annotation{font-size:14px;line-height:1.5}
+}

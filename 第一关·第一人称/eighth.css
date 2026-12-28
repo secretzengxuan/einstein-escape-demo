@@ -1,0 +1,143 @@
+/* 第八节 · 以柜内两侧的暗木作衬底，中央一直是车内实景。 */
+#game.raid #shade{box-shadow:inset 0 0 15vw #a729166b;background:radial-gradient(ellipse at center,transparent 40%,#22070688)}
+.eighth #aim.key-turn{opacity:0}
+#game.concealed :is(header,#aim,#look,#joy,#hint,#message,#equipped,#useWeapon),
+body:has(#modal.end[open]) #game :is(header,#aim,#look,#joy,#hint,#message,#equipped,#useWeapon){visibility:hidden}
+#game.concealed #view{filter:saturate(.83) brightness(.94)}
+#game.concealed #shade{background:linear-gradient(#0704058c,transparent 17%,transparent 82%,#080403b0)}
+.end.recollection,.end.scene-beat{width:min(92vw,548px)}
+.recollection blockquote{font-size:18px;letter-spacing:.06em;text-align:left;border-left:2px solid #926942;color:#ffdfaa;padding-left:15px;margin:18px 0}
+.recollection .end-actions{flex-direction:column;gap:7px}
+.recollection .end-actions button{font-size:16px;text-align:left;letter-spacing:.06em;padding-inline:16px;border-color:#a17a5387;color:#f2dec1;background:linear-gradient(120deg,#493423,#211911)}
+.recollection .end-actions button:hover,.recollection .end-actions button:focus-visible{color:#ffe2a5;background:#614224}
+.recollection .end-actions button:focus:not(:focus-visible){outline:0}
+.scene-beat{align-self:end;margin:auto auto max(5dvh,env(safe-area-inset-bottom))}
+.scene-beat::backdrop{backdrop-filter:none;background:linear-gradient(transparent 25%,#0c060449 70%,#0c0706c9)}
+.scene-beat #content{padding:22px 28px}
+.scene-beat .end-actions{margin-top:10px}
+.scene-beat h2{font-size:23px;margin:4px auto 10px}
+.scene-beat p{margin:4px 0;line-height:1.82;text-wrap:pretty}
+.scene-beat .end-actions button{min-width:144px}
+.trait-effect{border-top:1px solid #dbb47750;color:#decab1;font-size:14px;line-height:1.65;padding:12px 0 1px;margin:11px 0 5px;letter-spacing:.055em}
+.trait-effect b{display:block;color:#f0c78e;font-weight:500;margin-bottom:3px}
+dialog.slit,dialog.slit::backdrop{background:none;box-shadow:none;outline:0;border:0;backdrop-filter:none;animation:none}
+dialog.slit{width:100vw;max-width:none;height:100dvh;max-height:none}
+dialog.slit #content{
+ width:100%;height:100%;max-height:none;padding:0 4.2vw;display:grid;justify-content:space-between;
+ grid-template-columns:min(28vw,390px) min(25vw,315px);align-items:center;
+ background:linear-gradient(90deg,#090504d4,#0c060584 25%,transparent 36%,transparent 64%,#0c06058a 75%,#090504d6);
+ text-shadow:0 2px 6px #080403,0 0 13px #100903
+}
+.slit-read,.slit-controls{min-width:0;max-height:92dvh;overflow:auto;scrollbar-width:thin;scrollbar-color:#704832 transparent}
+.slit-read{text-align:left;padding:8px 0;text-wrap:pretty}
+.slit-read::before{content:"";display:block;width:49px;height:1px;background:#eac285a8;margin:0 0 14px}
+.slit-read h2{font-size:clamp(21px,2.05vw,33px);letter-spacing:.12em;text-wrap:balance;margin:6px 0 19px;outline:none}
+.slit #content{touch-action:none}
+.slit-read small{font:12px/1.4 Georgia;letter-spacing:.16em;color:#ce996b}
+.slit-read p{font-size:clamp(16px,1.31vw,21px);line-height:1.85;letter-spacing:.075em;color:#f3e4cb}
+.slit-read p.inside{color:#d0b99c;margin-bottom:0}
+.slit-read .trait-effect{margin-top:16px}
+.slit-controls{display:flex;flex-direction:column;align-items:stretch;gap:10px;text-align:center;padding:4px;position:relative}
+.slit-controls button{background:linear-gradient(110deg,#372418d9,#170e0ace);border:1px solid #cb9c647b;box-shadow:inset 0 0 0 3px #130c0877;color:#f3dfc2;font-size:clamp(15px,1.15vw,19px);letter-spacing:.14em;border-radius:3px;padding:8px}
+.slit-controls button:focus-visible{color:#ffdfa4;background:linear-gradient(120deg,#78512dc4,#342111d9);border-color:#e1b46d}
+.slit-controls #fight{color:#ffc5a4;border-color:#bb6955;background:linear-gradient(120deg,#5a201add,#210d0ad9)}
+.slit-controls button:disabled{background:#0b060443;border-color:#ab875340;color:#c5aa90;cursor:default}
+#fight.absent{visibility:hidden}
+#pauseSearch{position:absolute;right:max(4.2vw,env(safe-area-inset-right));top:max(3vh,env(safe-area-inset-top));min-width:64px;padding:0 8px;letter-spacing:.08em;color:#d5bf9e;font-size:14px}
+#pauseSearch::before{content:"Ⅱ";font:16px Georgia;margin-right:8px}
+#pauseSearch[aria-pressed=true]::before{content:"▷"}
+#pauseSearch:hover,#pauseSearch[aria-pressed=true]{color:#ffdf9b}
+.slit kbd{margin:0 0 0 .85em;vertical-align:middle;letter-spacing:.03em;font-size:12px}
+.slit.paused #content{background-color:#08040355}
+.slit.short-breath #steady{background:linear-gradient(120deg,#704826db,#382313df);color:#ffdfad;border-color:#dfae71}
+.slit.alert-breath #steady{background:linear-gradient(120deg,#733724ed,#33160fde);border-color:#f49170;color:#ffdac7}
+.slit.short-breath:not(.paused) #steady{animation:breath 1.16s ease-in-out infinite}
+@keyframes breath{50%{box-shadow:inset 0 0 20px #fcb06855}}
+@media(prefers-reduced-motion:reduce){.slit.short-breath:not(.paused) #steady{animation:none}}
+#trainRadio{position:absolute;top:max(17%,78px);left:50%;transform:translateX(-50%);pointer-events:none;background:linear-gradient(90deg,transparent,#130907dd 12%,#130907dd 88%,transparent);padding:10px 5%;color:#fff2d9;text-shadow:0 2px 5px #000;width:min(90%,820px);font-size:clamp(15px,1.45vw,20px);letter-spacing:.06em;line-height:1.65;text-align:center;text-wrap:balance}
+#trainRadio>b{font-size:.8em;letter-spacing:.2em;color:#e5a07a;display:block}
+#trainRadio .trait-effect{padding:4px 0 0;margin:4px auto 0}
+#trainRadio .trait-effect b{display:inline;margin-right:.75em}
+#game:has(#trainRadio:not([hidden])) #message,body:has(dialog[open]) #trainRadio{visibility:hidden}
+dialog.descent,dialog.descent::backdrop{border:0;outline:0;background:none;box-shadow:none;backdrop-filter:none;animation:none}
+dialog.descent{margin:auto auto 5dvh;text-shadow:0 1px 4px black,0 1px 12px black}
+dialog.descent #content{padding:10px}
+.arrest-eight.debate{width:min(92vw,690px)}
+.debate .trait-effect{text-align:left}
+@media(max-height:560px) and (orientation:landscape){
+ #trainRadio{top:17%;padding-block:4px;font-size:14px;line-height:1.35}
+ #trainRadio .trait-effect{font-size:13px}
+ #pauseSearch{right:2vw;top:0;font-size:13px}
+ .arrest-eight.debate #content{padding:6px 14px}
+ .arrest-eight.debate .caught-scene{display:grid;grid-template-columns:30% 1fr;gap:12px;align-items:center;text-align:left}
+ .debate .trait-effect,.arrest-eight.debate p{font-size:13px;line-height:1.4;margin:3px 0;padding:0}
+ .arrest-eight.debate small{font-size:12px}
+}
+.slit-controls button:enabled:hover{background:#62422e;color:#ffebc3;border-color:#ffdb9f}
+#listenReply{font-size:clamp(14px,1.15vw,18px);color:#f1cea0;line-height:1.65;text-align:left;letter-spacing:.068em;height:5em;display:flex;align-items:end;margin-bottom:4px}
+.alighted::backdrop{background:#030609dd;backdrop-filter:none}
+.alighted{width:min(94vw,694px);overflow:hidden}
+.alighted #content{background:linear-gradient(180deg,#10132124,#110e0bf2 49%,#160f0a 88%),var(--siding) center/cover;padding-top:clamp(92px,29vh,290px);text-shadow:0 2px 6px #000}
+@media(max-height:560px) and (min-width:621px){
+ .scene-beat{width:min(83vw,634px);margin-bottom:3vh}
+ .scene-beat #content,.recollection #content{padding:12px 25px}
+ .scene-beat h2,.recollection h2{margin:2px 0;font-size:19px}
+ .scene-beat p,.recollection p,.recollection blockquote{font-size:15px;margin:5px 0;line-height:1.48}
+ .recollection .end-actions{gap:4px;margin-top:9px}
+ .recollection .end-actions button{font-size:14px}
+ .scene-beat .trait-effect,.slit .trait-effect{font-size:13px;padding:4px 0 0;margin:5px 0 0}
+ .arrest-eight #content{padding:15px 23px}
+ .arrest-eight h2{margin:2px 0 7px;font-size:19px}
+ .arrest-eight p{font-size:14px;line-height:1.47;margin:5px 0}
+ .arrest-eight .end-actions{margin-top:5px}
+ .alighted #content{padding:17vh 14px 14px}
+ .alighted p{font-size:14px;line-height:1.5}
+ .end.slit #content{padding:0 2.7vw;grid-template-columns:29vw 25vw}
+ .slit-controls{gap:5px}
+ .slit-controls button{padding:4px;font-size:14px}
+ .slit-read h2{font-size:19px;letter-spacing:.05em;margin:3px 0 10px}
+ .slit-read p{font-size:15px;letter-spacing:.03em;line-height:1.62;margin:6px 0}
+ .slit-read::before{display:none}
+ #listenReply{height:4.3em;margin:0;font-size:13px;letter-spacing:.03em;line-height:1.4}
+}
+@media(min-width:521px) and (max-width:620px), (max-height:365px) and (orientation:landscape){
+ .scene-beat,.recollection,.arrest-eight{width:94vw}
+ .scene-beat #content,.recollection #content,.arrest-eight #content{padding:8px 16px}
+ .scene-beat h2,.recollection h2,.arrest-eight h2{margin:3px 0;font-size:18px}
+ .scene-beat p,.recollection p,.recollection blockquote,.arrest-eight p{font-size:14px;margin:6px 0;line-height:1.4}
+ .recollection .end-actions{gap:4px;margin-top:6px}
+ .recollection .end-actions button{font-size:14px;padding:4px}
+ .scene-beat .trait-effect,.slit-read .trait-effect{margin-top:5px;padding-top:4px;font-size:13px}
+ .alighted #content{padding:16vh 12px 10px}
+ .alighted p{font-size:14px;line-height:1.55}
+ .arrest-eight .end-actions,.alighted .end-actions{margin-top:5px}
+ .end.slit #content{padding:0 2vw;grid-template-columns:30vw 27vw}
+ .slit-read::before,.slit-read small{display:none}
+ .slit-read h2{font-size:17px;letter-spacing:.03em;margin:4px 0}
+ .slit-read p{font-size:13px;letter-spacing:.02em;line-height:1.53;margin:6px 0}
+ .slit-controls{gap:4px;align-self:end;padding-bottom:3.5vh}
+ .slit-controls button{padding:1px;font-size:13px;letter-spacing:.045em}
+ #listenReply{font-size:12px;letter-spacing:.02em;height:4.2em;line-height:1.32;margin-bottom:0}
+}
+@media(max-aspect-ratio:6/5) {
+ .end.slit #content{padding:0 4vw max(2vh,env(safe-area-inset-bottom));display:flex;flex-direction:column;justify-content:end;gap:5px;
+  background:linear-gradient(transparent 29%,#0905039c 44%,#0c0705f7 55%,#100b07)}
+ .slit-read,.slit-controls{width:100%;max-height:none;overflow:visible}
+ .slit-read{padding:0}
+ .slit-read small,.slit-read::before{display:none}
+ .slit-read h2{font-size:20px;letter-spacing:.08em;margin:0 0 8px}
+ .slit-read p{letter-spacing:.045em;line-height:1.6;margin:5px 0;font-size:15px}
+ .slit .trait-effect{margin:7px 0 0;padding-top:5px;font-size:13px}
+ .slit-controls{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+ .slit-controls button{font-size:14px;letter-spacing:.06em;padding:4px}
+ #listenReply{height:2.9em;font-size:13px;margin-bottom:0;line-height:1.4;grid-column:1/-1}
+ #fight{grid-column:1;grid-row:3}
+ #leaveSlit{grid-column:2;grid-row:3}
+}
+@media(max-width:480px){
+ .recollection #content{padding:20px}
+ .recollection .end-actions button,.recollection p,.recollection blockquote{font-size:15px;letter-spacing:.03em}
+ .scene-beat #content{padding:18px}
+ .end.scene-beat p{font-size:15px}
+ .alighted #content{padding:24vh 14px 20px}
+}

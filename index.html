@@ -7,7 +7,7 @@
 <meta name="theme-color" content="#130d09">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%23130d09'/%3E%3Ctext x='32' y='44' text-anchor='middle' font-size='38' fill='%23c8a83a'%3EE%3C/text%3E%3C/svg%3E">
 <title>爱因斯坦逃脱 · Web Demo</title>
-<template id="menuPreload"><link rel="preload" as="fetch" crossorigin="anonymous" href="scenes/menu.webp" fetchpriority="high"></template>
+<template id="menuPreload"><link rel="preload" as="fetch" crossorigin="anonymous" href="scenes/menu.webp?v=919a170797bf7d6d" fetchpriority="high"></template>
 <script>
 if(typeof location!=='undefined' && /^https?:$/.test(location.protocol)){
   document.head.appendChild(document.getElementById('menuPreload').content);
@@ -257,16 +257,10 @@ button:focus-visible,[data-scene-interactive]:focus-visible{outline:2px solid #e
 .crafting-selection{min-height:54px;padding:10px 12px;border:1px dashed #5a4a3a;border-radius:6px;background:#17100c;display:flex;align-items:center;gap:7px;flex-wrap:wrap}
 .crafting-selection-empty{width:100%;color:#66594d;font-size:12px;text-align:center}
 .crafting-chip{padding:5px 9px;border:1px solid #796331;border-radius:14px;background:#382a18;color:#d9bf69;font-size:11px}
-.crafting-items{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:12px 0;max-height:min(390px,46vh);overflow-y:auto;padding-right:4px}
 .crafting-page-nav{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:4px 0 0}
 .crafting-page-nav button{min-height:44px;padding:7px 12px;border:1px solid #8a6a3a;border-radius:5px;background:#352719;color:#e3c989;font-family:var(--font-story);cursor:pointer}
 .crafting-page-nav button:disabled{border-color:#514535;background:#241c16;color:#7d6f60;cursor:default}
 .crafting-page-nav span{color:#d4c5b5;font-size:12px;white-space:nowrap}
-.crafting-item{min-height:58px;padding:9px 11px;border:1px solid #443528;border-radius:7px;background:#211711;color:#bbae9f;font-family:var(--font-story);cursor:pointer;display:flex;align-items:center;gap:10px;text-align:left;transition:background .2s,border-color .2s,color .2s}
-.crafting-item:hover{background:#2c2018;border-color:#6b5947}
-.crafting-item.selected{background:#403019;border-color:#c8a83a;color:#ead690;box-shadow:inset 0 0 0 1px rgba(200,168,58,.16)}
-.crafting-item-icon{font-size:22px;line-height:1;flex:none}
-.crafting-item-name{font-size:12px;line-height:1.45}
 .crafting-actions{display:flex;gap:9px;margin-top:12px}
 .crafting-actions button{flex:1;min-height:44px}
 .crafting-result{min-height:22px;margin-top:10px;color:#8a7a6a;font-size:12px;text-align:center;line-height:1.6}
@@ -860,7 +854,6 @@ body{align-items:flex-start;overflow-x:hidden}
 .knowledge-panel{padding:20px 18px}
 .panel-close-x{top:-10px;margin:-8px -8px -26px auto;width:44px;height:44px;line-height:40px}
 .backpack-title-row{padding:0 34px;justify-content:space-between}
-.crafting-items{grid-template-columns:1fr}
 .crafting-modal{padding:22px 18px}
 .intro-box{padding:30px 24px}
 .intro-box .story{font-size:17px}
@@ -2032,7 +2025,7 @@ body :is(#craftingModal,#opticalLampModal,#coatModal,#soldierModal,#l3LifeCabine
 #backpackCategories{border:0;padding:0;gap:7px}
 .backpack-cat{
   position:relative;cursor:pointer;border:1px solid transparent;display:flex;gap:7px;min-height:54px;
-  align-items:center;padding:10px 11px;background:#140d094d;color:#ddcaac;
+  align-items:center;padding:10px 11px;background:#140d094d;color:#ddcaac;-webkit-tap-highlight-color:transparent;
   font:15px var(--font-story);text-align:left;letter-spacing:.05em;white-space:nowrap
 }
 .backpack-cat b{font:13px Georgia;color:#c9a56c;margin-left:auto}
@@ -2041,22 +2034,61 @@ body :is(#craftingModal,#opticalLampModal,#coatModal,#soldierModal,#l3LifeCabine
 .backpack-cat[aria-pressed=true]{border-color:#a47c4f;background:linear-gradient(90deg,#654226b8,#573c2070);color:#ffe2ac;box-shadow:inset 3px 0 #dbb474}
 .backpack-cat:hover,#backpackOverlay #craftingEntryBtn:hover,.item-actions button:hover{filter:brightness(1.24)}
 #backpackItems{gap:6px;min-height:0;overflow:auto;scrollbar-width:thin;scrollbar-color:#916d40 #140e09;overscroll-behavior:contain}
-#backpackItems>.backpack-item-row,#craftingItems .crafting-item{
-  position:relative;display:flex;flex:none;width:100%;align-items:center;gap:14px;padding:5px 15px 5px 10px;
-  border:1px solid #77573888;border-radius:3px;cursor:pointer;text-align:left;color:#ecd8b6;
-  font:15px var(--font-story);letter-spacing:.05em;background:linear-gradient(100deg,#120c08c9,#251a12bc 60%,#3926198c);
-  box-shadow:inset 0 1px #d7996414;min-height:52px
+/* 背包、工作台和电路箱共用物品格。浏览不会取代操作选择。 */
+.bag-grid{
+  display:grid;grid-template-columns:repeat(4,minmax(0,1fr));flex:none;
+  --cell:clamp(102px,17vh,140px);--art:clamp(63px,11vh,91px);gap:8px;grid-auto-rows:var(--cell)
 }
-#backpackItems .backpack-item-row{--art:clamp(47px,7.5vh,63px)}
-#backpackItems>.backpack-item-row:is(:hover,:focus-visible),#craftingItems .crafting-item:is(:hover,:focus-visible,.selected){
-  border-color:#c09758;background:linear-gradient(105deg,#52341d,#352518da);color:#ffeac2
+.bag-grid .bag-tile,.bag-vacant{
+  min-height:44px;min-width:0;position:relative;display:flex;align-items:center;justify-content:center;flex-direction:column;
+  gap:3px;padding:3px;border-radius:3px;border:1px solid #a47b4c85;cursor:pointer;container-type:inline-size;
+  font:14px/1.35 var(--font-story);color:#ebd4b2;letter-spacing:.03em;text-align:center;
+  box-shadow:inset 0 0 0 2px #130c0880,inset 0 0 18px #130b0866;
+  background:radial-gradient(ellipse at 50% 42%,#513824af,#1b130ee8 85%)
 }
-.bag-name,.crafting-item-name{flex:1;line-height:1.45}
-:is(#backpackItems,#craftingItems) .backpack-new-badge{
-  border-radius:2px;background:#652c20aa;border:1px solid #9d5740;color:#f1b798;
-  font:11px var(--font-story);letter-spacing:.08em;padding:2px 5px;white-space:nowrap
+.bag-vacant{cursor:default;background:#100b076e;border-color:#b793673b}
+.bag-vacant:before{content:"";width:6px;height:6px;transform:rotate(45deg);border:1px solid #bf986354}
+.bag-tile .bag-name{max-width:100%;line-height:1.3;white-space:nowrap}
+.bag-name .compact{display:none}
+@container (max-width:130px){
+  .bag-name .full{display:none}
+  .bag-name .compact{display:inline}
 }
-.inspect-arrow{font:23px Georgia;color:#c6a271}
+@container (max-width:85px){
+  .bag-name{font-size:12px;letter-spacing:0}
+}
+@container (max-width:63px){
+  .bag-tile .bag-name{white-space:normal;text-wrap:balance}
+}
+.bag-grid .bag-tile .item-art{max-width:98%;max-height:calc(100% - 20px);aspect-ratio:1;width:auto}
+.bag-grid .bag-tile.inspected{
+  color:#ffeac2;border-color:#e9c381;background:radial-gradient(ellipse at 50% 38%,#785633b3,#392714d7 90%);
+  box-shadow:inset 0 0 0 2px #2a1b0f,inset 0 0 0 3px #c5986059
+}
+.bag-tile.inspected:before{
+  content:"";position:absolute;inset:-1px;pointer-events:none;
+  background:linear-gradient(#ffe5ac 0 0) left top/10px 2px,linear-gradient(#ffe5ac 0 0) left top/2px 10px,linear-gradient(#ffe5ac 0 0) right bottom/10px 2px,linear-gradient(#ffe5ac 0 0) right bottom/2px 10px;background-repeat:no-repeat
+}
+.bag-grid .bag-tile:focus-visible{outline-offset:-4px}
+.bag-grid .backpack-new-badge,.bag-tile[aria-pressed=true]:after,.bag-tile .worn-mark{
+  position:absolute;top:4px;right:4px;background:#652e20;color:#ffcca0;border:1px solid #ac6c49;
+  font:11px/1.35 var(--font-story);padding:1px 4px;border-radius:2px
+}
+.bag-tile[aria-pressed=true]:after,.bag-tile .worn-mark{content:"✓";background:#e8c27f;color:#23180c;border-color:#ffdb9f;font-weight:bold}
+.bag-tile[aria-pressed=true] .backpack-new-badge,.bag-tile:has(.worn-mark) .backpack-new-badge{display:none}
+.bag-preview{
+  --art:72px;display:flex;align-items:center;flex:none;gap:16px;min-height:100px;margin-top:6px;padding:10px 14px;
+  background:linear-gradient(100deg,#140d09c4,#120c0755);border-block:1px solid #b78d5659;color:#dbbc8f;text-align:left
+}
+.bag-preview strong{font:18px/1.45 var(--font-story);letter-spacing:.06em;color:#f9d89d}
+.bag-preview small{font-size:12px;letter-spacing:.07em;color:#c4a981;border-left:1px solid #a480546e;margin-left:12px;padding-left:12px;white-space:nowrap}
+.bag-brief{font:15px/1.5 var(--font-story);margin-top:4px;color:#e3d3be;letter-spacing:.04em;text-wrap:pretty}
+#craftingItems .bag-grid{grid-template-columns:repeat(5,minmax(0,1fr));--cell:clamp(88px,14vh,125px);--art:clamp(54px,9vh,80px)}
+#circuitBackpackItems .bag-grid{grid-template-columns:repeat(auto-fill,minmax(min(88px,100%),1fr));--cell:88px;--art:49px;gap:5px}
+#circuitBackpackItems .bag-tile{font-size:12px}
+#circuitBackpackItems .bag-preview{min-height:74px;--art:46px;gap:9px;padding:6px 9px}
+#circuitBackpackItems .bag-brief{font-size:13px}
+#circuitBackpackItems .bag-preview strong{font-size:15px}
 #backpackItems .backpack-page-nav{flex:none;margin:2px 0 0;padding:0;border:0}
 #backpackOverlay .backpack-portrait{
   width:100%;min-width:0;grid-column:auto;grid-template-columns:minmax(0,1fr) 92px;align-items:center;
@@ -2093,11 +2125,7 @@ body :is(#craftingModal,#opticalLampModal,#coatModal,#soldierModal,#l3LifeCabine
 .crafting-selection-empty{color:#c3a884}
 #craftingSelection .crafting-chip{border-radius:2px;display:inline-flex;align-items:center;gap:5px;--art:28px;color:#f6d89d;padding:3px 8px;font-size:13px}
 #craftingItems{margin:0;max-height:none;min-height:0;overflow:auto;padding:0 3px 0 0;scrollbar-width:thin;scrollbar-color:#926e47 #160f09;overscroll-behavior:contain}
-#craftingItems .crafting-item{--art:48px;gap:10px;padding-block:4px}
-#craftingItems .crafting-item-name{font-size:14px}
-#craftingItems .selected{box-shadow:inset 3px 0 #d1ad73}
-#craftingItems .selected::after{content:"✓";color:#ffde92;font-size:17px}
-#craftingItems .selected .backpack-new-badge,#craftingPageNav:empty,#craftingResult:empty{display:none}
+#craftingPageNav:empty,#craftingResult:empty{display:none}
 #craftingModal :is(.crafting-page-nav,.crafting-actions,.crafting-result){flex:none;margin:0}
 #craftingModal .crafting-result.fail{font-size:14px;color:#ffb097;min-height:0}
 #craftingModal .crafting-actions button{padding:7px 12px;font-size:14px;text-align:center}
@@ -2116,7 +2144,6 @@ body :is(#craftingModal,#opticalLampModal,#coatModal,#soldierModal,#l3LifeCabine
   .backpack-portrait-copy{--art:0px}
   #equippedArt,.backpack-equipped-label{display:none}
   #backpackOverlay .backpack-portrait-name,#einsteinOutfitName{margin-top:3px;font-size:13px}
-  #backpackItems>.backpack-item-row{gap:7px;padding-inline:6px;font-size:14px}
   #backpackItems .item-detail{padding:9px}
   #backpackItems .item-detail-head{--art:59px}
   #backpackItems .item-detail-head>div>div:first-child{font-size:15px!important}
@@ -2126,7 +2153,6 @@ body :is(#craftingModal,#opticalLampModal,#coatModal,#soldierModal,#l3LifeCabine
   :is(#backpackOverlay,#craftingModal) .panel-close-x{top:8px;right:12px}
   #backpackOverlay .backpack-title-row{min-height:44px;padding-bottom:4px}
   #backpackOverlay .backpack-layout{margin-top:6px}
-  #backpackItems .backpack-item-row{--art:39px;min-height:44px;padding-block:2px}
   #backpackItems{gap:4px}
   #backpackOverlay .backpack-portrait-figure{max-width:min(128px,34vh)}
   #backpackOverlay .backpack-portrait{padding:7px}
@@ -2138,9 +2164,6 @@ body :is(#craftingModal,#opticalLampModal,#coatModal,#soldierModal,#l3LifeCabine
   #craftingModal .crafting-modal{gap:5px}
   #craftingModal .crafting-selection{flex-wrap:nowrap;overflow-x:auto;white-space:nowrap;padding:3px;min-height:35px}
   #craftingSelection .crafting-chip{flex:none;--art:22px;font-size:12px;padding:2px 5px}
-  #craftingItems{grid-template-columns:repeat(2,minmax(0,1fr));gap:5px}
-  #craftingItems .crafting-item{--art:36px;padding:3px 8px;min-height:44px;gap:6px}
-  #craftingItems .crafting-item-name{font-size:13px}
   #craftingModal .crafting-actions{padding-left:5px}
   #craftingModal .crafting-actions button{padding:6px 2px;font-size:13px}
   #craftingModal .crafting-actions{gap:6px}
@@ -2152,8 +2175,6 @@ body :is(#craftingModal,#opticalLampModal,#coatModal,#soldierModal,#l3LifeCabine
   #backpackItems .item-detail-head{--art:47px;flex-wrap:wrap}
   #backpackItems .item-detail-head button{font-size:12px!important;padding-inline:6px!important}
   #backpackItems .item-detail-head>div>div:first-child{font-size:14px!important;letter-spacing:0!important}
-  #backpackItems .inspect-arrow{display:none}
-  #backpackItems .backpack-item-row{--art:36px}
   #backpackItems .backpack-page-nav button{padding-inline:6px}
   #backpackItems .item-detail-head button{min-height:44px}
   #craftingPageNav button{padding-inline:6px;font-size:12px}
@@ -2166,10 +2187,54 @@ body :is(#craftingModal,#opticalLampModal,#coatModal,#soldierModal,#l3LifeCabine
   #backpackOverlay .backpack-portrait-figure{width:74px;margin:0}
   #equippedArt,.backpack-equipped-label{display:block}
   .backpack-portrait-copy{--art:54px}
-  #craftingItems{grid-template-columns:1fr}
 }
 
 
+@media(max-width:980px),(max-height:630px){
+  .bag-grid{--cell:92px;--art:55px;gap:6px}
+  .bag-grid .bag-tile{font-size:13px;letter-spacing:0}
+  .bag-preview{--art:56px;min-height:84px;padding:8px 10px;gap:10px;margin-top:2px}
+  .bag-preview strong{font-size:16px}
+  .bag-brief{font-size:14px;margin-top:2px}
+}
+@media(max-height:550px){
+  .bag-grid{--cell:clamp(55px,19vh,92px);--art:clamp(32px,12vh,57px);gap:5px}
+  .bag-grid .bag-tile{gap:1px;font-size:12px;padding:2px}
+  .bag-grid .backpack-new-badge,.bag-tile[aria-pressed=true]:after,.bag-tile .worn-mark{font-size:10px;top:2px;right:2px;padding:0 3px}
+  .bag-preview{--art:45px;min-height:70px;margin:0;padding:5px 9px;gap:9px}
+  .bag-preview strong{font-size:15px;line-height:1.25}
+  .bag-preview small{font-size:11px;padding-left:7px;margin-left:7px;letter-spacing:0}
+  .bag-brief{font-size:13px;line-height:1.4;letter-spacing:0}
+  #craftingItems .bag-grid{--cell:clamp(53px,16vh,78px);--art:clamp(30px,10vh,47px);gap:4px}
+  #craftingItems .bag-preview{display:none}
+}
+@media(max-width:750px){
+  .bag-grid .bag-tile{font-size:12px;letter-spacing:0}
+  .bag-preview .item-art{display:none}
+  .bag-preview small{letter-spacing:0}
+}
+@media(max-height:360px) and (min-width:521px){
+  .bag-grid{--cell:clamp(48px,17.5vh,63px);--art:clamp(28px,10.5vh,38px);gap:4px}
+  .bag-preview{min-height:58px;padding:3px 6px}
+  .bag-brief{font-size:12px;margin-top:1px;line-height:1.3}
+}
+@media(max-width:520px){
+  #backpackItems .bag-grid{--cell:clamp(70px,11.6vh,98px);--art:clamp(42px,6.5vh,59px);gap:5px}
+  .bag-preview{padding:8px 9px;min-height:86px}
+  #craftingItems .bag-grid{grid-template-columns:repeat(3,minmax(0,1fr));--cell:80px;--art:48px;gap:5px}
+  #craftingItems .bag-preview{display:none}
+}
+@media(max-width:370px){
+  #backpackItems .bag-grid{grid-template-columns:repeat(3,minmax(0,1fr));--cell:clamp(57px,10.6vh,80px);--art:clamp(34px,6vh,48px)}
+  #backpackCategories .backpack-cat{font-size:12px;padding-inline:5px;gap:2px}
+}
+@media(max-width:520px) and (max-height:695px){
+  #backpackOverlay .backpack-layout{margin-top:7px;gap:6px}
+  #backpackOverlay .backpack-portrait-figure{width:46px}
+  #backpackOverlay .backpack-portrait-name{display:none}
+  #backpackOverlay .backpack-portrait-copy{--art:37px}
+  #backpackOverlay #equippedArt{display:none}
+}
 /* 车票式铭文和记录本。索引符号只出现在已经发现的条目上。 */
 .line-icon{width:1.18em;height:1.18em;vertical-align:-.18em;display:inline-block;fill:none;stroke:currentColor;stroke-width:1.55;stroke-linecap:round;stroke-linejoin:round;margin-right:.45em;pointer-events:none;flex:none}
 #infoBtn .line-icon{margin:0}
@@ -2178,6 +2243,7 @@ body :is(#craftingModal,#opticalLampModal,#coatModal,#soldierModal,#l3LifeCabine
 #toast{background:var(--binding);box-shadow:var(--edge);border-color:#aa834e}
 #toastIcon{--art:43px;color:#e5ba7c}
 #toastIcon .line-icon{margin:0;display:block}
+body:has(#backpackOverlay.active) #toast.outfit-change{visibility:hidden}
 
 #knowledgeOverlay .knowledge-panel,#experienceOverlay .knowledge-panel,#personalityOverlay .knowledge-panel{
   width:min(640px,96vw);max-width:640px;padding:24px 28px;max-height:calc(100dvh - 36px);
@@ -2258,7 +2324,6 @@ body :is(#craftingModal,#opticalLampModal,#coatModal,#soldierModal,#l3LifeCabine
 }
 #circuitOverlay .instrument-plate td{font-size:13px!important}
 #circuitOverlay .instrument-plate>div:last-child div{color:#ffc2a0!important;font-size:11px!important}
-.circuit-bp-item{width:100%;min-height:44px;--art:41px;font:14px var(--font-story);text-align:left}
 #circuitBackpackUse button,#graphiteInputBody button{min-height:44px}
 #graphiteInputModal .modal-content{border-radius:4px!important;background:var(--binding)!important;border-color:#a8804b!important;box-shadow:var(--edge);width:min(94vw,700px)}
 #graphiteInputModal .modal-content>div:has(#graphiteInputTitle){background:#261a1199!important;border-color:#896a40!important;padding:14px 18px!important}
@@ -2585,6 +2650,7 @@ html.preparing #infoOverlay .knowledge-panel{background:linear-gradient(126deg,#
   .arrival-meta,#assetMessage,.arrival-actions{margin-top:8px}
 }
 </style>
+<script>window.__EINSTEIN_RELEASE__=true;window.__EINSTEIN_ALLOW_DEV_TOOLS__=true;</script>
 </head>
 <body>
 <audio id="bgmAudio" loop preload="none" src="aimili.mp3"></audio>
@@ -2597,7 +2663,7 @@ html.preparing #infoOverlay .knowledge-panel{background:linear-gradient(126deg,#
     <nav class="menu-list" id="menuModes" aria-label="主菜单">
       <button class="menu-choice" id="menuStory"><svg class="line-icon" aria-hidden="true"><use href="#etch-book"/></svg>故事模式</button>
       <button class="menu-choice" id="menuLevels"><svg class="line-icon" aria-hidden="true"><use href="#etch-compass"/></svg>关卡模式</button>
-      <button class="menu-choice" id="menuTrial" title="第一、二关 · 第一人称" aria-label="探索模式，第一关和第二关第一人称"><svg class="line-icon" aria-hidden="true"><use href="#etch-eye"/></svg>探索模式</button>
+      <button class="menu-choice" id="menuTrial" title="第一至四关 · 第一人称" aria-label="探索模式，第一至四关第一人称"><svg class="line-icon" aria-hidden="true"><use href="#etch-eye"/></svg>探索模式</button>
       <button class="menu-small" id="menuAuthor" onclick="toggleInfo()"><svg class="line-icon" aria-hidden="true"><use href="#etch-info"/></svg>作者信息</button>
     </nav>
     <nav class="menu-list" id="menuChapters" aria-label="选择关卡" hidden>
@@ -5436,7 +5502,7 @@ openPanelOverlay('circuitOverlay');
 // v13l: 不默认调用 renderCircuitBackpack(), 只显示"打开背包"按钮
 }
 
-// v13l 新增: 点击"打开背包"按钮后才渲染物品 (仿外部背包 modal 风格 - 完整物品列表)
+// 打开电路箱里的背包时复用物品格，选中后才提供接入操作。
 function openCircuitBackpackPanel(){
 var btnWrap = document.getElementById('circuitBackpackClosed');
 var container = document.getElementById('circuitBackpackItems');
@@ -5447,53 +5513,23 @@ btnWrap.style.display = 'none';
 // 清空之前的选择
 useWrap.innerHTML = '';
 useWrap.style.display = 'none';
-// 渲染物品 (完整背包风格: 每行一个物品 + 名称)
 container.style.display = 'block';
 container.innerHTML = '';
 if(!gameState.backpack || gameState.backpack.length === 0){
 container.innerHTML = '<div style="color:#6a5a4a;font-size:12px;text-align:center;padding:14px">背包里空无一物。</div>';
 return;
 }
-for(var i=0;i<gameState.backpack.length;i++){
-var it = gameState.backpack[i];
-var row = document.createElement('button');
-row.className = 'circuit-bp-item';
-row.type='button';
-row.style.cssText = 'padding:8px 10px;background:#2a1a10;border:1px solid #3a2a1a;border-radius:4px;margin-bottom:6px;cursor:pointer;display:flex;align-items:center;gap:10px;transition:all .2s';
-row.setAttribute('data-it-id', it.id);
-row.innerHTML =
-itemArt(it) +
-'<div style="flex:1">' +
-'<div style="color:#c8a83a;font-size:13px;font-weight:bold">'+it.name+'</div>' +
-'<div style="color:#8a7a6a;font-size:10px;margin-top:2px">'+it.category+'</div>' +
-'</div>' +
-'<div style="color:#5a4a3a;font-size:11px">›</div>';
-row.onmouseover = function(){ this.style.background='#3a2a1a'; this.style.borderColor='#5a4a3a'; };
-row.onmouseout = function(){ this.style.background='#2a1a10'; this.style.borderColor='#3a2a1a'; };
-// 点击物品 -> 出现"使用"按钮
-row.onclick = (function(item){
-return function(){
-selectCircuitBackpackItem(item);
-};
-})(it);
-container.appendChild(row);
-}
+renderItemGrid(container,gameState.backpack,'circuit-bp-item',selectCircuitBackpackItem);
 }
 
 // v13l: 选中物品后, 出现"使用"按钮
 function selectCircuitBackpackItem(it){
 var useWrap = document.getElementById('circuitBackpackUse');
 if(!useWrap) return;
-// 高亮选中行
+// 选中的格子与当前预览分开，移过其他物件不会改变已选项。
 var rows = document.querySelectorAll('.circuit-bp-item');
 rows.forEach(function(r){
-if(r.getAttribute('data-it-id') === it.id){
-r.style.background = '#3a2a1a';
-r.style.borderColor = '#c8a83a';
-} else {
-r.style.background = '#2a1a10';
-r.style.borderColor = '#3a2a1a';
-}
+r.setAttribute('aria-pressed',String(r.dataset.itId===it.id));
 });
 // 判定物品: 能否接入电路
 if(it.id === 'graphite'){
@@ -6080,18 +6116,96 @@ closePanelOverlay('backpackOverlay');
 
 var backpackCurrentCategory = null;
 var backpackCurrentPage = 0;
-var backpackPageSize = 5;
+var backpackPageSize = 8;
+
+// 窄格缩写只用于名签，预览与详情始终使用物品完整名称。
+var compactItemNames={
+ memo:'备忘录',military_transfer_file:'押运文件',procurement_list:'材料清单',equipment_procurement_list:'器材清单',
+ kerosene_lamp_low:'缺油煤油灯',kerosene_lamp_full:'满油煤油灯',rail_kerosene_lamp:'导轨煤油灯',reflector_kerosene_lamp:'反光煤油灯',
+ adjustable_kerosene_lamp:'可调探灯',brass_focus_rail:'黄铜导轨',myopia_frame:'近视镜架'
+};
+// 只取已观察到的物件特征。文件内页、经验数据与道具操作都留给详情页。
+function itemBrief(it){
+ var paragraph=(it.desc||'').split(/\n|<br\s*\/?>/i)[0].replace(/<[^>]+>/g,'').trim();
+ if(it.id==='armario_key' && /血/.test(it.name))return '钥匙齿上还沾着血，麻绳被浸红了一小截。';
+ if(it.id==='watch')return '一块还在走的镀金怀表。表盖背面刻着一行小字。';
+ if(it.id==='pencil')return '木质笔杆上留着齿痕，黑色的 HB 铅芯只剩约三厘米。';
+ if(it.id==='memo')return '克拉特中士的随身笔记，纸页间夹着一截干花。';
+ if(it.id==='dagger' && /血/.test(it.name))return '我擦过刀刃，刃槽与护手附近仍留着暗红的血迹。';
+ if(it.id==='adjustable_kerosene_lamp')return '一片'+(gameState.l4LensInstalled==='convex'?'凸':'凹')+'透镜卡在滑座上，可以沿导轨移动。';
+ var end=paragraph.indexOf('。');
+ return paragraph.length>26&&end>=0?paragraph.slice(0,end+1):paragraph;
+}
+function renderItemGrid(host,entries,kind,activate){
+ var grid=document.createElement('div');
+ grid.className='bag-grid';
+ var preview=document.createElement('div');
+ preview.className='bag-preview';
+ preview.setAttribute('role','status');
+ preview.setAttribute('aria-atomic','true');
+ if(!entries.length)preview.textContent=gameState.backpack.length?'该分类下还没有物品。':'背包里空无一物。';
+ var current=null;
+ entries.forEach(function(it){
+   var tile=document.createElement('button');
+   tile.type='button';
+   tile.className='bag-tile '+kind;
+   tile.dataset.itemId=it.id;
+   var brief=itemBrief(it),category=normalizeBackpackCategory(it);
+   var worn=category==='服装'&&it.id===equippedOutfitId();
+   var status=worn?'已装备':it.id==='graphite'&&gameState.circuitRSet?'已接入 '+gameState.graphitePosition+' 点':'';
+   if(kind==='circuit-bp-item'){
+     tile.dataset.itId=it.id;
+     tile.setAttribute('aria-pressed','false');
+   }
+   if(kind==='crafting-item')tile.setAttribute('aria-pressed',String(craftingSelection.indexOf(it.id)!==-1));
+   tile.setAttribute('aria-label',it.name+(it.isNew?'，新获得':'')+(status?'，'+status:''));
+   tile.setAttribute('aria-description',brief);
+   var compact=compactItemNames[it.id];
+   var label=compact?'<span class="full">'+it.name+'</span><span class="compact">'+compact+'</span>':it.name;
+   tile.innerHTML=itemArt(it)+'<span class="bag-name">'+label+'</span>'+
+     (it.isNew?'<span class="backpack-new-badge">新</span>':'')+
+     (worn?'<span class="worn-mark" aria-hidden="true">✓</span>':'');
+   function inspect(){
+     if(current===tile)return;
+     if(current)current.classList.remove('inspected');
+     current=tile;
+     tile.classList.add('inspected');
+     preview.innerHTML=itemArt(it)+'<div><strong>'+it.name+'</strong><small>'+category+
+       (status?' · '+status:'')+'</small><div class="bag-brief">'+brief+'</div></div>';
+   }
+   tile.onpointerenter=inspect;
+   tile.onfocus=inspect;
+   tile.onclick=function(){inspect();activate(it);};
+   grid.appendChild(tile);
+   if(!current)inspect();
+ });
+ if(kind==='backpack-item-row'){
+   for(var n=entries.length;n<backpackPageSize;n++){
+     var empty=document.createElement('span');
+     empty.className='bag-vacant';
+     empty.setAttribute('aria-hidden','true');
+     grid.appendChild(empty);
+   }
+ }
+ host.appendChild(grid);
+ host.appendChild(preview);
+}
+
+function equippedOutfitId(){
+ return gameState.l4CleaningUniformWorn?'cleaning_uniform':gameState.l4MotorcycleUniformWorn?'motorcycle_uniform':'escort_uniform';
+}
 
 function renderEinsteinPortrait(){
 var figure = document.getElementById('einsteinFigure');
 var name = document.getElementById('einsteinOutfitName');
 if(!figure || !name) return;
-var outfit = gameState.l4CleaningUniformWorn ? 'cleaning' : gameState.l4MotorcycleUniformWorn ? 'motorcycle' : 'default';
+var outfitId=equippedOutfitId();
+var outfit = outfitId==='escort_uniform'?'default':outfitId.replace('_uniform','');
 var label = outfit === 'cleaning' ? '清洁工作服' : outfit === 'motorcycle' ? '摩托服' : '押运囚服';
 figure.dataset.outfit = outfit;
 figure.setAttribute('aria-label','爱因斯坦穿着'+label);
 name.textContent = label;
-document.getElementById('equippedArt').innerHTML = itemArt(outfit==='default'?'escort_uniform':outfit+'_uniform');
+document.getElementById('equippedArt').innerHTML = itemArt(outfitId);
 }
 
 function renderBackpack(){
@@ -6127,7 +6241,7 @@ document.querySelectorAll('.backpack-cat').forEach(function(b){
 b.setAttribute('aria-pressed','false');
 });
 btnEl.setAttribute('aria-pressed','true');
-// 渲染该分类物品列表(不展开详情)
+// 只看物品格，不展开详情
 renderBackpackList(catName,0);
 };
 })(c, btn);
@@ -6136,7 +6250,7 @@ cat.appendChild(btn);
 renderBackpackList(backpackCurrentCategory,backpackCurrentPage);
 }
 
-// 渲染某分类的物品列表(不展开详情)
+// 分类和页码在打开物品再返回时保留。
 function renderBackpackList(catName,page){
 var items = document.getElementById('backpackItems');
 if(!items) return;
@@ -6147,24 +6261,13 @@ var list = gameState.backpack.filter(function(b){ return normalizeBackpackCatego
 backpackCurrentCategory = catName;
 if(list.length===0){
 backpackCurrentPage = 0;
-items.innerHTML = '<div style="color:#6a5a4a;font-size:13px;text-align:center;padding:40px 0">'+(gameState.backpack.length ? '该分类下还没有物品。' : '背包里空无一物。')+'</div>';
+renderItemGrid(items,[],'backpack-item-row',showBackpackItem);
 return;
 }
 var pageCount = Math.ceil(list.length/backpackPageSize);
 backpackCurrentPage = Math.max(0,Math.min(pageCount-1,page===undefined?backpackCurrentPage:page));
 var start = backpackCurrentPage*backpackPageSize;
-for(var j=start;j<Math.min(start+backpackPageSize,list.length);j++){
-var it = list[j];
-var row = document.createElement('button');
-row.type = 'button';
-row.className = 'backpack-item-row';
-row.dataset.itemId = it.id;
-row.innerHTML = itemArt(it)+'<span class="bag-name">'+it.name+'</span>'
-+(it.isNew?'<span class="backpack-new-badge">新获得</span>':'')
-+'<span class="inspect-arrow" aria-hidden="true">›</span>';
-row.onclick = (function(item){ return function(){ showBackpackItem(item); }; })(it);
-items.appendChild(row);
-}
+renderItemGrid(items,list.slice(start,start+backpackPageSize),'backpack-item-row',showBackpackItem);
 if(pageCount>1){
 var nav = document.createElement('div');
 nav.className = 'backpack-page-nav';
@@ -6247,7 +6350,7 @@ items.innerHTML = '<div class="item-detail">'+
 '<div style="color:#c8a83a;font-size:15px;font-weight:bold;letter-spacing:1px">'+it.name+'</div>'+
 '<div style="color:#8a7a6a;font-size:11px;margin-top:2px">【'+itemCategory+'】</div>'+
 '</div>'+
-'<button onclick="returnToBackpackList(\''+it.id+'\')" style="min-height:44px;padding:4px 10px;background:transparent;border:1px solid #5a4a3a;border-radius:4px;color:#b8a99a;cursor:pointer;font-size:11px">‹ 返回列表</button>'+
+'<button onclick="returnToBackpackList(\''+it.id+'\')" style="min-height:44px;padding:4px 10px;background:transparent;border:1px solid #5a4a3a;border-radius:4px;color:#b8a99a;cursor:pointer;font-size:11px">‹ 返回背包</button>'+
 '</div>'+
 descHtml+
 pageNav+
@@ -6256,6 +6359,8 @@ pageNav+
 '</div>';
 // 初始化页码状态:更新按钮可用性
 if(it.pages && it.pages.length > 0 && forceReader) memoUpdateNav();
+var back=items.querySelector('.item-detail-head button');
+if(back)back.focus({preventScroll:true});
 }
 
 // v14: 备忘录翻页
@@ -6299,7 +6404,7 @@ var btns = '';
 var gold = '#c8a83a';
 var darkGold = '#4a3a1a';
 var btnStyle = 'padding:6px 14px;border-radius:6px;cursor:pointer;font-size:13px;font-family:Georgia,serif;';
-// v14: 备忘录·点列表行只看到简要 desc, 点「阅读」才进分页阅读器
+// 点文件只看封面，点「阅读」才进分页阅读器
 if(id === 'memo' || id === 'military_transfer_file' || id === 'procurement_list' || id === 'equipment_procurement_list'){
 var memoIdx = -1;
 for(var mi=0;mi<gameState.backpack.length;mi++){ if(gameState.backpack[mi].id===id){ memoIdx=mi; break; } }
@@ -6596,16 +6701,7 @@ list.innerHTML = '<div class="crafting-selection-empty" style="padding:24px 0">�
 var pageCount = Math.ceil(tools.length/craftingPageSize);
 craftingCurrentPage = Math.max(0,Math.min(pageCount-1,craftingCurrentPage));
 var pageStart = craftingCurrentPage*craftingPageSize;
-for(var j=pageStart;j<Math.min(pageStart+craftingPageSize,tools.length);j++){
-var item = tools[j];
-var button = document.createElement('button');
-button.className = 'crafting-item'+(craftingSelection.indexOf(item.id)!==-1?' selected':'');
-button.dataset.itemId = item.id;
-button.setAttribute('aria-pressed',craftingSelection.indexOf(item.id)!==-1?'true':'false');
-button.innerHTML = itemArt(item)+'<span class="crafting-item-name">'+item.name+'</span>'+(item.isNew?'<span class="backpack-new-badge">新获得</span>':'');
-button.onclick = (function(id){return function(){toggleCraftingItem(id);};})(item.id);
-list.appendChild(button);
-}
+renderItemGrid(list,tools.slice(pageStart,pageStart+craftingPageSize),'crafting-item',function(it){toggleCraftingItem(it.id);});
 if(pageCount>1){
 pageNav.innerHTML = '<button type="button" class="crafting-page-prev"'+(craftingCurrentPage===0?' disabled':'')+'>‹ 上一页</button>'+
 '<span>第 '+(craftingCurrentPage+1)+' / '+pageCount+' 页</span>'+
@@ -7151,6 +7247,7 @@ else badge.textContent=icon;
 document.getElementById('toastText').textContent=text;
 document.getElementById('toastSub').textContent=sub||'';
 var t=document.getElementById('toast');
+t.classList.toggle('outfit-change',typeof item==='string' && item.endsWith('_uniform'));
 t.classList.add('show');
 if(toastTimer) clearTimeout(toastTimer);
 toastTimer=setTimeout(function(){t.classList.remove('show');}, duration || 2500);
@@ -8897,7 +8994,7 @@ function startGameLoading(){
   const online=!standalone && /^https?:$/.test(location.protocol);
   const diagram=circuitImageURL;
   // 发布时按图片内容填充版本。开发目录可直接换图，沿用浏览器的常规缓存规则。
-  const imageRevisions = {};
+  const imageRevisions = {"circuit_diagram_v3.svg":"690fe7c7cba15022","scenes/capture-breath.webp":"74f1a2e86edfb28c","scenes/capture-buzzer.webp":"f8c8d6127ef2831f","scenes/capture-coat.webp":"afd8d4fe15db8ec1","scenes/capture-door.webp":"0b8ed568ccc18f75","scenes/capture-early.webp":"a3faa50dff24a4f7","scenes/capture-fight.webp":"1840639bee8db66b","scenes/capture-leather.webp":"9ca767423562168d","scenes/capture-timeout.webp":"15efff8fe64a9e30","scenes/car10-bench.webp":"868c6c435a0b7f34","scenes/car8-drawers.webp":"ab96662b1e08553c","scenes/car8-open.webp":"8bbcb10174ab4f2e","scenes/car8.webp":"33472ae3973bfd54","scenes/car9-after.webp":"5a68d599c9cf9b56","scenes/car9-searched.webp":"58489bf13179116a","scenes/car9.webp":"5fdd7b6c729ff037","scenes/carriage10.webp":"6bfd37b930974f47","scenes/hall.webp":"aeaf8a0787ca5d83","scenes/lantern.webp":"f832fb414072a5dc","scenes/lecture.webp":"7c4b67eab28dff0a","scenes/menu.webp":"919a170797bf7d6d","scenes/service-searched.webp":"d075149dddfd9a6b","scenes/service.webp":"9fb70dff1e4f5887","scenes/square-items.webp":"c7ccc1ee6f9b4bdd","scenes/square-searched.webp":"29d28c58e2352fca","scenes/square.webp":"4e1491d1af7b9399","scenes/ui-essentials.webp":"11d174fd8e93cfb5","scenes/ui-materials.webp":"8c916b6d4066a6ae","scenes/ui-optics.webp":"ab03cf1d3dcae8e7","scenes/ui-outfits.webp":"16f1e2e10e99ce7a","scenes/ui-portraits.webp":"4fdffbf575cac889","scenes/wardrobe.webp":"b22b173c52e2788d"};
   const paths=new Map(), variables=new Map(), loaded=new Map(), pending=new Map(), transfers=new Map();
   const sceneURL=/url\(\s*["']?(scenes\/([^"'/)]+?)\.(?:png|webp))["']?\s*\)/gi;
   const byLevel=[
@@ -9217,7 +9314,7 @@ function startGameLoading(){
     const frame=document.createElement('iframe');
     frame.id='trialFrame';
     frame.name='einstein-trial';
-    frame.title='探索模式 · 第十、九节车厢 · 第一人称';
+    frame.title='探索模式 · 第一至四关 · 第一人称';
     frame.allowFullscreen=true;
     frame.inert=true;
     trial={frame,ready:false,failed:false};
@@ -9245,7 +9342,7 @@ function startGameLoading(){
     };
     const embedded=get('trialDocument');
     if(embedded)frame.srcdoc=JSON.parse(embedded.textContent);
-    else frame.src='第一关·第一人称/index.html?v=48f489aeac96e2b5';
+    else frame.src='第一关·第一人称/index.html?v=48be034ac14020cb';
     document.body.appendChild(frame);
   }
   window.addEventListener('message',event=>{
@@ -9263,6 +9360,10 @@ function startGameLoading(){
       return;
     }
     if(!trial.ready)return;
+    if(data.action==='location'&&typeof data.outside==='boolean'){
+      setSceneBGM(data.outside?'nightExterior':'train');
+      get('bgmAudio').volume=.115;
+    }
     if(data.action==='back')returnFromTrial();
     if(data.action==='restart')startTrial();
     if(data.action==='sound' && typeof data.enabled==='boolean'){

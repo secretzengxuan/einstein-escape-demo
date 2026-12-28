@@ -326,18 +326,18 @@ window.buildWinter = function buildWinter(scene, renderer, model) {
   for(let i=0;i<dots.length;i++)dots[i]=rand();
   const flurry=new THREE.BufferGeometry();
   flurry.setAttribute('position',new THREE.BufferAttribute(dots,3));
-  const skyTime={value:0}, scale={value:1};
+  const skyTime={value:0}, distanceTime={value:0}, scale={value:1};
   const snow=new THREE.Points(flurry,new THREE.ShaderMaterial({
     transparent:true, depthWrite:false,
-    uniforms:{travel:skyTime,scale,speed:{value:model.speed}},
+    uniforms:{travel:skyTime,rail:distanceTime,scale,speed:{value:model.speed}},
     vertexShader:`
-    uniform float travel, scale, speed;
+    uniform float travel, rail, scale, speed;
     varying float alpha, blur;
     void main(){
       float a=position.z;
       float seed=fract(position.x*121.37);
       float wind=0.8*sin(1.7*travel+position.y*5.);
-      float dx=mod(100.*position.x-speed*travel+wind,100.)-50.;
+      float dx=mod(100.*position.x-speed*rail+wind,100.)-50.;
       float dy=mod(16.*position.y-travel*(1.2+seed),16.)-4.;
       vec3 p=vec3(dx,dy,-.35-33.*a);
       vec4 view=modelViewMatrix*vec4(p,1.);
@@ -360,7 +360,7 @@ window.buildWinter = function buildWinter(scene, renderer, model) {
   snow.frustumCulled=false;
   world.add(snow);
   let seconds=0;
-  function updateWinter(timeSeconds,dt,reduceMotion) {
+  function updateWinter(timeSeconds,dt,reduceMotion,snowSeconds=timeSeconds) {
     // t=0 时一棵树干恰在右框，6s 后同一树干恰在左框。绝对时间避免帧率累积误差。
     for(let i=0;i<trees.length;i++) {
       const x=distance+i*spacing-model.speed*timeSeconds;
@@ -368,7 +368,8 @@ window.buildWinter = function buildWinter(scene, renderer, model) {
     }
     snow.visible=!reduceMotion;
     if(!reduceMotion) seconds=timeSeconds;
-    skyTime.value=seconds%10000;
+    skyTime.value=snowSeconds%10000;
+    distanceTime.value=seconds%10000;
     scale.value=renderer.domElement.height*.85;
     for(const band of drift) band.map.offset.x=(model.speed*seconds/band.width)%1;
   }

@@ -246,74 +246,113 @@ details[open] summary:after{content:"−"}
 .supply p{color:#e6d7c2;line-height:1.8}
 .supply .eyebrow,.memo .eyebrow{padding-right:27px}
 .supply .close{background:radial-gradient(ellipse,#261b13 25%,transparent 70%)}
-.actions,.search,.bag-list{display:grid;gap:10px}
+.actions,.search{display:grid;gap:10px}
 .actions{margin-top:20px;grid-auto-flow:column;grid-auto-columns:1fr}
 .search{margin-top:22px}
 .search .action,.search>span{text-align:left;padding:11px 19px}
 .search>span{border:1px solid #876f5059;color:#b19c81;border-radius:4px}
-.pack{width:min(575px,93vw)}
-.bag-list{grid-template-columns:repeat(2,minmax(0,1fr));margin-top:8px}
-.pack .smalltitle{margin-top:16px}
-.bag-list .slot{position:relative;display:flex;align-items:center;gap:10px;text-align:left;padding:9px 10px;font-size:15px;letter-spacing:.06em}
-.slot:only-child{grid-column:1/-1}
-.slot em{position:absolute;top:1px;right:5px;font-style:normal;color:#eab674;font-size:12px}
-.pack.loadout{width:min(815px,94vw)}
-.pack-body{display:grid;grid-template-columns:minmax(0,1.8fr) minmax(220px,1fr);gap:clamp(18px,2.4vw,32px)}
-.pack-body .smalltitle:first-child{margin-top:0}
-.rack{border-left:1px solid #d6ae753b;padding-left:clamp(16px,2.4vw,32px)}
-.rack .smalltitle{display:flex;justify-content:space-between;align-items:center}
-.rack small{color:#d3bb98;font-size:12px;letter-spacing:.1em}
-.weapon-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin-top:8px}
-.weapon-slot{display:flex;position:relative;flex-direction:column;align-items:center;justify-content:center;min-height:104px;padding:12px 0 4px;gap:2px;letter-spacing:.04em;font-size:14px;white-space:nowrap}
-.weapon-slot kbd{position:absolute;top:5px;left:5px;font-size:12px;color:#e2bf8e;border-color:#a9885b78;min-width:18px;height:19px}
-.vacant{border:1px solid #b6a18245;border-radius:4px;background:#130f0b70;color:#ae885a6e;padding:0}
-.vacant kbd{color:#ae9476;background:none;border-color:transparent}
-.weapon-slot.drawn,.binding [aria-pressed=true]{color:#ffda92;border-color:#dcad68;background:radial-gradient(ellipse at top,#7a553566,transparent),#3b2a19;box-shadow:inset 0 0 0 3px #1d130d, inset 0 0 0 4px #c295594a}
+/* 随身物品和快捷武器共用相同的格子，预览固定留在格子外。 */
+.pack{--cell:clamp(94px,16vh,125px);--icon:clamp(58px,10vh,82px);--space:8px;width:min(850px,94vw)}
+.pack.at-board{width:min(580px,94vw)}
+.pack-body{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,2fr);gap:clamp(24px,4vw,48px)}
+.at-board .pack-body{display:block}
+.pack-body section{position:relative;min-width:0}
+.pack-body .smalltitle{display:flex;align-items:center;gap:12px;margin:0 0 9px;line-height:1.45;color:#e0bc87;letter-spacing:.13em}
+.pack-body .smalltitle:after{content:"";height:1px;background:#b9915b55;flex:1;order:1}
+.pack-body small,.bag-preview small{font-size:12px;color:#c4a981;letter-spacing:.07em}
+.pack-body small{order:2}
+.bag-grid,.weapon-grid{display:grid;gap:var(--space);grid-template-columns:repeat(3,minmax(0,1fr));grid-auto-rows:var(--cell)}
+.weapon-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+.pack .slot,.pack .vacant{position:relative;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:center;
+  border-radius:3px;padding:3px;line-height:1.35;letter-spacing:.03em;font-size:14px;color:#e7d0ad;
+  border:1px solid #a8804f80;background:radial-gradient(ellipse at 50% 42%,#5138247a,#1b130ee3 85%);
+  box-shadow:inset 0 0 0 2px #130c0880,inset 0 0 18px #130b0866}
+.pack .vacant{background:#100b075e;border-color:#b793672f}
+.vacant:after{content:"";width:6px;height:6px;transform:rotate(45deg);border:1px solid #bf986340}
+.slot-name{white-space:nowrap}
+.pack .slot .relic{width:var(--icon);height:var(--icon);max-width:97%;filter:drop-shadow(0 4px 3px #0009)}
+.pack .slot em{position:absolute;top:3px;right:3px;background:#652e20;color:#ffcca0;border:1px solid #ac6c49;font:normal 11px/1.35 "Songti SC",serif;padding:1px 4px;border-radius:2px}
+.pack .slot.inspected{border-color:#e9c381;background:radial-gradient(ellipse at 50% 38%,#78563399,#392714c9 90%);color:#ffebbf;box-shadow:inset 0 0 0 2px #2a1b0f,inset 0 0 0 3px #c5986059}
+.pack .slot.inspected:after{content:"";pointer-events:none;position:absolute;inset:-1px;
+  background:linear-gradient(#ffe5ac 0 0) left top/10px 2px,linear-gradient(#ffe5ac 0 0) left top/2px 10px,linear-gradient(#ffe5ac 0 0) right bottom/10px 2px,linear-gradient(#ffe5ac 0 0) right bottom/2px 10px;background-repeat:no-repeat}
+.weapon-slot kbd{position:absolute;top:5px;left:5px;min-width:20px;height:20px;color:#b39672;background:none;border-color:transparent}
+.weapon-slot.drawn kbd{color:#25170e;background:#e8c27f;border-color:#ffdb9f;font-weight:bold}
+.pack .drawn .slot-name{color:#ffda92}
+.pack .bag-preview{display:flex;align-items:center;gap:18px;min-height:110px;margin-top:20px;padding:12px 18px;
+  background:linear-gradient(100deg,#140d09c4,#120c0755);border-block:1px solid #b78d5659;text-align:left}
+.bag-preview .relic{width:76px;height:76px}
+.pack .bag-preview>div{line-height:1.25;font-size:16px}
+.bag-preview strong{font-weight:500;font-size:19px;letter-spacing:.08em;color:#f9d89d}
+.bag-preview small{border-left:1px solid #a480546e;margin-left:14px;padding-left:14px}
+.pack .bag-preview p{margin:4px 0 0;font-size:15px;line-height:1.65;color:#e3d3be;letter-spacing:.04em}
+.binding [aria-pressed=true]{color:#ffda92;border-color:#dcad68;background:radial-gradient(ellipse at top,#7a553566,transparent),#3b2a19;box-shadow:inset 0 0 0 3px #1d130d, inset 0 0 0 4px #c295594a}
 .binding{display:flex;align-items:center;gap:8px;border-block:1px solid #b68d593d;padding:12px 0;margin-top:18px}
 .binding span{color:#dbb277;font-size:14px;letter-spacing:.1em;margin-right:auto}
 .binding button{font:18px Georgia;color:#dcc6a6;border:1px solid #987b56a8;border-radius:4px;background:#170f0970}
 .binding button:hover{border-color:#e2b070}
-@media(max-height:560px),(max-width:780px){
- .pack-body{grid-template-columns:minmax(0,1.8fr) minmax(195px,1fr);gap:16px}
- .rack{padding-left:16px}
- .weapon-grid{gap:6px;margin-top:5px}
- .weapon-slot{min-height:79px;padding:8px 0 2px;font-size:13px}
- .weapon-slot kbd{top:2px;left:1px;min-width:15px;height:17px}
+@media(max-height:620px),(max-width:780px){
+ .supply.pack #content{padding:17px 26px}
+ .pack{--cell:clamp(68px,20vh,96px);--icon:clamp(42px,13vh,62px);--space:6px}
+ .pack .slot{font-size:13px;letter-spacing:0}
+ .pack-body{gap:22px}
+ .pack-body .smalltitle{margin-bottom:5px;font-size:13px}
+ .pack .bag-preview{margin-top:10px;padding:8px 12px;gap:12px;min-height:86px}
+ .bag-preview .relic{width:52px;height:52px}
+ .bag-preview strong{font-size:16px}
+ .pack .bag-preview p{font-size:14px;margin:2px 0 0;line-height:1.45}
+ .weapon-slot kbd{top:2px;left:1px;min-width:16px;height:17px}
  .binding{margin-top:10px;padding:8px 0}
 }
-@media(max-width:680px){
- .pack-body{grid-template-columns:minmax(0,1fr)}
- .rack{border:none;padding:0;grid-row:1}
- .weapon-grid{grid-template-columns:repeat(4,minmax(0,1fr))}
- .weapon-slot{font-size:12px;letter-spacing:0}
+@media(max-height:450px) and (min-width:521px){
+ .supply.pack #content{padding:11px 21px 13px}
+ .pack .eyebrow{display:none}
+ .supply.pack h2{margin:0 0 3px;font-size:19px}
+ .pack{--cell:clamp(58px,19.5vh,84px);--icon:clamp(36px,12.5vh,56px);--space:5px}
+ .pack .bag-preview{min-height:74px;margin-top:7px;padding:5px 10px}
+ .bag-preview .relic{width:44px;height:44px}
+ .pack .bag-preview p{font-size:13px}
+ .pack .slot em{top:1px;right:1px;font-size:10px;padding:0 2px}
+ .pack.at-board .bag-grid{grid-template-columns:repeat(4,minmax(0,1fr))}
+ .pack.at-board .bag-grid .vacant{display:none}
+ .pack.at-board .smalltitle{display:none}
+ .pack.at-board .actions{margin-top:6px}
+}
+@media(max-height:350px) and (min-width:521px){
+ .pack .bag-preview{min-height:68px;margin-top:5px;padding:3px 10px}
+ .pack .bag-preview p{line-height:1.35}
+}
+@media(max-width:660px){
+ .pack .slot{font-size:12px}
+ .pack .slot-name{letter-spacing:0}
+ .pack .long-name{display:none}
  .binding{gap:4px}
-}
-@media(max-width:384px){
- .weapon-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
- .binding span{letter-spacing:0;font-size:13px}
-}
-@media(min-width:546px) and (max-height:410px){
- .loadout #content{padding:14px 20px}
- .loadout .eyebrow{display:none}
- .loadout h2{margin:0 0 5px}
- .loadout .pack-body{grid-template-columns:minmax(0,1.9fr) minmax(168px,1fr);gap:12px}
- .loadout .rack{grid-column:2;grid-row:1;border-left:1px solid #d6ae753b;padding-left:12px}
- .loadout .weapon-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
- .loadout .bag-list{grid-template-columns:repeat(2,minmax(0,1fr));margin-top:4px;gap:5px}
- .loadout .bag-list .slot{padding:3px 6px;gap:5px;font-size:14px}
- .loadout .bag-list .slot .relic{width:37px;height:37px}
- .loadout .slot.weapon-slot{font-size:12px;letter-spacing:0}
- .loadout .smalltitle{font-size:13px}
- .loadout .bag-list+.smalltitle{margin-top:6px}
+ .pack-body{gap:14px}
+ .pack .smalltitle{gap:6px}
+ .pack-body small{font-size:11px}
+ .pack .bag-preview small{margin-left:7px;padding-left:7px}
 }
 @media(max-width:520px){
+ .supply.pack #content{padding:18px}
+ .pack .slot-name{white-space:normal;text-wrap:balance}
  .weapon-info p{text-wrap:balance}
+ .pack{--cell:clamp(74px,13vh,103px);--icon:min(15vw,8vh,62px)}
+ .pack-body{grid-template-columns:1fr}
+ .weapon-grid{grid-template-columns:repeat(4,minmax(0,1fr));grid-auto-rows:clamp(70px,10vh,92px)}
+ .pack .weapon-slot .relic{width:44px;height:44px}
+ .pack .bag-preview{padding:10px 8px;min-height:112px}
+ .pack .bag-preview .relic{display:none}
+ .pack .bag-preview small{letter-spacing:0}
+}
+@media(max-width:385px){
+ .pack .weapon-slot .relic{height:36px;width:36px}
+ .pack .weapon-grid{grid-auto-rows:82px}
+ .pack .weapon-slot{padding-top:12px}
+ .binding span{letter-spacing:0;font-size:13px}
 }
 .relic{display:inline-block;flex:none;width:50px;height:50px;background-size:300% 300%;vertical-align:middle;filter:drop-shadow(0 2px 2px #0007)}
 .relic.atlas{background-image:var(--items,none);clip-path:inset(2%);text-align:center;font-size:29px}
 h2 .relic{width:65px;height:65px;margin-right:.5em}
 .has-items .atlas span{display:none}
-#circuitHint{grid-column:1/-1;margin:0;font-size:14px;color:#eac696}
 .memo{width:min(535px,94vw)}
 .memo .action{color:#422812;border-color:#745333;background:#8e603825;font-weight:bold}
 .memo .action:hover{background:#a780515c}
@@ -364,10 +403,6 @@ h2 .relic{width:65px;height:65px;margin-right:.5em}
  .supply .relay,.rating .rule{font-size:13px}
  .rating{padding:6px 10px}
  .rating>div{font-size:14px;padding:2px 0}
- .pack .smalltitle{margin-top:8px}
- .slot .relic{width:41px;height:41px}
- .bag-list{gap:6px;margin-top:5px}
- .bag-list .slot{padding:4px 8px}
  #equipped{font-size:12px;bottom:2%;padding:6px 9px}
  .sleeper #hint{bottom:13%;max-width:61%}
  #wireForm fieldset{margin:0 0 6px}
@@ -388,7 +423,6 @@ h2 .relic{width:65px;height:65px;margin-right:.5em}
  .sleeper nav{gap:4px}
  .sleeper #hint{bottom:24%;max-width:88%}
  .supply #content{padding:24px 18px}
- .bag-list{grid-template-columns:1fr}
  .supply h2{letter-spacing:.05em;padding-right:28px}
  h2 .relic{width:47px;height:47px;margin-right:6px}
  .in-trial .sleeper .mark h1{letter-spacing:0;font-size:13px}

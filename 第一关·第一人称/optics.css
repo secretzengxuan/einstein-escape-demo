@@ -1,0 +1,71 @@
+/* 第四关 · 工具格和调光台共用背包的物品图集。 */
+.workshop.pack{width:min(896px,94vw);--cell:clamp(84px,15dvh,124px);--icon:clamp(48px,9dvh,78px)}
+.workshop #workGrid{grid-template-columns:repeat(var(--cols),minmax(0,1fr))}
+.workshop .slot>span:last-of-type{max-width:100%;line-height:1.25;text-wrap:balance}
+.workshop .slot:hover{border-color:#d7b585}
+.workshop .slot[aria-pressed=true]{border-color:#f4c57e;color:#ffe7ad;background:radial-gradient(ellipse at 50% 35%,#92653f94,#49331dc9 95%);box-shadow:inset 0 0 0 3px #210f08,inset 0 0 0 4px #b07a44}
+.workshop .slot[aria-pressed=true]::before{content:'✓';position:absolute;left:7px;top:5px;color:#ffe6a9;font:600 17px/1 Georgia}
+#workNote{display:flex;align-items:center;justify-content:center;background:#160f0a87;color:#f1d5a9;border-block:1px solid #b9915b45;margin:16px 0;min-height:52px;text-align:center;letter-spacing:.05em;padding:8px 15px;text-wrap:balance;line-height:1.5}
+#workNote.risk{color:#ffc5a0}
+.work-actions{display:grid;gap:8px;grid-template-columns:repeat(3,minmax(0,1fr))}
+.work-actions .action{padding-inline:4px}
+.workshop-result{width:min(545px,94vw)}
+.work-object{display:flex;gap:18px;align-items:center;margin:4px 0 20px}
+.work-object .relic{width:82px;height:82px}
+.work-object p{margin:0}
+.lamplight{width:min(860px,94vw)}
+.lamp-rig{display:grid;grid-template-columns:minmax(0,1fr) minmax(186px,27%);gap:clamp(14px,2.6vw,28px);align-items:center}
+.lamp-plate{display:block;width:100%;border:1px solid #97734473;border-radius:3px;box-shadow:inset 0 0 25px #0906047a;background:radial-gradient(ellipse at 20% 50%,#3a2816,#19110b 80%)}
+.lamp-knobs{display:grid;gap:8px}
+.lamp-knobs .action{font-size:16px;padding:7px 4px;letter-spacing:.04em}
+.lamp-knobs .fit-lens{display:flex;align-items:center;justify-content:center;gap:4px}
+.lamp-knobs .fit-lens .relic{width:36px;height:36px;line-height:1.2}
+.lamplight .lamp-readout{padding:0 2px;line-height:1.75;min-height:3.5em;margin:12px 0 0;letter-spacing:.03em;text-wrap:pretty}
+.lamp-readout strong{padding-right:9px;border-right:1px solid #a98259;margin-right:9px;color:#eac187;white-space:nowrap}
+.lamp-readout b{color:#ffdc8f}
+.lamp-readout small{display:block;color:#e7bb77;font-size:14px;margin-top:3px;letter-spacing:0}
+.work-actions .action:disabled,.lamp-knobs .action:disabled{opacity:.5;pointer-events:none}
+@media(max-width:780px),(max-height:620px){
+ .workshop.pack{--cell:clamp(68px,16.8dvh,92px);--icon:clamp(32px,9dvh,55px)}
+ .workshop .slot{font-size:13px}
+ .workshop #workNote{font-size:14px;min-height:41px;margin:10px 0;padding:5px 8px}
+ .work-actions .action,.lamp-knobs .action{font-size:15px;min-height:44px;padding:5px 3px}
+ .lamplight .lamp-readout{font-size:15px}
+ .lamplight #content{padding:20px 25px}
+}
+@media(max-width:529px){
+ .supply.workshop #content,.supply.lamplight #content{padding:18px 17px}
+ .workshop.pack{--cell:clamp(72px,13.4dvh,115px);--icon:clamp(38px,7dvh,68px)}
+ .workshop #workGrid{gap:6px}
+ .workshop .bag-pager{top:19px;right:54px}
+ .workshop .eyebrow{visibility:hidden}
+ .work-object{display:block;text-align:center}
+ .work-object p{text-align:left}
+ .work-object .relic{width:65px;height:65px}
+ .work-actions{gap:5px}
+ .work-actions .action{letter-spacing:0;font-size:14px}
+ .lamp-rig{display:block}
+ .lamp-knobs{grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+ .lamp-knobs p,#pickLens,#useLamp,#lensBack,.fit-lens:only-of-type,.fit-lens:first-child:nth-last-child(2){grid-column:1/-1}
+ .lamp-knobs .action{font-size:14px;letter-spacing:0}
+ .lamp-readout small{font-size:13px}
+ .lamplight .lamp-readout{margin:10px 0;font-size:14px}
+ .workshop-result h2{font-size:18px}
+}
+@media(max-height:454px) and (min-width:530px){
+ .workshop.pack{--cell:clamp(56px,18.8dvh,84px);--icon:clamp(28px,10dvh,50px)}
+ .workshop .eyebrow,.lamplight .eyebrow,.workshop-result .eyebrow{display:none}
+ .supply.workshop #content,.supply.lamplight #content{padding:11px 20px}
+ .supply.workshop h2,.supply.lamplight h2{font-size:18px;margin:0 0 9px}
+ .workshop .bag-pager{top:0;right:57px}
+ .workshop #workGrid{gap:5px}
+ .workshop #workGrid .slot{font-size:12px;letter-spacing:0}
+ .workshop #workNote{min-height:34px;font-size:13px;margin:6px 0;line-height:1.4}
+ .work-actions .action,.lamp-knobs .action{font-size:14px;min-height:44px}
+ .lamp-rig{grid-template-columns:minmax(0,1fr) minmax(150px,26%);gap:14px}
+ .lamplight .lamp-plate{max-height:42dvh}
+ .lamp-knobs{gap:5px}
+ .lamplight .lamp-readout{margin:8px 0 0;font-size:14px;line-height:1.5;min-height:3em}
+ .lamp-readout small{font-size:13px}
+ .work-object{margin-bottom:10px}
+}

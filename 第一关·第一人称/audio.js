@@ -1,8 +1,17 @@
-// 第 10 节车厢。所有音源在首次手势后创建，车轮节奏独立于画面帧率。
+// 列车环境音。所有音源在首次手势后创建，车轮节奏独立于画面帧率。
 (() => {
   'use strict';
   let started = false, enabled = true, windowOpen = false, away = false;
-  let music, ctx, master, gust, hiss, lastStep = -1, foot = 1;
+  let outside=false, searchPaused=false;
+  function outdoors(next){
+    if(next)clearSearch();
+    if(inTrial||outside===next)return;
+    outside=next;
+    music?.pause();
+    music=null;
+    sync();
+  }
+  let music, ctx, master, gust, hiss, rail, rolling, speed=1, lastStep = -1, foot = 1;
   const audible = () => started && enabled && !document.hidden && !away;
   const variation = () => .93 + Math.random() * .14;
 
@@ -31,8 +40,20 @@
     const source = ctx.createBufferSource();
     source.buffer = rail;
     source.loop = true;
-    source.connect(master);
+    source.connect(rolling);
+    railPlayer(source);
     source.start();
+  }
+  function railPlayer(source){
+    rail=source;
+    rail.playbackRate.value=Math.max(.12,speed);
+    rolling.gain.value=speed;
+  }
+  function setSpeed(ratio){
+    speed=ratio;
+    if(!rail)return;
+    rail.playbackRate.setTargetAtTime(Math.max(.12,ratio),ctx.currentTime,.09);
+    rolling.gain.setTargetAtTime(Math.sqrt(ratio),ctx.currentTime,.12);
   }
 
   // 同一段噪声以不同速度循环，车底低频、木板共鸣和风声各自起伏。
@@ -64,9 +85,10 @@
     gust = ctx.createGain();
     gust.gain.value = windowOpen ? 1 : .045;
     gust.connect(master);
-    air(master, .60, 81, .49, .16);
-    air(master, .84, 178, .105, .32);
-    air(master, .74, 580, .045, .091);
+    rolling=ctx.createGain();rolling.connect(master);
+    air(rolling, .60, 81, .49, .16);
+    air(rolling, .84, 178, .105, .32);
+    air(rolling, .74, 580, .045, .091);
     air(gust, .67, 406, .20, .27);
     air(gust, .91, 1460, .066, .41);
     wheels();
@@ -77,9 +99,9 @@
     if (gust) gust.gain.setTargetAtTime(windowOpen ? 1 : .045, ctx.currentTime, .22);
   }
 
-  function sync() {
-    if (!audible()) {
-      if (music) music.pause();
+  // 柜内暂停只冻结音效时钟，所有排好的脚步随车轮一起停下。音乐由各场景独立管理。
+  function syncEffects() {
+    if (!audible() || searchPaused) {
       if (ctx && master) {
         master.gain.cancelScheduledValues(ctx.currentTime);
         master.gain.value = 0;
@@ -87,13 +109,6 @@
       }
       return;
     }
-    if (!inTrial && !music) {
-      music = new Audio();
-      music.loop = true;
-      music.volume = .115;
-      music.src = 'twin.mp3';
-    }
-    if (music?.paused && !music.error) music.play()?.catch(() => {});
     const AudioCtx = window.AudioContext || window.webkitAudioContext;
     if (!AudioCtx) return;
     try {
@@ -108,8 +123,63 @@
     }
   }
 
+  function sync() {
+    if (!audible()) {
+      if (music) music.pause();
+    } else if (!inTrial) {
+      if (!music) {
+        music = new Audio();
+        music.loop = true;
+        music.volume = .115;
+        music.src = outside?'../chai1.mp3':'../twin.mp3';
+      }
+      if (music.paused && !music.error) music.play()?.catch(() => {});
+    }
+    syncEffects();
+  }
+  function pauseSearch(paused){
+    if(searchPaused===!!paused)return;
+    searchPaused=!!paused;
+    syncEffects();
+  }
+
+  // 把手摩擦与喘息可以重叠。压低呼吸时只截断喘息，不打断门外的动作。
+  const searchGroups={
+    brake:'rail',radio:'radio',closet:'closet',handle:'door',knock:'door',
+    approach:'feet',march:'feet',pass:'feet',recede:'feet',
+    pulse:'breathing',strain:'breathing',breath:'breathing'
+  };
+  const channels=new Map();
+  let cueChannel;
+  function cancelGroup(group){
+    const channel=channels.get(group);
+    if(!channel)return;
+    channels.delete(group);
+    const now=ctx.currentTime;
+    const cut=now+(searchPaused||!audible()?0:.012);
+    channel.output.gain.setValueAtTime(1,now);
+    channel.output.gain.linearRampToValueAtTime(0,cut);
+    for(const src of channel.sources)src.stop(cut);
+  }
+  function dropCues(){
+    for(const group of channels.keys())cancelGroup(group);
+  }
+  function clearSearch(){
+    dropCues();
+    pauseSearch(false);
+  }
+  function stereo(left,right,duration,delay=0){
+    if(!ctx.createStereoPanner)return cueChannel.output;
+    const node=ctx.createStereoPanner();
+    const start=ctx.currentTime+delay;
+    node.pan.setValueAtTime(left,start);
+    node.pan.linearRampToValueAtTime(right,start+duration);
+    node.connect(cueChannel.output);
+    return node;
+  }
+
   // 正频率为金属或木材共鸣，负频率为滤过的摩擦声。
-  function strike(delay, hz, amplitude, duration, end = hz, attack = .004) {
+  function strike(delay, hz, amplitude, duration, end = hz, attack = .004, speaker) {
     const t = ctx.currentTime + delay;
     const gain = ctx.createGain();
     let src;
@@ -130,14 +200,24 @@
     gain.gain.setValueAtTime(0, t);
     gain.gain.linearRampToValueAtTime(amplitude, t + attack);
     gain.gain.exponentialRampToValueAtTime(.0001, t + duration);
-    gain.connect(master);
+    const channel=cueChannel;
+    gain.connect(speaker || channel?.output || master);
+    if(channel){
+      channel.sources.add(src);
+      src.onended=()=>{
+        channel.sources.delete(src);
+        if(channel.sources.size)return;
+        if(channels.get(channel.group)===channel)channels.delete(channel.group);
+        channel.output.disconnect();
+      };
+    }
     if (hz < 0) src.start(t, Math.random() * 2);
     else src.start(t);
     src.stop(t + duration);
   }
 
   function step() {
-    if (!audible() || !ctx || ctx.state !== 'running' || ctx.currentTime - lastStep < .18) return;
+    if (!audible() || searchPaused || !ctx || ctx.state !== 'running' || ctx.currentTime - lastStep < .18) return;
     lastStep = ctx.currentTime;
     foot *= -1;
     strike(0, 114 + foot * 7, .069 * variation(), .18, 61);
@@ -145,9 +225,102 @@
     strike(.063, -800, .057, .21, -350, .03);
   }
 
+  // 落跟、地板共鸣、靴底擦过木板。远处先听到低频，走近才听得到皮革摩擦。
+  function boot(delay,pitch,level,clarity,speaker){
+    const gain=level*variation();
+    strike(delay,pitch,.16*gain,.23,54,.006,speaker);
+    strike(delay+.007,-(350+450*clarity),.24*gain,.16,-310,.004,speaker);
+    strike(delay+.055,-2580,.17*gain*clarity,.13,-920,.014,speaker);
+  }
   function cue(name) {
-    if (!audible() || !ctx || ctx.state === 'closed') return;
+    if (!audible() || searchPaused || !ctx || ctx.state === 'closed') return;
+    const group=searchGroups[name];
+    if(group){
+      if(name==='closet')cancelGroup('feet');
+      cancelGroup(group);
+      cueChannel={group,output:ctx.createGain(),sources:new Set()};
+      cueChannel.output.connect(master);
+      channels.set(group,cueChannel);
+    }
     switch (name) {
+      case 'brake':
+        strike(0,-680,.12,1.83,-1260,.15);
+        strike(.12,968,.019,1.65,633,.27);
+        strike(.26,481,.012,1.6,315,.24);
+        break;
+      case 'radio':
+        strike(0,-2000,.28,.26,-680);
+        strike(.18,683,.056,.43,662);
+        strike(.09,-1200,.15,1.44,-1750);
+        strike(1.32,-753,.23,.13);
+        break;
+      case 'approach': {
+        const speaker=stereo(-.16,-.54,5.8);
+        for(let i=0;i<15;i++){
+          const near=i/14, delay=i*.395, level=.14+.84*near*near;
+          boot(delay,i%2?106:122,level,near,speaker);
+          if(i%3!==1)boot(delay+.155,91,level*.54,near*.76,speaker);
+        }
+        break;
+      }
+      case 'pass':
+        // 从柜内朝过道看时，三双靴子从左侧先后穿过门缝。最后一人拖了一下脚。
+        for(let i=0;i<3;i++){
+          const offset=.785*i, speaker=stereo(-.67,.62,1.46,offset);
+          for(let j=0;j<4;j++){
+            boot(offset+j*.391,109+8*i-10*(j%2),[.66,.98,.81,.44][j],1,speaker);
+          }
+          if(i===2)strike(2.62,-1410,.09,.34,-460,.083,speaker);
+        }
+        break;
+      case 'closet':
+        strike(0,-1780,.17,.64,-617,.14);
+        strike(.17,-958,.14,.41,-550,.088);
+        strike(.29,295,.034,.34,202,.048);
+        strike(.51,126,.24,.28,57,.007);
+        strike(.517,-593,.29,.24,-228);
+        strike(.55,471,.057,.18,347);
+        break;
+      case 'handle':
+        strike(.29,-836,.083,.57,-1472,.19);
+        strike(.77,-1816,.12,.35,-573,.049);
+        strike(.94,688,.048,.35,654);
+        strike(.951,1313,.026,.22,1302);
+        strike(1.06,143,.081,.3,75);
+        strike(1.2,-976,.064,.46,-372,.071);
+        break;
+      case 'strain':
+        for(const t of [0,.58,1.12,1.65,2.15,2.67,3.15]){
+          strike(t,78,.168,.215,43,.016);
+          strike(t+.142,94,.103,.196,53,.023);
+        }
+        for(const t of [.078,1.19,2.18,3.02]){
+          strike(t,-679,.175,.438,-1432,.171);
+          if(t<3)strike(t+.452,-1368,.14,.46,-473,.073);
+        }
+        break;
+      case 'march':case 'recede':
+        for(let i=0;i<6;i++){
+          const power=.48+(name==='march'?i:5-i)*.12;
+          strike(.35*i,122-i%2*15,.178*power,.21,60);
+          strike(.35*i,-712,.24*power,.15,-320);
+          strike(.35*i+.06,-3220,.15*power,.16,-1480);
+        }
+        break;
+      case 'pulse':
+        for(let i=0;i<3;i++){
+          strike(i*.56,76,.21,.24,43,.02);
+          strike(i*.56+.15,85,.12,.17,40);
+        }
+        break;
+      case 'breath':
+        strike(0,-1078,.16,.67,-400,.149);
+        break;
+      case 'knock':
+        strike(.245,138,.49,.54,51);
+        strike(.244,-467,.68,.23,-200);
+        strike(.26,-2300,.25,.48,-723);
+        break;
       case 'buzzer':
         // 门触点接通后的双音，静音设置仍由总混音控制。
         for(const t of [0,.38,.76]){
@@ -197,15 +370,16 @@
         strike(0, -1300, .106, .075);
         strike(.012, 530 * variation(), .033, .068, 390);
     }
+    cueChannel=null;
   }
 
   document.addEventListener('visibilitychange', sync);
   window.addEventListener('pagehide', () => { away = true; sync(); });
   window.addEventListener('pageshow', () => { away = false; sync(); });
   window.railSound = {
-    start() { if (started && ctx?.state==='running' && !music?.paused) return; started = true; sync(); },
-    setEnabled(on) { enabled = !!on; sync(); },
-    setWindow, step, cue,
-    stop() { started = false; sync(); }
+    start() { if (started && (searchPaused||ctx?.state==='running') && !music?.paused) return; started = true; sync(); },
+    setEnabled(on) { enabled = !!on; if(!enabled)dropCues(); sync(); },
+    setWindow, setSpeed, step, cue, clearSearch, pauseSearch, outdoors,
+    stop() { started = false; clearSearch(); sync(); }
   };
 })();
