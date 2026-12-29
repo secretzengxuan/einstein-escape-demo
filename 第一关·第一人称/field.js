@@ -3,7 +3,7 @@ window.createField=function(api){
 'use strict';
 const {$,head,showPanel,closePanel,speak,toast,sound,button,row,use,back,inventory,bag,fresh,updateMarker,
  item,icon,itemType,knowledge,discovery,inTrial,trait,train,travel,outside}=api;
-const s={taken:new Set(),read:new Set(),lit:'',lens:'',step:0,outfit:'escort_uniform',seen:false,visits:0,debated:false,completed:false};
+const s={crateOpen:false,taken:new Set(),read:new Set(),lit:'',lens:'',step:0,outfit:'escort_uniform',seen:false,visits:0,debated:false,completed:false};
 const images={outfits:'../scenes/ui-outfits.webp?v=16f1e2e10e99ce7a',
  coat:'../scenes/capture-coat.webp?v=afd8d4fe15db8ec1',leather:'../scenes/capture-leather.webp?v=9ca767423562168d'};
 {
@@ -27,7 +27,7 @@ const items={
  adjustable_kerosene_lamp:['可调式煤油探灯','细金属架卡在滑座上。镜片和灯焰之间的距离可以改变。',8,'🔦','outfits'],
  headlamp_reflector:['车灯反光碗','浅碗的内侧光滑，边沿有三枚螺孔，底部留着灯座的定位圈。',6,'🪞','optics'],
  brass_focus_rail:['黄铜调焦导轨','一根带滑座的黄铜直轨，侧面的卡簧能把滑座停在不同位置。',7,'📏','optics'],
- discarded_kerosene_lamp:['少量煤油','破灯的灯腹里还剩一点清亮的煤油。旁边滚着一只带塞的小瓶。',8,'🛢️','optics'],
+ discarded_kerosene_lamp:['少量煤油','我从破灯里倒出来的煤油。小瓶底部有一层黑色的沉淀。',8,'🛢️','optics'],
  equipment_procurement_list:['实验器材清单','纸上有夜班入库戳。收货地点被墨线涂去。',7,'📋','atlas'],
  procurement_list:['材料采购清单','纸边沾着黑色矿粉。几处材料名称被反复核改。',8,'📄','atlas']
 };
@@ -36,7 +36,6 @@ const compact={kerosene_lamp_low:'缺油煤油灯',kerosene_lamp_full:'满油煤
  reflector_kerosene_lamp:'反光煤油灯',adjustable_kerosene_lamp:'可调探灯',brass_focus_rail:'黄铜导轨',
  equipment_procurement_list:'器材清单',procurement_list:'材料清单',military_transfer_file:'押运文件',myopia_frame:'近视镜架'};
 const equipped=id=>s.outfit===id||(outside()&&s.lit===id);
-const installed=id=>id==='reading_glasses'?s.lens==='convex':id==='myopia_glasses'&&s.lens==='concave';
 const lamp=id=>['kerosene_lamp_low','kerosene_lamp_full','rail_kerosene_lamp','reflector_kerosene_lamp',
  'optical_kerosene_lamp','adjustable_kerosene_lamp'].includes(id);
 const bright=()=>s.lit&&s.lit!=='kerosene_lamp_low';
@@ -127,10 +126,10 @@ function notes(){
 }
 const sites={
  hook:['列车旁的挂钩',['kerosene_lamp_low'],'煤油灯在风里晃。火苗缩在玻璃罩底部。','挂钩空了，只留下一圈烟熏的黑痕。'],
- debris:['废弃物品堆',['discarded_kerosene_lamp'],'我拨开破布。空罐和碎玻璃下面，压着一盏摔坏的灯。','我摇了摇破灯。里面已经空了。'],
+ debris:['废弃物品堆',['discarded_kerosene_lamp'],'破灯里还剩一点油。旁边滚着一只小瓶。','我摇了摇破灯。里面已经空了。'],
  bike:['损坏的军用摩托车',['headlamp_reflector','motorcycle_uniform'],'前轮撞歪了。车灯壳里露出一圈亮边，座垫上还搭着一件皮衣。','我再看时，车灯壳和座垫都空了。'],
- crate:['器材箱',['brass_focus_rail','equipment_procurement_list'],'木箱没扣紧，缝里露出一角纸。盖上搁着一台镜头碎裂的折叠相机。','箱里已经空了。相机还在，伸缩架缺了一侧导轨。'],
- refuse:['清洁垃圾堆',['procurement_list'],'抹布、碎玻璃和沾着矿粉的空麻袋堆在墙边。垃圾桶底压着一张纸。','我又翻了翻。除了抹布和空麻袋，什么都没剩下。'],
+ crate:['器材箱',['brass_focus_rail','equipment_procurement_list'],'箱里侧放着一架折叠相机。镜头已经碎了。','只剩一架坏相机。'],
+ refuse:['清洁垃圾堆',['procurement_list'],'抹布、碎玻璃和沾着矿粉的空麻袋堆在墙边。桶边散落着一张纸。','我又翻了翻。除了抹布和空麻袋，什么都没剩下。'],
  workers:['倒下的清洁工',['cleaning_uniform'],'两个人都没了呼吸。干血凝在砖缝里，一人的手臂有大片灼痕。\n我翻开露在衣袋外的强制劳役证。「犹太人」一栏盖着红章。','我替他们理了理衣领。地上的拖痕一直延伸到门前。']
 };
 const remarks={
@@ -143,10 +142,15 @@ const remarks={
  procurement_list:'我抖开那张纸。黑色矿粉从折痕里簌簌落下。',
  cleaning_uniform:'我解下工作服。衣袋里的强制劳役证上，\n「犹太人」一栏盖着红章。'
 };
-function loot(id){return sites[id]?.[1].find(key=>!s.taken.has(key))}
-function search(id){
- const key=loot(id);
- if(!key){speak(sites[id][3]);return}
+const origin=new Map(Object.entries(sites).flatMap(([id,[,keys]])=>keys.map(key=>[key,id])));
+function canSee(id){
+ const site=origin.get(id)||id;
+ if(s.taken.has(id)||site==='crate'&&id!==site&&!s.crateOpen)return false;
+ return site==='hook'||site==='debris'||!!bright();
+}
+function pickup(key){
+ const id=origin.get(key);
+ if(!id||!canSee(key))return;
  s.taken.add(key);bag.add(key);fresh.add(key);updateMarker();
  const number=lamp(key)?api.bindLamp(key):0;
  sound.cue(itemType(key)==='工具类'?'metal':'paper');
@@ -230,15 +234,28 @@ function inspect(id){
    sound.cue('open');
    finish();return;
  }
- if(sites[id]){
-   if(id!=='hook'&&id!=='debris'&&!bright()){speak('光太弱了。我看不清面前有什么。');return}
-   search(id);
+ if(origin.has(id)){pickup(id);return}
+ const lid=id==='crateLid';
+ if(lid)id='crate';
+ if(!sites[id])return;
+ if(!canSee(id)){speak('光太弱了。我看不清面前有什么。');return}
+ if(lid&&s.crateOpen){
+   s.crateOpen=false;sound.cue('lock');speak('',0);return;
  }
+ if(id==='crate'&&!s.crateOpen){s.crateOpen=true;sound.cue('open')}
+ const [,keys,observation,empty]=sites[id];
+ const searched=keys.every(key=>s.taken.has(key));
+ if(!searched||id==='crate')api.study(id);
+ const changed=id==='bike'&&keys.some(key=>s.taken.has(key));
+ speak(searched?empty:changed?'摩托车的前轮撞歪了。':observation,3800);
 }
 function label(o){
- if(['bike','crate','workers','refuse'].includes(o.id)&&!bright())return '模糊的轮廓';
- const next=loot(o.id);
- return next?'拾取 · '+item(next)[0]:sites[o.id]?.[0]||o.label;
+ if(origin.has(o.id))return '拾取 · '+item(o.id)[0];
+ const id=o.id==='crateLid'?'crate':o.id;
+ if(sites[id]&&!canSee(id))return '模糊的轮廓';
+ if(id==='crate'&&!s.crateOpen)return '打开 · 器材箱';
+ if(o.id==='crateLid')return '合上 · 器材箱';
+ return sites[id]?.[0]||o.label;
 }
 function arrived(area,from){
  s.area=area;
@@ -268,5 +285,5 @@ function blocked(from,to){
  }
  return true;
 }
-return {state:s,items,blocked,lamp,light,installed,compact,equipped,outside,toolbar,bindToolbar,stow,toggle,detail,inspect,label,arrived,notes};
+return {state:s,items,blocked,lamp,light,canSee,compact,equipped,outside,toolbar,bindToolbar,stow,toggle,detail,inspect,label,arrived,notes};
 };

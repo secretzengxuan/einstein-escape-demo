@@ -1,7 +1,7 @@
 /* 第九节卧铺和衣钩。局部 +Z 指向过道，坐标单位为米。 */
 window.buildGuardProps=function(kit){
 'use strict';
-const {T,group,box,rod,oval,mesh,canvas,mat,shadow,bolt,iron,gold,brass,wood,trim,leather,black,rnd,batch}=kit;
+const {T,group,box,rod,oval,mesh,canvas,mat,shadow,ring,bolt,iron,gold,brass,wood,trim,leather,black,rnd,batch}=kit;
 const guard=new T.Group(),coat=new T.Group(),pi=Math.PI;
 guard.name='床铺与看守';coat.name='大衣和军靴';
 const weave=canvas(256,256,(g,w,h)=>{
@@ -193,18 +193,23 @@ for(let x of [-.425,-.07,.354]){
 shadow(-.05,1.15,.009,1.26,2.41,rack);
 loft(clothes,greatcoat,0,0,0,[[.449,.292,.123],[.469,.301,.134],[.67,.281,.14],[.965,.243,.129],[1.205,.192,.116],[1.471,.222,.12],[1.705,.256,.121],[1.786,.241,.116],[1.86,.118,.093],[1.951,.062,.048],[1.962,0,0]],.095);
 box(.033,1.042,.136,.019,1.155,.014,pine,clothes);
-const turned=group(-.075,0,.177,coat);
+const flaps=group(-.075,0,.177,coat),turned=group(-.075,0,.177,coat);
 for(const s of [-1,1]){
  const arm=group(.274*s,1.753,0,clothes);arm.rotation.z=s*.101;
  loft(arm,greatcoat,0,0,0,[[-.733,.065,.084],[-.625,.068,.088],[-.389,.077,.098],[-.079,.098,.122],[.031,.076,.085],[.062,0,0]],.1);
  loft(arm,pine,0,0,0,[[-.727,.07,.094],[-.644,.074,.095]]);
  box(.093*s,1.72,.106,.113,.326,.044,pine,clothes).rotation.z=-s*.491;
  box(.126*s,1.795,.133,.146,.08,.026,wool,clothes).rotation.z=-s*.4;
- const flap=group(.151*s,1.062,.102,clothes);flap.rotation.y=s*.296;
+ const flap=group(.151*s,1.062,.102,flaps);flap.rotation.y=s*.296;
  box(0,0,.014,.149,.047,.023,wool,flap).rotation.z=s*.155;
- const lining=pad(turned,linen,.156*s,.998,.136,.145,.149,.041,.16);lining.rotation.z=s*.22;
+ const lining=group(.153*s,1.025,.135,turned);lining.rotation.z=s*.126;
+ pad(lining,hem,0,-.032,0,.164,.132,.054,.12);
+ oval(0,.031,.019,.086,.022,.043,black,lining);
+ pad(lining,linen,0,.012,.049,.168,.031,.033,.1);
+ box(0,.105,-.002,.155,.051,.018,wool,lining).rotation.x=.34;
+ rod(0,.11,.011,.009,.008,brass,'z',lining);
  for(let i=0;i<5;i++)rod(.068*s,1.518-.119*i,.142,.014,.012,brass,'z',clothes);
- const boot=group(.103*s,.008,.13,rack);boot.rotation.y=s*.19-.063;
+ const boot=group(.103*s,.008,s===1?.305:.211,rack);boot.rotation.y=s*.19-.063;
  shadow(0,.003,.088,.43,.684,boot,true);
  oval(0,.024,.096,.082,.022,.191,black,boot);
  oval(0,.074,.115,.076,.062,.168,hide,boot);
@@ -217,16 +222,92 @@ for(const x of [.318,.389])box(x,1.454,.137,.054,1.112,.016,leather,rack).rotati
 box(.334,.951,.157,.078,.093,.024,brass,rack);
 box(.334,.951,.173,.056,.072,.013,leather,rack);
 rod(.334,.955,.185,.005,.07,gold,'y',rack);
-batch(rack);batch(turned);
+batch(rack);batch(flaps);batch(turned);
+// 物品与容器分批绘制，准星与实物共用局部坐标，钥匙也跟随士兵呼吸。
+const lootTargets=[];
+function loot(id,parent,x,y,z,w,h,d){
+ batch(parent);
+ const eye=new T.Vector3();
+ lootTargets.push([id,'',x,y,z,w,h,d,parent,()=>parent.visible&&
+   (id!=='key'||parent.worldToLocal(eye.copy(kit.viewer.position)).z>0)]);
+}
+const glint=(color,metalness=.3)=>mat(color,.41,metalness,{emissive:color,emissiveIntensity:.14});
+const gilt=glint(0xfabd5e,.64),ivory=glint(0xe1cf98,0),walnut=glint(0x93512b,.05);
+// 左袋露出旧笔记本，干花夹在纸页间。
+const memo=group(-.227,1.107,.342,coat);memo.rotation.set(-.18,-.1,-.088);
+box(0,0,0,.116,.151,.018,ivory,memo);
+box(-.056,0,.002,.015,.158,.026,leather,memo);
+const cover=canvas(288,384,(g,w,h)=>{
+ g.fillStyle='#743728';g.fillRect(0,0,w,h);
+ for(let i=0;i<5200;i++){
+   g.fillStyle=i%2?'#29181643':'#ffbd7142';g.fillRect(rnd()*w,rnd()*h,1+rnd()*3,2);
+ }
+ g.strokeStyle='#e4b268';g.lineWidth=3;g.strokeRect(22,15,w-36,h-30);
+ g.lineWidth=1;g.strokeRect(28,21,w-48,h-42);
+ g.fillStyle='#f2d398';g.textAlign='center';g.font='bold 39px Georgia,serif';g.fillText('NOTIZEN',147,114);
+ g.fillRect(101,133,92,3);g.font='22px Georgia,serif';g.fillText('F.  KLATT',147,175);
+});
+box(0,0,.012,.121,.158,.006,mat(0xffffff,.86,0,{map:cover}),memo);
+for(const y of [-.059,.058])box(-.055,y,.002,.015,.005,.029,brass,memo);
+span(memo,pine,[.012,.073,0],[.028,.101,0],.002);
+for(let i=0;i<6;i++){
+ const a=i*pi/3;
+ oval(.028+.008*Math.sin(a),.101+.008*Math.cos(a),0,.004,.009,.003,ivory,memo).rotation.z=-a;
+}
+oval(.028,.101,.004,.005,.005,.004,walnut,memo);
+loot('memo',memo,0,.018,0,.147,.165,.055);
+// 右袋的铅笔有削面、露出的黑芯与磨损的漆。
+const pencil=group(.078,1.099,.344,coat);pencil.rotation.set(-.22,.12,-.38);
+mesh(new T.CylinderGeometry(.0105,.0105,.107,6),glint(0xf2b53d,.03),0,0,0,pencil);
+mesh(new T.CylinderGeometry(.003,.0105,.022,6),ivory,0,.064,0,pencil);
+mesh(new T.ConeGeometry(.003,.01,9),black,0,.08,0,pencil);
+for(const y of [-.036,-.029])rod(0,y,0,.0109,.004,leather,'y',pencil);
+for(let i=0;i<3;i++)oval(-.003+i*.003,-.017+i*.002,.009,.001,.002,.001,walnut,pencil);
+loot('pencil',pencil,0,.015,0,.078,.15,.06);
+// 旧布翻到右靴外沿。刀尖仍在靴筒里，露出双铆钉木柄、护手和刀槽。
+pad(turned,hem,.203,.419,.219,.123,.126,.065,.14).rotation.z=-.19;
+const knife=group(.132,.572,.371,coat);knife.rotation.set(.17,.06,-.23);
+const steel=glint(0xe1e4df,.55);
+box(0,.063,0,.04,.13,.026,black,knife);
+box(0,.064,.013,.035,.121,.01,walnut,knife);
+for(const y of [.019,.106])bolt(0,y,.019,knife,gilt,.005);
+box(0,.13,0,.046,.014,.032,brass,knife);
+box(0,.12,0,.044,.005,.033,gilt,knife);
+box(0,0,0,.108,.016,.03,gilt,knife);
+for(const s of [-1,1])bolt(s*.04,0,.016,knife,iron,.004);
+box(0,-.106,0,.048,.211,.008,steel,knife);
+box(-.006,-.106,.004,.008,.17,.002,iron,knife);
+box(.021,-.106,.004,.006,.21,.003,ivory,knife);
+loot('knife',knife,0,.011,0,.112,.265,.066);
+// 贴身内袋。细麻绳系在黄铜钥匙的圆柄上，沾血时保留可辨认的齿形。
+oval(.1,.376,.184,.058,.008,.011,black,pocket).rotation.z=.13;
+const key=group(.105,.329,.199,chest);key.rotation.set(-.07,.366,-.33);
+ring(0,.038,0,.022,.005,gilt,key);
+rod(0,-.016,0,.005,.074,gilt,'y',key);
+for(const y of [.01,.004,-.029])rod(0,y,0,.008,.004,gilt,'y',key);
+for(const [y,w] of [[-.039,.013],[-.051,.019]])box(w/2,y,0,w,.008,.009,gilt,key);
+for(let i=-2;i<=2;i++)rod(i*.003,.059,0,.002,.014,ivory,'z',key);
+shadow(.008,0,-.011,.092,.145,key);
+loot('key',key,0,.003,0,.105,.147,.057);
+const stained=group(0,0,0,key);
+span(stained,stain,[-.007,.057,.006],[.003,.061,.006],.0035);
+for(const y of [-.018,-.011,-.007])oval(0,y,.003,.005,.006,.004,stain,stained);
 function update(t,reduced,state){
  const cycle=reduced||state.dead?0:Math.sin(t*1.56);
  chest.scale.y=1+.009*cycle;
  chest.rotation.x=state.dead?.211:-.057+.007*cycle;
  neck.rotation.set(state.dead?.753:.404+.027*cycle,.24,state.dead?-.51:-.139,'YXZ');
  wound.visible=pool.visible=!!state.dead;
- pocket.visible=!!state.keyTaken;
- turned.visible=!!state.coatEmpty;
+ pocket.visible=!!(state.pocketOpen||state.keyTaken);
+ key.visible=!!state.pocketOpen&&!state.keyTaken&&!state.taken?.has('key');
+ stained.visible=!!state.dead;
+ turned.visible=!!(state.coatOpen||state.coatEmpty);
+ flaps.visible=!turned.visible;
+ const searched=!!state.coatOpen&&!state.coatEmpty;
+ memo.visible=searched&&!state.taken?.has('memo');
+ pencil.visible=searched&&!state.taken?.has('pencil');
+ knife.visible=searched&&!state.taken?.has('knife');
 }
 update(0,true,{});
-return {guard,coat,update};
+return {guard,coat,lootTargets,update};
 };

@@ -41,7 +41,7 @@ function batch(root){
    root.add(inst);
  }
 }
-const kit={T,group,box,plane,rod,oval,mesh,mat,basic,canvas,rnd,batch};
+const kit={T,group,box,plane,rod,oval,mesh,mat,basic,canvas,rnd,batch,viewer:camera};
 const targets=service?[
  ['return','返回广场',0,1.36,6.03,2.47,2.8,.22],
  ['refuse','清洁垃圾堆',-2.32,.52,1.15,1.48,1.07,1.81],
@@ -50,10 +50,10 @@ const targets=service?[
 ]:[
  ['train','火车门 · 返回火车',-6.92,1.83,1.55,1.02,2.95,1.48],
  ['train','火车门 · 返回火车',-6.86,.54,1.55,1.23,1.06,1.42],
- ['hook','列车旁的挂钩',-7.21,1.51,-.88,.54,.72,.48],
+ ['hook','列车旁的挂钩',-7.21,1.759,-.88,.62,.245,.38],
  ['debris','废弃物品堆',-6.85,.372,-2.55,1.28,.77,1.3],
  ['bike','损坏的军用摩托车',-1.94,.582,-3.45,2.22,1.19,1.04],
- ['crate','器材箱',1.24,.58,-3.54,1.35,1.21,1.01],
+ ['crate','器材箱',1.24,.32,-3.54,1.22,.638,.834],
  ['passage','前进',5.76,1.37,-3.10,2.43,2.78,.26]
 ];
 function solid(x,z){
@@ -247,6 +247,8 @@ function arrival(){
 
 if(!service)arrival();
 const props=service?buildServicePassage(kit,scene,s):buildYardProps(kit,scene,s);
+targets.push(...props.lootTargets);
+if(props.lid)targets.push(['crateLid','合上 · 器材箱',0,.029,.389,1.15,.074,.778,props.lid]);
 const held=buildLampView(kit,camera,s);
 const skyLight=new T.HemisphereLight(0xb6d4ff,0x9faac3,service?.125:.012);scene.add(skyLight);
 place(new T.DirectionalLight(0x95bfff,service?.18:.026),-4,9,-9);

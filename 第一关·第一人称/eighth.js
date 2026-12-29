@@ -38,7 +38,7 @@ function setSpeed(speed){
 }
 function reset(){
  sound.clearSearch();
- Object.assign(s,{open:false,hidden:false,searching:false,phase:0,heard:false,safe:false,caught:'',
+ Object.assign(s,{drawerOpen:-1,open:false,hidden:false,searching:false,phase:0,heard:false,safe:false,caught:'',
    departing:false,departureTime:0,remaining:0,steady:false,warned:false,prepared:false,braking:false,
    phaseTime:0,phaseLength:0,insideTime:0,approach:0,doorOpen:false,paused:false,order:-1,unlockTime:0});
  radio.hidden=true;$('#veil').style.opacity=0;
@@ -80,7 +80,7 @@ function solid(x,z){
  return (Math.abs(x+2.78)<1.24&&z<.82)||(Math.abs(x+2.64)<1.24&&z>2.27)||
    (z>2.31&&(Math.abs(x-3.75)<.57||Math.abs(x+.7)<.57))||
    (Math.abs(x-2.3)<.941&&z<(s.open?1.87:1.3))||
-   (Math.abs(x-3.84)<.74&&z<1.19);
+   (Math.abs(x-3.84)<.74&&z<1.30);
 }
 function focusState(){
  if(!s.open)return 'locked';
@@ -90,7 +90,6 @@ function focusState(){
 function inspect(id){
  if(sleeper.inspectEight(id))return;
  switch(id){
- case 'cabinet':break;
  case 'number':speak('黄铜牌上刻着「№ 8」。第三等车厢。');break;
  case 'nightWindow':speak(!s.speed?'车停了。只有雪花还在落。':s.braking?'树影移得越来越慢了。':'我看见一排排树影从雪幕里掠过。');break;
  case 'speaker':speak(s.searching?'我听见喇叭里只剩下沙沙声。':'我看见一只老式喇叭。格栅上积着灰。');break;

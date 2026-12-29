@@ -5,7 +5,13 @@ const {T,group,box,rod,oval,plane,mesh,mat,basic,canvas,rnd,batch}=kit;
 const pi=Math.PI,hp=pi/2,both=[-1,1],up=new T.Vector3(0,1,0);
 const removable=new Map(),rings=new Map();
 function item(id,p){
- const o=group(0,0,0,p);removable.set(id,o);return o;
+ const o=group(0,0,0,p);o.name=id;removable.set(id,o);return o;
+}
+// 命中体跟着可取部件，不跟着整辆车或整堆杂物。角度也在零件自己的坐标系内判断。
+const lootTargets=[],eye=new T.Vector3();
+function pickup(node,x,y,z,w,h,d,exposed){
+ lootTargets.push([node.name,'',x,y,z,w,h,d,node,()=>
+   !s.taken.has(node.name)&&node.visible&&(!exposed||exposed(node.worldToLocal(eye.copy(kit.viewer.position))))]);
 }
 function line(p,m,r,start,end){
  const a=new T.Vector3(...start),b=new T.Vector3(...end),c=a.clone().lerp(b,.5);
@@ -107,6 +113,7 @@ oval(0,.032,0,.018,.041,.017,glow,wick);
 oval(0,.021,0,.012,.026,.012,basic(0xfff4bd),wick);
 const aura=new T.Sprite(new T.SpriteMaterial({map:blur,color:0xff9a36,opacity:.77,depthWrite:false,blending:T.AdditiveBlending}));
 aura.scale.set(.8,.93,1);wick.add(aura);aura.position.y=.038;
+pickup(lamp,0,.011,0,.266,.436,.22);
 
 // 破灯的油壶、钝口空罐和散落木板。
 const pile=group(-6.85,0,-2.55,scene);
@@ -139,12 +146,21 @@ for(let i=0;i<23;i++){
 }
 batch(pile);
 const fuel=item('discarded_kerosene_lamp',pile);
-const bottle=mat(0x907245,.18,.18);
+const bottle=mat(0xb59a57,.18,.08,{transparent:true,opacity:.58,depthWrite:false});
 turned(fuel,bottle,[[0,0],[.05,0],[.057,.018],[.057,.173],[.022,.205],[.022,.253],[0,.253]]);
+hoop(fuel,brass,0,.011,0,.054,.004,'y');
 rod(0,.263,0,.019,.032,belt,'y',fuel);
 rod(0,.228,0,.025,.012,brass,'y',fuel);
-rod(0,.104,0,.058,.048,paper,'y',fuel);
+const wrapper=canvas(512,96,(c,w,h)=>{
+ c.fillStyle='#e1cb99';c.fillRect(0,0,w,h);
+ c.fillStyle='#70412a';c.fillRect(0,6,w,4);c.fillRect(0,h-10,w,4);
+ c.fillStyle='#422c19';c.textAlign='center';c.font='bold 23px Georgia';
+ for(const x of [w/4,w*.75])c.fillText('PETROLEUM',x,56,148);
+ grunge(c,w,h,9);
+});
+mesh(new T.CylinderGeometry(.058,.058,.068,28,1,true),mat(0xffffff,.85,0,{map:wrapper,emissiveMap:wrapper,emissive:0x493414}),0,.104,0,fuel).rotation.y=-hp;
 fuel.position.set(-.03,.015,.449);
+pickup(fuel,0,.135,0,.151,.282,.145);
 
 // 老式轴传动摩托。转向总成在撞击后偏离车架，轮毂、前叉、头灯绕同一轴转动。
 const bike=group(-1.9,0,-3.45,scene);
@@ -296,7 +312,7 @@ for(const side of both){
 }
 for(let i=0;i<6;i++)oval(-.943+rnd()*.31,.497,.142*rnd()-.06,.047,.01,.051,snow,chassis);
 // 灯壳背面与三枚空螺孔始终在车上。凹面只有拾取之前才会显示。
-const lampCase=group(.161,.517,.012,fork);lampCase.rotation.y=-.451;lampCase.rotation.z=-.174;
+const lampCase=group(.161,.517,.012,fork);lampCase.rotation.y=-.615;lampCase.rotation.z=.195;
 const shell=group(0,0,0,lampCase);shell.rotation.z=-hp;
 turned(shell,paint,[[0,-.163],[.078,-.128],[.121,-.066],[.124,.032],[.11,.044],[.103,.017],[.084,-.039],[.033,-.071],[0,-.077]]);
 hoop(shell,steel,0,.04,0,.119,.007,'y');
@@ -312,6 +328,11 @@ const silver=mat(0xe8e2d4,.208,.34,{side:T.DoubleSide});
 turned(bowl,silver,[[.021,.011],[.049,.017],[.079,.029],[.104,.045],[.11,.049]]);
 hoop(bowl,alloy,0,.047,0,.108,.0035,'y');
 hoop(bowl,brass,0,.016,0,.025,.006,'y');
+for(let j=0;j<3;j++){
+ const a=j*2*pi/3;
+ rod(.1*Math.sin(a),.046,.1*Math.cos(a),.006,.006,oil,'y',bowl);
+}
+pickup(bowl,0,.039,0,.236,.065,.236,e=>e.y>.049);
 const jacket=item('motorcycle_uniform',chassis);
 jacket.position.set(-.319,.52,.052);jacket.rotation.z=-.147;
 oval(0,.061,0,.208,.086,.168,hide,jacket);
@@ -330,8 +351,9 @@ for(const side of both){
 }
 for(let i=0;i<4;i++)rod(.001,.026-i*.035,.253,.008,.012,brass,'z',jacket);
 batch(jacket);
+pickup(jacket,0,-.066,.159,.421,.451,.358,e=>e.z>-.044);
 
-// 木箱由独立木板与钉条围成。箱盖抬起时，导轨与箱上的相机一起转动。
+// 木箱里有分格衬垫。侧放的折叠相机露出上方的导轨，右侧浅格压着清单。
 const crate=group(1.24,0,-3.54,scene);
 crate.rotation.y=-.112;
 shade(1.24,-3.54,1.99,1.48);
@@ -368,11 +390,18 @@ for(const side of both){
  rod(.431*side,.522,.459,.016,.026,steel,'z',crate);
 }
 plaque(crate,-.242,.456,.391,.308,.084,'GERÄT  04');
-box(0,.495,0,1.016,.052,.667,hide,crate);
-box(-.273,.552,.031,.392,.058,.545,belt,crate);
+box(0,.134,0,1.016,.036,.667,hide,crate);
+box(-.26,.159,0,.478,.022,.588,belt,crate);
+box(.012,.345,0,.028,.456,.665,boards[2],crate);
+box(.263,.323,0,.469,.34,.652,boards[2],crate);
+box(.263,.51,0,.461,.034,.644,hide,crate);
+for(const side of both){
+ box(-.249,.252,side*.302,.484,.188,.051,belt,crate);
+ box(.263,.543,side*.268,.435,.03,.036,belt,crate);
+}
 batch(crate);
 const list=item('equipment_procurement_list',crate);
-list.position.set(.258,.607,.335);list.rotation.set(-.231,.176,-.079);
+list.position.set(.258,.53,.025);list.rotation.y=.138;
 for(let i=0;i<3;i++)box(0,i*.005,0,.292,.004,.344,paper,list).rotation.y=i*.036;
 const seal=canvas(256,320,(c,w,h)=>{
  c.fillStyle='#dbcca8';c.fillRect(0,0,w,h);
@@ -396,7 +425,8 @@ for(const side of both){
  rod(.312*side,0,-.013,.023,.193,iron,'x',lid);
 }
 for(let i=0;i<13;i++)oval(.467-.948*rnd(),.064,.015+rnd()*.119,.057,.008,.049,snow,lid);
-const camera=group(-.121,.055,.368,lid);camera.rotation.y=-.381;
+batch(lid);
+const camera=group(-.477,.389,-.008,crate);camera.rotation.z=-hp;
 box(0,.034,.038,.435,.064,.445,oil,camera);
 box(0,.202,-.153,.428,.405,.096,rubber,camera);
 box(0,.204,-.204,.363,.351,.02,iron,camera);
@@ -422,24 +452,41 @@ hoop(camera,alloy,0,.218,.273,.059,.004);
 for(let j=0;j<6;j++)line(camera,steel,.0016,[-.019,.217,.276],[.056*Math.cos(j),.218+.056*Math.sin(j),.277]);
 line(camera,steel,.009,[.171,.088,.169],[.181,.308,-.075]);
 box(.167,.087,.026,.021,.014,.394,brass,camera);
-batch(lid);
+batch(camera);
 const rail=item('brass_focus_rail',camera);
 box(-.17,.086,.028,.036,.024,.397,brass,rail);
-for(let i=0;i<16;i++)box(-.182,.099,-.131+i*.021,.01,.002,.002,oil,rail);
+const brightBrass=mat(0xeac16c,.37,.29);
+box(-.191,.088,.028,.008,.035,.398,brightBrass,rail);
+for(let i=0;i<32;i++)box(-.196,.094,-.131+i*.01,.002,i%5?.012:.023,.002,oil,rail);
 box(-.168,.106,.158,.057,.036,.079,brass,rail);
 rod(-.209,.129,.161,.024,.035,steel,'x',rail);
 line(rail,brass,.012,[-.17,.131,.159],[-.19,.299,-.079]);
 batch(rail);
+// 瞄准线必须穿过箱口，不能从箱盖背后或隔着箱壁拿取。
+const localEye=new T.Vector3();
+function inside(x,y,z){
+ return ()=>{
+   if(!s.crateOpen||lid.rotation.x>-.99)return false;
+   const e=crate.worldToLocal(localEye.copy(kit.viewer.position));
+   if(e.y<=.64||e.z<-.385)return false;
+   const f=(.64-y)/(e.y-y);
+   return Math.abs(x+(e.x-x)*f)<.51&&Math.abs(z+(e.z-z)*f)<.336;
+ };
+}
+pickup(rail,-.183,.104,.03,.089,.121,.416,inside(-.373,.572,.022));
+pickup(list,0,.009,0,.305,.034,.357,inside(.258,.539,.025));
 function update(t,dt,reduced){
  for(const [id,node] of removable)node.visible=!s.taken.has(id);
  const wind=reduced?0:Math.sin(15*t)*.076+Math.sin(24.3*t)*.08+Math.sin(6.6*t)*.115;
  wick.scale.y=1+wind;wick.rotation.z=wind*.25;
  aura.material.opacity=.68+wind*.68;
- const target=!rail.visible&&!list.visible?-.51:-.134;
- lid.rotation.x+=(target-lid.rotation.x)*(reduced?1:1-Math.exp(-dt*5));
+ const target=s.crateOpen?-1.824:0;
+ lid.rotation.x+=(target-lid.rotation.x)*(reduced?1:1-Math.exp(-dt*7));
+ if(Math.abs(lid.rotation.x-target)<.001)lid.rotation.x=target;
+ if(!lid.rotation.x)rail.visible=list.visible=false;
 }
 update(0,0,true);
-return {update};
+return {update,lid,lootTargets};
 };
 
 // 手提灯以镜头为坐标系。灯焰、镜片与滑座独立于静止灯身，摆动时也保持同一光轴。

@@ -243,7 +243,7 @@ const manifest=canvas(288,408,(g,w,h)=>{
  g.translate(193,316);g.rotate(-.3);g.font='bold 17px Georgia';g.strokeStyle=g.fillStyle='#9e291a';g.lineWidth=3;
  g.strokeRect(-53,-18,106,33);g.fillText('GEHEIM',-35,6);noise(g,w,h,35);
 });
-const slip=group(-1.862,.041,1.216,paper);slip.rotation.set(-half+.096,0,.63);
+const slip=group(-1.802,.041,1.159,paper);slip.rotation.set(-half+.096,0,.63);
 box(0,0,0,.198,.287,.009,paperMat,slip);
 plane(0,0,.006,.198,.286,mat(0xffffff,.93,0,{map:manifest}),slip);
 
@@ -392,10 +392,17 @@ for(let i=0;i<8;i++){
  oval(3.122,.372+rnd()*.305,-1.059+rnd()*.18,.016,r,r*.61,blood,yard);
 }
 batch(yard);batch(jacket);batch(paper);
+// 纸随折角旋转；衣服跟随靠墙那一人的胸肩，另一人和留下的衬衣都不参与拾取。
+const lootTargets=[
+ ['procurement_list','',0,0,.003,.218,.303,.032,slip,
+   ()=>paper.visible&&!s.taken.has('procurement_list')&&kit.viewer.position.x>-2.32],
+ ['cleaning_uniform','',0,.282,.095,.478,.568,.204,coat,
+   ()=>jacket.visible&&!s.taken.has('cleaning_uniform')&&kit.viewer.position.x<2.78]
+];
 function update(){
  paper.visible=!s.taken.has('procurement_list');
  jacket.visible=!s.taken.has('cleaning_uniform');
 }
 update();
-return {update};
+return {update,lootTargets};
 };

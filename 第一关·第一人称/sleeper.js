@@ -1,7 +1,7 @@
 // 第九节起共享背包。车外沿用同一组物品、已读标记和武器格。
 window.createSleeper=function(api){
 'use strict';
-const {$,sound,head,showPanel,closePanel,speak,toast,plateHTML,openLock,discovery,knowledge,seconds,isTouch,resumeMouse}=api;
+const {$,sound,head,showPanel,closePanel,speak,toast,plateHTML,openLock,discovery,knowledge,seconds,isTouch,resumeMouse,study}=api;
 const atlas='../scenes/ui-essentials.webp?v=11d174fd8e93cfb5';
 const optics='../scenes/ui-optics.webp?v=ab03cf1d3dcae8e7';
 const capture='../scenes/capture-buzzer.webp?v=f8c8d6127ef2831f';
@@ -22,7 +22,7 @@ function measure(pos,cm){
 const state={};
 const fresh=new Set(),bag=new Set();
 const isWeapon=id=>id==='knife'||field?.lamp(id);
-const sites=['knife','pencil','memo'];
+const coatItems=['knife','pencil','memo'];
 const drawers=[['reading_glasses','myopia_glasses'],['military_transfer_file']];
 const parts={reading_glasses:['convex_lens','reading_frame'],myopia_glasses:['concave_lens','myopia_frame']};
 const opticsItems={
@@ -36,7 +36,7 @@ const opticsItems={
 let clockTimer,eight=null,field=null,bagPage=0,circuitPage=0;
 function reset(){
  eight=null;bagPage=circuitPage=0;
- Object.assign(state,{dead:false,keyTaken:false,stained:false,coatEmpty:false,buzzerOpen:false,circuitOpen:false,
+ Object.assign(state,{dead:false,coatOpen:false,pocketOpen:false,taken:new Set(),keyTaken:false,stained:false,coatEmpty:false,buzzerOpen:false,circuitOpen:false,
    alarm:false,position:'',resistance:0,length:0,plate:false,read:false,departure:null,
    slots:Array(4).fill(''),weapon:''});
  fresh.clear();bag.clear();bag.add('watch');
@@ -47,6 +47,7 @@ function updateMarker(){$('#bag i').hidden=!fresh.size}
 function hasKnife(){return bag.has('knife')}
 function bindEight(scene){
  eight=scene;
+ eight.state.drawerTaken=state.taken;
  syncDrawers();
  // 进第八节才请求光学物品图。资源不可用时仍显示相应图标。
  if(document.documentElement.classList.contains('has-optics'))return;
@@ -102,7 +103,7 @@ const use=(id,fn)=>{$('#'+id).onclick=fn};
 const itemType=id=>id==='knife'?'近战武器':id.endsWith('_uniform')?'服装':id==='memo'||id==='military_transfer_file'||id.endsWith('_list')?'文件类':'工具类';
 function bindField(create){
  field=create({$,sound,head,showPanel,closePanel,speak,toast,bag,fresh,inventory,detail,icon,item,itemType,updateMarker,knowledge,
-   button,row,use,back,discovery,binding,bindKeys,bindLamp,disarm(){state.weapon=''}});
+   button,row,use,back,discovery,binding,bindKeys,bindLamp,study,disarm(){state.weapon=''}});
  return field;
 }
 function slot(id,number){
@@ -114,25 +115,27 @@ function slot(id,number){
  return button('item-'+id,key+icon(id)+'<span class="slot-name">'+label+'</span>'+badge,
    'slot'+(number?' weapon-slot':'')+(active?' drawn':''));
 }
-function taken(id){return bag.has(id)||(id==='pencil'&&bag.has('graphite'))}
-// 拆下镜片后原物会从背包消失。抽屉只看这副眼镜是否曾被取走。
-function inDrawer(id){return !bag.has(id)&&!parts[id]?.some(part=>bag.has(part))&&!field?.installed(id)}
+// 记录实物从哪里被取走，分解、安装镜片或折返车厢都不会补回原件。
 function syncDrawers(){
- drawers.forEach((ids,i)=>{eight.state.drawers[i]=!ids.some(inDrawer)});
+ drawers.forEach((ids,i)=>{eight.state.drawers[i]=ids.every(id=>state.taken.has(id))});
 }
-function loot(site){
- if(site==='coat')return sites.find(id=>!taken(id));
- if(site==='guard'&&!state.keyTaken)return 'key';
- if(site==='cabinet')return drawers.flat().find(inDrawer);
+function exposed(id){
+ if(state.taken.has(id))return false;
+ if(eight?.active())return !!drawers[eight.state.drawerOpen]?.includes(id);
+ return id==='key'?state.pocketOpen:state.coatOpen&&coatItems.includes(id);
 }
-function pickupLabel(site){
- const id=loot(site);
- if(id)return '拾取 · '+item(id)[0];
- if(site==='wardrobe'&&!eight?.state.open)return '军衣柜 · 柜锁';
+function pickupLabel(id){
+ if(exposed(id))return '拾取 · '+item(id)[0];
+ if(id==='wardrobe'&&!eight?.state.open)return '军衣柜 · 柜锁';
+ if(id==='drawer0'||id==='drawer1'){
+   const i=Number(id.slice(-1));
+   return (eight.state.drawerOpen===i?'推回':'拉开')+' · '+(i?'下层抽屉':'上层抽屉');
+ }
+ if(id==='guard'&&!state.pocketOpen)return '查看 · 军衣内袋';
+ if(id==='coat'&&!state.coatOpen)return '翻看 · 脱下的物品';
 }
-function pickup(site){
- const id=loot(site);
- if(!id){speak(site==='guard'?'军衣内袋已经空了。':site==='coat'?'我摸了摸两只口袋和靴筒。都空了。':'两层抽屉都空了。');return}
+function pickup(id){
+ if(!exposed(id))return;
  const index=state.slots.indexOf('');
  if(id==='knife'){
    if(index<0){toast('武器栏已满');return}
@@ -140,8 +143,9 @@ function pickup(site){
  }
  if(id==='key'){state.keyTaken=true;state.stained=state.dead}
  bag.add(id);fresh.add(id);updateMarker();
- state.coatEmpty=sites.every(taken);
- if(site==='cabinet')syncDrawers();
+ state.taken.add(id);
+ state.coatEmpty=coatItems.every(key=>state.taken.has(key));
+ if(eight?.active())syncDrawers();
  const name=item(id)[0];
  sound.cue(id==='knife'||id==='key'?'metal':'paper');
  toast('获得了「'+name+'」'+(id==='knife'&&!isTouch?' · 按 '+(index+1)+' 装备':''));
@@ -151,8 +155,19 @@ function inspectEight(id){
  if(id==='wardrobe'&&!eight.state.open){
    sound.cue('lock');inventory('lock',bag.has('key')?'key':'');return true;
  }
- if(id!=='cabinet')return false;
- pickup(id);return true;
+ if(exposed(id)){pickup(id);return true}
+ if(id==='cabinet'){
+   study('cabinet');
+   speak(eight.state.drawers.every(Boolean)?'两层抽屉都空了。':'',2200);
+   return true;
+ }
+ if(id!=='drawer0'&&id!=='drawer1')return false;
+ const i=Number(id.slice(-1)),closing=eight.state.drawerOpen===i;
+ eight.state.drawerOpen=closing?-1:i;
+ sound.cue(closing?'lock':'open');
+ study(closing?'cabinet':id);
+ speak(!closing&&eight.state.drawers[i]?'这层抽屉已经空了。':'',2400);
+ return true;
 }
 function bindLamp(id){
  const old=state.slots.findIndex(key=>field.lamp(key));
@@ -441,12 +456,20 @@ function useWeapon(id){
  if(id)speak('我试了一下。没什么用。');
 }
 function inspect(id){
+ if(exposed(id)){pickup(id);return}
  switch(id){
  case 'number':speak('黄铜牌上刻着「№ 9」。');break;
  case 'rear':sound.cue('lock');speak('我试着推了一下。来时的门已经锁死了。');break;
  case 'nightWindow':speak(eight?.state.safe?'雪还在下。窗外的灯已经不动了，列车停了。':'雪还在下。山影一座接一座地往后退。');break;
  case 'bed':speak(state.dead?'毛毯上洇开了一片暗红。':'床单皱成一团。我能听见他睡梦里的呼吸声。');break;
- case 'coat':case 'guard':pickup(id);break;
+ case 'coat':
+   state.coatOpen=true;sound.cue('paper');study('coat');
+   speak(state.coatEmpty?'我摸了摸口袋和靴筒。都空了。':'',2800);
+   break;
+ case 'guard':
+   state.pocketOpen=true;sound.cue('paper');study(state.dead?'fallen':'guard');
+   speak(state.keyTaken?'军衣内袋已经空了。':'',2600);
+   break;
  case 'buzzer':
    if(!state.buzzerOpen)speak('蜂鸣器下方的盖板被四颗黄铜螺丝锁住了。槽口很窄，我的指甲伸不进去。');
    else nameplate();

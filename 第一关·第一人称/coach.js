@@ -585,7 +585,7 @@ function held(on){
 // 可动道具独立于静态实例批次，重试时复用同一个车厢。
 let guard,board,lockers,patrol,siding;
 if(sleeper){
- const kit={T,group,box,rod,oval,mesh,plane,canvas,mat,basic,shadow,ring,bolt,plate,iron,gold,brass,wood,trim,leather,black,cloth:felt,rnd,batch};
+ const kit={T,group,box,rod,oval,mesh,plane,canvas,mat,basic,shadow,ring,bolt,plate,iron,gold,brass,wood,trim,leather,black,cloth:felt,rnd,batch,viewer:camera};
  if(eight){
   lockers=buildLockerProps(kit,scene);
   patrol=buildSearchPatrol(kit,scene);
@@ -639,7 +639,7 @@ if(eight){
  }
  return {update,door:pivot,blocksExit,targets:[
  ['wardrobe','军衣柜',2.30,1.19,.60,1.57,2.37,1.04],
- ['cabinet','生活用品柜',3.84,.552,.42,1.17,1.11,.775],
+ ['cabinet','生活用品柜',3.84,.552,.356,1.14,1.11,.65],
  ['speaker','广播喇叭',2.83,1.94,2.92,.48,.46,.27],
  ['beacon','警报灯',2.30,2.025,2.81,.37,.5,.32],
  ['nightWindow','车窗',0,1.67,.014,2*opening,1.58,.042],
@@ -648,10 +648,14 @@ if(eight){
  ['number','车厢序号',5.247,2.396,1.53,.116,.26,.73],
  ['door','车厢门',-.545,1.14,.06,1.12,2.25,.25,pivot],
  ...lockers.leaves.map(({hinge,s})=>['wardrobe','军衣柜',-s*.342,1.142,.025,.69,2,.13,hinge]),
- ...lockers.drawers.map(drawer=>['cabinet','生活用品柜',0,0,.714,.96,.37,.16,drawer])
+ ...lockers.drawers.map((drawer,i)=>['drawer'+i,'',0,0,.735,.956,.368,.124,drawer]),
+ // 内衬挡住看向下一层的射线，不能隔着打开的抽屉操作下面的把手。
+ ...lockers.drawers.map(drawer=>['','',0,-.063,.411,.88,.063,.46,drawer]),
+ ...lockers.lootTargets
  ]};
 }
 if(sleeper)return {update,door:pivot,targets:[
+ ...guard.lootTargets,
  ['guard','看守的士兵',-1.91,1.013,.527,1.043,1.492,.951],
  ['bed','床铺',-3.106,.46,.52,1.36,.81,.942],
  ['coat','脱下的物品',2.09,1.102,.258,1.084,2.204,.477],

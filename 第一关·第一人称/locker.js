@@ -1,7 +1,7 @@
 /* 第八节车厢。柜门、抽屉与警报灯均由关卡状态驱动，重试时不再创建材质。 */
 window.buildLockerProps=function(kit,scene){
 'use strict';
-const {T,group,box,rod,oval,mesh,plane,canvas,mat,basic,shadow,bolt,iron,brass,gold,wood,trim,leather,black,rnd,batch}=kit;
+const {T,viewer,group,box,rod,oval,mesh,plane,canvas,mat,basic,shadow,bolt,iron,brass,gold,wood,trim,leather,black,rnd,batch}=kit;
 const pi=Math.PI,half=pi/2,signs=[-1,1],v=(...a)=>new T.Vector3(...a);
 const room=group(0,0,0,scene),cab=group(2.30,0,0,room),chest=group(3.84,0,0,room);
 room.name='军衣柜、生活用品柜与警戒灯';
@@ -213,10 +213,11 @@ for(const s of signs){
  }
 }
 batch(folds);
-// 浅抽屉独立滑出，取空后仍可检查针线和空白勤务表。
+// 抽屉与内衬始终保留。每件实物独立成组，命中框随实物一起滑动、转动和撤下。
 casework(chest,1.14,1.10,.39,.62);
 for(const y of [.155,.563,.973])box(0,y,.378,.967,.027,.581,trim,chest);
-const drawers=[];
+const drawers=[],lootTargets=[],contentsByDrawer=[[],[]],travel=.47;
+const felt=mat(0x45534a,.96,0,{map:weave,bumpMap:weave,bumpScale:.001});
 for(let i=0;i<2;i++){
  const y=.767-i*.406;
  const drawer=group(3.84,y,0,scene);
@@ -224,7 +225,8 @@ for(let i=0;i<2;i++){
  box(0,0,.696,.856,.28,.014,face,drawer);
  molding(drawer,0,0,.702,.891,.302,.018,trim);
  molding(drawer,0,0,.709,.851,.258,.006,wood);
- box(0,-.14,.398,.918,.028,.504,dark,drawer);
+ box(0,-.086,.398,.918,.105,.504,dark,drawer);
+ box(0,-.031,.411,.865,.009,.46,felt,drawer);
  box(0,-.006,.161,.909,.281,.024,wood,drawer);
  for(const s of signs){
    box(s*.446,-.006,.405,.023,.29,.48,wood,drawer);
@@ -236,16 +238,78 @@ for(let i=0;i<2;i++){
  }
  rod(0,-.043,.78,.01,.132,gold,'x',drawer);
  shadow(0,-.046,.707,.43,.18,drawer);
- if(!i){
-   for(let j=0;j<3;j++)box(-.18,-.103+j*.046,.509,.342,.044,.21,paper,drawer).rotation.y=j*.031;
-   for(let j=0;j<2;j++){
-     const x=.158+j*.127;
-     rod(x,-.068,.55,.044,.096,j?leather:collar,'y',drawer);
-     for(const y of [-.115,-.019])rod(x,y,.55,.053,.01,sepia,'y',drawer);
-   }
- }else for(let j=0;j<6;j++)box(.035,-.121+j*.017,.462,.517,.014,.29,j%2?paper:sepia,drawer).rotation.y=j*.032;
  batch(drawer);drawers.push(drawer);
 }
+// 从侧面或远处回头看时，视线须越过木板上沿才算能看见内容。
+const drawerEye=v();
+function contents(i,id,x,z,turn,w,d){
+ const item=group(x,-.026,z,drawers[i]);
+ item.name=id;item.rotation.y=turn;
+ contentsByDrawer[i].push(item);
+ const visible=()=>{
+   if(!item.visible||!item.userData.exposed)return false;
+   const e=drawers[i].worldToLocal(drawerEye.copy(viewer.position));
+   if(e.y<=.184||e.z<.15)return false;
+   return z+(e.z-z)*.193/(e.y+.009)<.644&&Math.abs(x+(e.x-x)*.148/(e.y+.009))<.438;
+ };
+ lootTargets.push([id,'',0,.017,0,w,.051,d,item,visible]);
+ return item;
+}
+// 两副镜架一圆一扁，镜腿收在镜片下。镜片沿半径分别做出凸、凹曲面。
+const nickel=mat(0xd4e6e9,.26,.68,{emissive:0x869fac,emissiveIntensity:.32});
+function spectacles(reading){
+ const p=reading?contents(0,'reading_glasses',-.147,.424,.145,.223,.136)
+                :contents(0,'myopia_glasses',.147,.433,-.2,.223,.131);
+ const metal=reading?polished:nickel,ry=reading?.035:.027;
+ const surface=new T.LatheGeometry(Array.from({length:8},(_,i)=>{
+   const u=i/7;
+   return new T.Vector2(.036*u,.001+.006*(reading?1-u*u:u*u));
+ }),32);
+ const lens=mat(reading?0xffdb96:0x96d8ff,.12,.23,{
+   side:T.DoubleSide,transparent:true,opacity:.59,depthWrite:false,
+   emissive:reading?0xc69457:0x6b9fcd,emissiveIntensity:.44});
+ shadow(0,.001,.005,.31,.147,p,true);
+ for(const s of signs){
+   const x=.044*s;
+   const rim=hoop(p,metal,x,.023,0,.036,reading?.0036:.0025);
+   rim.rotation.x=-half;rim.scale.y=ry/.036;
+   mesh(surface,lens,x,.022,0,p).scale.z=ry/.036;
+   line(p,metal,[s*.008,.023,-.004],[0,.026,-.012],.0025);
+   oval(s*.011,.019,.013,.004,.005,.009,sepia,p);
+   // 折起的镜腿、铰链与回弯的耳钩。
+   const h=s>0?.007:.012;
+   rod(s*.081,.017,0,.004,.02,metal,'y',p);
+   line(p,metal,[s*.081,h,0],[-s*.049,h,s*.017],.0025);
+   line(p,leather,[-s*.049,h,s*.017],[-s*.073,h,-s*.007],.004);
+   const shine=oval(x-.013,.031,-ry*.51,.012,.0007,.0024,basic(0xffefcf),p);
+   shine.rotation.y=.55;
+ }
+ batch(p);
+}
+spectacles(true);spectacles(false);
+const packet=contents(1,'military_transfer_file',0,.405,-.089,.357,.245);
+shadow(.011,.001,.012,.517,.335,packet,true);
+box(0,.009,0,.346,.015,.219,sepia,packet);
+box(-.003,.018,-.019,.328,.007,.228,paper,packet).rotation.y=.035;
+const stamp=canvas(640,400,(g,w,h)=>{
+ g.fillStyle='#cfaa73';g.fillRect(0,0,w,h);
+ for(let i=0;i<7200;i++){
+   g.fillStyle=i%2?'#6f482c2b':'#fff6cc49';g.fillRect(w*rnd(),h*rnd(),1+rnd()*4,1);
+ }
+ g.fillStyle='#f3dfb2';g.fillRect(76,59,488,258);
+ g.strokeStyle=g.fillStyle='#452a1e';g.lineWidth=3;g.strokeRect(85,68,470,240);
+ g.font='bold 36px Georgia,serif';g.fillText('Übergabeprotokoll',116,131);
+ g.font='23px monospace';g.fillText('Sonderzug   /   9 – 10',117,176);
+ g.fillText('Zielort',117,248);
+ g.fillStyle='#231b13';
+ for(let i=0;i<16;i++)g.fillRect(225+rnd()*23,220+rnd()*28,212+rnd()*28,7);
+ g.translate(484,307);g.rotate(-.18);
+ g.strokeStyle=g.fillStyle='#9d251f';g.lineWidth=6;g.strokeRect(-115,-39,230,78);
+ g.lineWidth=2;g.strokeRect(-106,-30,212,60);
+ g.font='bold 41px Georgia,serif';g.fillText('GEHEIM',-89,15);
+});
+plane(0,.022,0,.345,.218,mat(0xfff6e3,.84,0,{map:stamp,emissiveMap:stamp,emissive:0x957658}),packet).rotation.x=-half;
+batch(packet);
 // 墙上挂一盏有护笼的信号灯，旁边为穿孔铜面扬声器。
 const wall=group(2.30,2.03,3.018,room);wall.rotation.y=pi;
 const grill=canvas(256,256,(g,w,h)=>{
@@ -314,8 +378,12 @@ function update(t,dt,reduced,s){
  coat.rotation.z=reduced?0:.014*Math.sin(2.47*t);
  for(let i=0;i<2;i++){
    const pos=drawers[i].position;
-   const slide=s.drawers?.[i] ? .25 : 0;
+   const slide=s.drawerOpen===i?travel:0;
    pos.z+=(slide-pos.z)*blend;
+   for(const item of contentsByDrawer[i]){
+     item.visible=pos.z>.001&&!s.drawerTaken?.has(item.name);
+     item.userData.exposed=s.drawerOpen===i&&pos.z>.4;
+   }
  }
  const active=s.searching&&!s.safe&&!s.caught;
  const pulse=active?(reduced?.61:.09+.91*(.5+.5*Math.cos(t*5.12))**1.4):0;
@@ -324,5 +392,5 @@ function update(t,dt,reduced,s){
  beacon.intensity=2.96*pulse;
 }
 update(0,0,true,{});
-return {update,leaves,drawers};
+return {update,leaves,drawers,lootTargets};
 };
