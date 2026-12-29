@@ -1,13 +1,15 @@
 /* 第八节 · 以柜内两侧的暗木作衬底，中央一直是车内实景。 */
 #game.raid #shade{box-shadow:inset 0 0 15vw #a729166b;background:radial-gradient(ellipse at center,transparent 40%,#22070688)}
 .eighth #aim.key-turn{opacity:0}
-#game.concealed :is(header,#aim,#look,#joy,#hint,#message,#equipped,#useWeapon),
-body:has(#modal.end[open]) #game :is(header,#aim,#look,#joy,#hint,#message,#equipped,#useWeapon){visibility:hidden}
+#game.concealed :is(header,#aim,#look,#joy,#hint,#message,#useWeapon),
+body:has(#modal.end[open]) #game :is(header,#aim,#look,#joy,#hint,#message,#useWeapon){visibility:hidden}
 #game.concealed #view{filter:saturate(.83) brightness(.94)}
 #game.concealed #shade{background:linear-gradient(#0704058c,transparent 17%,transparent 82%,#080403b0)}
-.end.recollection,.end.scene-beat{width:min(92vw,548px)}
-.recollection blockquote{font-size:18px;letter-spacing:.06em;text-align:left;border-left:2px solid #926942;color:#ffdfaa;padding-left:15px;margin:18px 0}
-.recollection .end-actions{flex-direction:column;gap:7px}
+.end.scene-beat{width:min(92vw,548px)}
+.notebook .recollection{margin:0 0 18px;padding:12px 14px;border:1px solid #956c40;background:#22170f}
+.recollection b{font-weight:400;color:#efc78d;letter-spacing:.14em}
+.recollection .end-actions{flex-direction:column;gap:7px;margin-top:10px}
+@media(max-height:450px){.notebook .recollection{padding:5px 8px}.notebook .recollection p{margin:3px 0 4px;font-size:14px}.notebook .recollection .end-actions{margin-top:4px}}
 .recollection .end-actions button{font-size:16px;text-align:left;letter-spacing:.06em;padding-inline:16px;border-color:#a17a5387;color:#f2dec1;background:linear-gradient(120deg,#493423,#211911)}
 .recollection .end-actions button:hover,.recollection .end-actions button:focus-visible{color:#ffe2a5;background:#614224}
 .recollection .end-actions button:focus:not(:focus-visible){outline:0}
@@ -59,9 +61,6 @@ dialog.slit #content{
 #trainRadio .trait-effect{padding:4px 0 0;margin:4px auto 0}
 #trainRadio .trait-effect b{display:inline;margin-right:.75em}
 #game:has(#trainRadio:not([hidden])) #message,body:has(dialog[open]) #trainRadio{visibility:hidden}
-dialog.descent,dialog.descent::backdrop{border:0;outline:0;background:none;box-shadow:none;backdrop-filter:none;animation:none}
-dialog.descent{margin:auto auto 5dvh;text-shadow:0 1px 4px black,0 1px 12px black}
-dialog.descent #content{padding:10px}
 .arrest-eight.debate{width:min(92vw,690px)}
 .debate .trait-effect{text-align:left}
 @media(max-height:560px) and (orientation:landscape){
@@ -75,14 +74,11 @@ dialog.descent #content{padding:10px}
 }
 .slit-controls button:enabled:hover{background:#62422e;color:#ffebc3;border-color:#ffdb9f}
 #listenReply{font-size:clamp(14px,1.15vw,18px);color:#f1cea0;line-height:1.65;text-align:left;letter-spacing:.068em;height:5em;display:flex;align-items:end;margin-bottom:4px}
-.alighted::backdrop{background:#030609dd;backdrop-filter:none}
-.alighted{width:min(94vw,694px);overflow:hidden}
-.alighted #content{background:linear-gradient(180deg,#10132124,#110e0bf2 49%,#160f0a 88%),var(--siding) center/cover;padding-top:clamp(92px,29vh,290px);text-shadow:0 2px 6px #000}
 @media(max-height:560px) and (min-width:621px){
  .scene-beat{width:min(83vw,634px);margin-bottom:3vh}
- .scene-beat #content,.recollection #content{padding:12px 25px}
- .scene-beat h2,.recollection h2{margin:2px 0;font-size:19px}
- .scene-beat p,.recollection p,.recollection blockquote{font-size:15px;margin:5px 0;line-height:1.48}
+ .scene-beat #content{padding:12px 25px}
+ .scene-beat h2{margin:2px 0;font-size:19px}
+ .scene-beat p,.recollection p{font-size:15px;margin:5px 0;line-height:1.48}
  .recollection .end-actions{gap:4px;margin-top:9px}
  .recollection .end-actions button{font-size:14px}
  .scene-beat .trait-effect,.slit .trait-effect{font-size:13px;padding:4px 0 0;margin:5px 0 0}
@@ -90,8 +86,6 @@ dialog.descent #content{padding:10px}
  .arrest-eight h2{margin:2px 0 7px;font-size:19px}
  .arrest-eight p{font-size:14px;line-height:1.47;margin:5px 0}
  .arrest-eight .end-actions{margin-top:5px}
- .alighted #content{padding:17vh 14px 14px}
- .alighted p{font-size:14px;line-height:1.5}
  .end.slit #content{padding:0 2.7vw;grid-template-columns:29vw 25vw}
  .slit-controls{gap:5px}
  .slit-controls button{padding:4px;font-size:14px}
@@ -101,16 +95,14 @@ dialog.descent #content{padding:10px}
  #listenReply{height:4.3em;margin:0;font-size:13px;letter-spacing:.03em;line-height:1.4}
 }
 @media(min-width:521px) and (max-width:620px), (max-height:365px) and (orientation:landscape){
- .scene-beat,.recollection,.arrest-eight{width:94vw}
- .scene-beat #content,.recollection #content,.arrest-eight #content{padding:8px 16px}
- .scene-beat h2,.recollection h2,.arrest-eight h2{margin:3px 0;font-size:18px}
- .scene-beat p,.recollection p,.recollection blockquote,.arrest-eight p{font-size:14px;margin:6px 0;line-height:1.4}
+ .scene-beat,.arrest-eight{width:94vw}
+ .scene-beat #content,.arrest-eight #content{padding:8px 16px}
+ .scene-beat h2,.arrest-eight h2{margin:3px 0;font-size:18px}
+ .scene-beat p,.recollection p,.arrest-eight p{font-size:14px;margin:6px 0;line-height:1.4}
  .recollection .end-actions{gap:4px;margin-top:6px}
  .recollection .end-actions button{font-size:14px;padding:4px}
  .scene-beat .trait-effect,.slit-read .trait-effect{margin-top:5px;padding-top:4px;font-size:13px}
- .alighted #content{padding:16vh 12px 10px}
- .alighted p{font-size:14px;line-height:1.55}
- .arrest-eight .end-actions,.alighted .end-actions{margin-top:5px}
+ .arrest-eight .end-actions{margin-top:5px}
  .end.slit #content{padding:0 2vw;grid-template-columns:30vw 27vw}
  .slit-read::before,.slit-read small{display:none}
  .slit-read h2{font-size:17px;letter-spacing:.03em;margin:4px 0}
@@ -135,9 +127,7 @@ dialog.descent #content{padding:10px}
  #leaveSlit{grid-column:2;grid-row:3}
 }
 @media(max-width:480px){
- .recollection #content{padding:20px}
- .recollection .end-actions button,.recollection p,.recollection blockquote{font-size:15px;letter-spacing:.03em}
+ .recollection .end-actions button,.recollection p{font-size:15px;letter-spacing:.03em}
  .scene-beat #content{padding:18px}
  .end.scene-beat p{font-size:15px}
- .alighted #content{padding:24vh 14px 20px}
 }

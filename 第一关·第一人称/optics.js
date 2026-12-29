@@ -77,7 +77,7 @@ function craft(){
    if(!match)return failed('我试了试，没有合成出新的东西。');
    const [ids,product]=match;
    ids.forEach(remove);grant(product);updateMarker();
-   if(choice.has(s.lit))s.lit='';
+   if(api.lamp(product))api.bindLamp(product);
    sound.cue('metal');
    showPanel('supply workshop-result',head('WERKBANK　 /　 合成成功','获得了「'+name(product)+'」')+
      '<div class="work-object">'+icon(product)+'<p>'+item(product)[1]+'</p></div>'+
@@ -168,7 +168,7 @@ function tune(){
        notice=previous.map(id=>'收回了「'+name(id)+'」').join('　');
      }else{
        remove(lamp);grant(adjustable);
-       if(s.lit===lamp)s.lit=adjustable;
+       api.bindLamp(adjustable);
        notice='获得了「'+name(adjustable)+'」';
      }
      pairs[kind].forEach(remove);updateMarker();

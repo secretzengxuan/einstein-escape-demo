@@ -121,7 +121,7 @@ const sky=canvas(1024,512,(g,w,h)=>{
  grain(g,w,h,8);
 });
 mesh(new T.SphereGeometry(80,48,32),basic(0xffffff,{map:sky,side:T.BackSide,fog:false}),0,0,0);
-scene.fog=new T.FogExp2(0x32475c,service?.04:.028);
+scene.fog=new T.FogExp2(0x172331,service?.04:.028);
 const snow=mat(0xb5bfcc,.87),steel=mat(0x494d51,.6,.38);
 function arrival(){
  const yard=group();
@@ -248,13 +248,13 @@ function arrival(){
 if(!service)arrival();
 const props=service?buildServicePassage(kit,scene,s):buildYardProps(kit,scene,s);
 const held=buildLampView(kit,camera,s);
-const skyLight=new T.HemisphereLight(0xb6d4ff,0x9faac3,service?.19:.041);scene.add(skyLight);
-place(new T.DirectionalLight(0x95bfff,service?.26:.088),-4,9,-9);
+const skyLight=new T.HemisphereLight(0xb6d4ff,0x9faac3,service?.125:.012);scene.add(skyLight);
+place(new T.DirectionalLight(0x95bfff,service?.18:.026),-4,9,-9);
 const hook=place(new T.PointLight(0xffae52,0,4.8,1.56),-6.86,1.43,-.87);
 if(service)place(new T.PointLight(0xffc382,2.28,3.34,1.42),0,2.58,-4.5);
 else{
  place(new T.PointLight(0xffcd89,3.15,5.76,1.55),-6.91,1.91,1.56);
- place(new T.PointLight(0x7396bc,1.7,4.98,1.32),5.63,3.82,-2.39);
+ place(new T.PointLight(0x7396bc,.38,4.98,1.32),5.63,3.82,-2.39);
 }
 // 光强随距离衰减。透镜改变照亮范围、边缘清晰度和有效射程，保留灯体周围一圈散光。
 const beam=new T.SpotLight(0xffdb94,0,10,.42,.5,1.14);

@@ -229,7 +229,6 @@ details[open] summary:after{content:"−"}
 #useWeapon svg{display:block;width:36px;height:36px}
 #useWeapon:active{border-color:#fcd691;background:#614930}
 #bag i{position:absolute;width:7px;height:7px;right:3px;top:3px;background:#f9c472;box-shadow:0 0 9px #f4a55b;border-radius:50%}
-#equipped{position:absolute;bottom:max(3%,env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);width:max-content;max-width:90vw;text-align:center;pointer-events:none;padding:6px 16px;font-size:14px;letter-spacing:.06em;color:#efd9ae;border:1px solid #b09159a3;background:#130f0bcd;border-radius:4px}
 .sleeper #hint{bottom:14%}
 .sleeper ~ .lock #wheels span:nth-child(2){margin-right:0}
 .sleeper ~ .lock #wheels span:nth-child(2)::before{display:none}
@@ -246,11 +245,8 @@ details[open] summary:after{content:"−"}
 .supply p{color:#e6d7c2;line-height:1.8}
 .supply .eyebrow,.memo .eyebrow{padding-right:27px}
 .supply .close{background:radial-gradient(ellipse,#261b13 25%,transparent 70%)}
-.actions,.search{display:grid;gap:10px}
+.actions{display:grid;gap:10px}
 .actions{margin-top:20px;grid-auto-flow:column;grid-auto-columns:1fr}
-.search{margin-top:22px}
-.search .action,.search>span{text-align:left;padding:11px 19px}
-.search>span{border:1px solid #876f5059;color:#b19c81;border-radius:4px}
 /* 随身物品和快捷武器共用相同的格子，预览固定留在格子外。 */
 .pack{--cell:clamp(94px,16vh,125px);--icon:clamp(58px,10vh,82px);--space:8px;width:min(850px,94vw)}
 .pack.at-board{width:min(580px,94vw)}
@@ -397,13 +393,12 @@ h2 .relic{width:65px;height:65px;margin-right:.5em}
  .supply h2{margin:3px 0 10px;font-size:20px}
  .supply p{font-size:15px;margin:6px 0;line-height:1.6}
  .supply .eyebrow,.memo .eyebrow{font-size:10px}
- .supply .actions,.search{margin-top:12px}
+ .supply .actions{margin-top:12px}
  .board #content{padding:15px 26px}
  .schematic{gap:16px}
  .supply .relay,.rating .rule{font-size:13px}
  .rating{padding:6px 10px}
  .rating>div{font-size:14px;padding:2px 0}
- #equipped{font-size:12px;bottom:2%;padding:6px 9px}
  .sleeper #hint{bottom:13%;max-width:61%}
  #wireForm fieldset{margin:0 0 6px}
  #wireForm .formula{padding:4px}
@@ -426,7 +421,6 @@ h2 .relic{width:65px;height:65px;margin-right:.5em}
  .supply h2{letter-spacing:.05em;padding-right:28px}
  h2 .relic{width:47px;height:47px;margin-right:6px}
  .in-trial .sleeper .mark h1{letter-spacing:0;font-size:13px}
- .sleeper #equipped{max-width:91vw;bottom:2%}
 }
 @media(max-width:390px){
  .sleeper .mark>div{display:none}

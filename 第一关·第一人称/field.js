@@ -4,15 +4,15 @@ window.createField=function(api){
 const {$,head,showPanel,closePanel,speak,toast,sound,button,row,use,back,inventory,bag,fresh,updateMarker,
  item,icon,itemType,knowledge,discovery,inTrial,trait,train,travel,outside}=api;
 const s={taken:new Set(),read:new Set(),lit:'',lens:'',step:0,outfit:'escort_uniform',seen:false,visits:0,debated:false,completed:false};
-const images={outfits:'../scenes/ui-outfits.webp?v=16f1e2e10e99ce7a',portraits:'../scenes/ui-portraits.webp?v=4fdffbf575cac889',
+const images={outfits:'../scenes/ui-outfits.webp?v=16f1e2e10e99ce7a',
  coat:'../scenes/capture-coat.webp?v=afd8d4fe15db8ec1',leather:'../scenes/capture-leather.webp?v=9ca767423562168d'};
-for(const key of ['outfits','portraits']){
+{
  const img=new Image();
  img.onload=()=>{
-   document.documentElement.style.setProperty('--'+key,'url("'+images[key]+'")');
-   document.documentElement.classList.add('has-'+key);
+   document.documentElement.style.setProperty('--outfits','url("'+images.outfits+'")');
+   document.documentElement.classList.add('has-outfits');
  };
- img.src=images[key];
+ img.src=images.outfits;
 }
 const items={
  escort_uniform:['押运囚服','深褐色的旧大衣。领口和袖口在押运途中被扯皱了。',0,'🧥','outfits'],
@@ -41,7 +41,7 @@ const lamp=id=>['kerosene_lamp_low','kerosene_lamp_full','rail_kerosene_lamp','r
  'optical_kerosene_lamp','adjustable_kerosene_lamp'].includes(id);
 const bright=()=>s.lit&&s.lit!=='kerosene_lamp_low';
 const focused=()=>s.lit==='adjustable_kerosene_lamp'&&s.lens==='convex'&&s.step===3;
-const optics=createOptics({...api,s,light,compact});
+const optics=createOptics({...api,s,light,lamp,compact});
 function toolbar(){
  return '<div class="field-tools">'+button('craft','合成')+
     button('outfit',icon(s.outfit)+item(s.outfit)[0])+'</div>';
@@ -63,8 +63,8 @@ function light(id){
  api.disarm();s.lit=id;if(s.lens)s.lastLens=s.lens;
  sound.cue('metal');speak('',0);
  if(!api.isTouch)api.resumeMouse();
- if(!s.raised){toast(item(id)[0]+(api.isTouch?' · 轻触空白收起':' · L 收起'));s.raised=true}
- else $('#message').hidden=true;
+ const number=api.train.slots.indexOf(id)+1;
+ toast('已装备「'+item(id)[0]+'」'+(api.isTouch?' · 轻触空白收起':' · 按 '+number+' 收起'));
 }
 function stow(notify=true){
  if(!s.lit)return false;
@@ -81,9 +81,10 @@ function detail(id,wardrobe=false){
  const [name,desc]=item(id),wear=itemType(id)==='服装',doc=itemType(id)==='文件类',tune=id==='optical_kerosene_lamp'||id==='adjustable_kerosene_lamp';
  const action=wear?(s.outfit===id?'':id==='escort_uniform'?'换回':'换上'):doc?'阅读':lamp(id)?equipped(id)?'收起':'使用':'';
  const extra=wear&&equipped(id)?'<p>我正穿着这身衣服。</p>':id==='adjustable_kerosene_lamp'?'<p>滑座上是'+(s.lens==='convex'?'凸':'凹')+'透镜。</p>':'';
- showPanel('supply yard-detail',head(itemType(id),icon(id)+name)+'<p>'+desc+'</p>'+extra+
+ showPanel('supply yard-detail',head(lamp(id)?'武器栏 · 照明':itemType(id),icon(id)+name)+'<p>'+desc+'</p>'+extra+(lamp(id)?api.binding(id):'')+
    row(action?button('use',action,'primary'):'',tune?button('tune','调节光路'):'',back()));
  use('previous',()=>wardrobe?clothes():inventory(false,id));
+ if(lamp(id))api.bindKeys(id);
  if(tune)use('tune',optics.tune);
  if(action)use('use',()=>{
    if(doc){read(id,0);return}
@@ -140,39 +141,23 @@ const remarks={
  brass_focus_rail:'我松开卡扣，把黄铜直轨从折叠架上抽了出来。',
  equipment_procurement_list:'我从箱底抽出了清单。收货地点被涂掉了。',
  procurement_list:'我抖开那张纸。黑色矿粉从折痕里簌簌落下。',
- cleaning_uniform:'我替他合上眼睛，解下外层工作服。\n我想记住他们的名字。'
+ cleaning_uniform:'我解下工作服。衣袋里的强制劳役证上，\n「犹太人」一栏盖着红章。'
 };
+function loot(id){return sites[id]?.[1].find(key=>!s.taken.has(key))}
 function search(id){
- const [name,all,desc,empty]=sites[id],left=all.filter(key=>!s.taken.has(key));
- const lastItem={
-   headlamp_reflector:'座垫空了。我弯下腰，车灯壳里还有一圈金属亮边。',
-   motorcycle_uniform:'灯壳里只剩三枚螺孔。座垫上还搭着那件皮衣。',
-   brass_focus_rail:'纸已经抽走了。箱盖上还搁着那台折叠相机。',
-   equipment_procurement_list:'相机的伸缩架缺了一侧。箱底还有一张折起来的纸。'
- };
- const description=!left.length?empty:left.length===all.length?desc:lastItem[left[0]];
- speak('',0);
- sound.cue('paper');
- showPanel('supply field-search',head(s.area==='service'?'DIENSTGANG　 /　 IV':'VORPLATZ　 /　 IV',name)+
-   '<p>'+description+'</p><div class="drawer-items">'+left.map(key=>button('search-'+key,icon(key)+item(key)[0])).join('')+'</div>');
- for(const key of left)use('search-'+key,()=>{
-   const [title,text]=item(key);
-   showPanel('supply yard-detail',head(itemType(key),icon(key)+title)+'<p>'+text+'</p>'+row(button('take','拾取','primary'),back()));
-   use('previous',()=>search(id));
-   use('take',()=>{
-     if(s.taken.has(key))return;
-     s.taken.add(key);bag.add(key);fresh.add(key);updateMarker();closePanel();
-     sound.cue(itemType(key)==='工具类'?'metal':'paper');
-     const earned=[];
-     if(key==='headlamp_reflector')earned.push('镜面反射与漫反射');
-     if((key==='brass_focus_rail'||key==='headlamp_reflector')&&s.taken.has('headlamp_reflector')&&s.taken.has('brass_focus_rail'))earned.push('定向照明');
-     if(earned.length)$('#journal i').hidden=false;
-     toast('获得了「'+title+'」');
-     speak(remarks[key]+(earned.length?'\n获得了「'+earned.join('」「')+'」知识':''),7500);
-   });
- });
+ const key=loot(id);
+ if(!key){speak(sites[id][3]);return}
+ s.taken.add(key);bag.add(key);fresh.add(key);updateMarker();
+ const number=lamp(key)?api.bindLamp(key):0;
+ sound.cue(itemType(key)==='工具类'?'metal':'paper');
+ const earned=[];
+ if(key==='headlamp_reflector')earned.push('镜面反射与漫反射');
+ if((key==='brass_focus_rail'||key==='headlamp_reflector')&&s.taken.has('headlamp_reflector')&&s.taken.has('brass_focus_rail'))earned.push('定向照明');
+ if(earned.length)$('#journal i').hidden=false;
+ toast('获得了「'+item(key)[0]+'」'+(number&&!api.isTouch?' · 按 '+number+' 装备':''));
+ const text=remarks[key];
+ speak(text+(earned.length?'\n获得了「'+earned.join('」「')+'」知识':''),id==='workers'?10500:7500);
 }
-
 function menu(){return inTrial?button('finishTrial','返回主菜单'):''}
 function link(){if(inTrial)use('finishTrial',api.backToMenu)}
 function beat(title,text,done,traitText=''){
@@ -213,7 +198,7 @@ function finish(){
   calm:['理性解局者','计算代价的生存者','广播刚响，你就听出了搜查的范围。'],
   citizen:['不伤人的调停者','负重的理想主义者',s.negotiated?'在门口被拦下时，你仍试图说服值夜士兵。':'你还记得课堂上的回答。「我们首先是人。」']
  };
- const [peace,cost,character]=paths[trait];
+ const [peace,cost,character]=paths[trait]||['谨慎的探索者','孤身突围者','你在衣柜里稳住了呼吸，等搜查队走远。'];
  const {departure}=train;
  const path=departure.dead?
    (departure.position?'你杀死了看守，也接好了电路。开门时，蜂鸣器没响。':'你杀死了看守。蜂鸣器响了，再没人被吵醒。'):
@@ -227,29 +212,23 @@ function finish(){
    '<div class="end-actions">'+button('again','重新开始')+menu()+'</div>');
  use('again',api.restart);link();
 }
+function passageWarning(){
+ if(s.lit&&s.lens==='concave')speak('近处照得更宽了。光铺得太散，远处的墙脚还是一团灰。');
+ else if(s.lit&&s.lens==='convex')speak('光聚成了一团，边缘还是虚的。我分不清砖缝和地面的界线。');
+ else speak('这点光照不清墙后的路。我得先看清脚下才敢过去。');
+}
 function inspect(id){
  if(id==='train'){sound.cue('open');travel('train');return}
  if(id==='return'){travel('arrival');return}
  if(id==='passage'){
-   if(s.seen){travel('service');return}
-   if(!focused()){
-     if(s.lit&&s.lens==='concave')speak('近处照得更宽了。光铺得太散，远处的墙脚还是一团灰。');
-     else if(s.lit&&s.lens==='convex')speak('光聚成了一团，边缘还是虚的。我分不清砖缝和地面的界线。');
-     else speak('这点光照不清墙后的路。我得先看清脚下才敢过去。');
-     return;
-   }
-   beat('墙角','圆形光斑里，砖缝一条条显了出来。<br>墙后是条后勤通道，尽头有一扇供清洁工出入的小门。路上没有士兵。',()=>{
-     s.seen=true;travel('service');
-   });return;
+   if(!focused()){passageWarning();return}
+   s.seen=true;travel('service');return;
  }
  if(id==='serviceDoor'){
    if(s.completed){finish();return}
    if(s.outfit!=='cleaning_uniform'){captured();return}
    sound.cue('open');
-   beat('后勤小门','我压低灰帽，推开小门。<br>值夜士兵扫了一眼我胸前的编号，又低头去看登记册。',()=>{
-     sound.cue('lock');
-     beat('门在身后合上','一股消毒水味扑面而来，盖不住那股铁锈似的腥味。<br>我沿着后勤走廊往里走。',finish);
-   });return;
+   finish();return;
  }
  if(sites[id]){
    if(id!=='hook'&&id!=='debris'&&!bright()){speak('光太弱了。我看不清面前有什么。');return}
@@ -258,7 +237,8 @@ function inspect(id){
 }
 function label(o){
  if(['bike','crate','workers','refuse'].includes(o.id)&&!bright())return '模糊的轮廓';
- return sites[o.id]?.[0]||o.label;
+ const next=loot(o.id);
+ return next?'拾取 · '+item(next)[0]:sites[o.id]?.[0]||o.label;
 }
 function arrived(area,from){
  s.area=area;
@@ -273,8 +253,20 @@ function arrived(area,from){
  else{
    s.arrived=true;
    if(trait==='brave')toast('勇敢之心发挥了作用 · 我没有退回车厢。');
-   speak('我回头望去，列车旁还剩一点火光。雪落在铁皮上，沙沙地响。');
+   speak('我终于下了火车。列车旁还剩一点火光。雪落在铁皮上，沙沙地响。');
  }
 }
-return {state:s,items,installed,compact,equipped,outside,toolbar,bindToolbar,stow,toggle,detail,inspect,label,arrived,notes};
+// 无灯时可退向火车，补足煤油后可搜寻广场，只有聚焦光束能穿过墙角。
+let warnedAt=-Infinity;
+function blocked(from,to){
+ if(s.area!=='arrival'||to<=from)return false;
+ const limit=!bright()?-3.9:focused()?Infinity:4.35;
+ if(to<=limit)return false;
+ if(performance.now()-warnedAt>3700){
+   warnedAt=performance.now();
+   if(bright())passageWarning();else speak('脚下全是黑的。我得有更亮的光才敢往前走。');
+ }
+ return true;
+}
+return {state:s,items,blocked,lamp,light,installed,compact,equipped,outside,toolbar,bindToolbar,stow,toggle,detail,inspect,label,arrived,notes};
 };

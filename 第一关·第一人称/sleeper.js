@@ -21,9 +21,8 @@ function measure(pos,cm){
 }
 const state={};
 const fresh=new Set(),bag=new Set();
-const weapons=new Set(['knife']);
-const sites=['memo','pencil','knife'];
-const labels=['左侧口袋','右侧口袋','军靴'];
+const isWeapon=id=>id==='knife'||field?.lamp(id);
+const sites=['knife','pencil','memo'];
 const drawers=[['reading_glasses','myopia_glasses'],['military_transfer_file']];
 const parts={reading_glasses:['convex_lens','reading_frame'],myopia_glasses:['concave_lens','myopia_frame']};
 const opticsItems={
@@ -34,7 +33,7 @@ const opticsItems={
  reading_frame:['老花镜镜架','拆去镜片的细金属镜架。鼻梁处的卡口还很牢。',4,'👓'],
  myopia_frame:['近视眼镜镜架','拆去镜片的细金属镜架。鼻梁处的卡口还很牢。',5,'👓']
 };
-let held='',clockTimer,eight=null,field=null,bagPage=0,circuitPage=0;
+let clockTimer,eight=null,field=null,bagPage=0,circuitPage=0;
 function reset(){
  eight=null;bagPage=circuitPage=0;
  Object.assign(state,{dead:false,keyTaken:false,stained:false,coatEmpty:false,buzzerOpen:false,circuitOpen:false,
@@ -42,7 +41,6 @@ function reset(){
    slots:Array(4).fill(''),weapon:''});
  fresh.clear();bag.clear();bag.add('watch');
  updateTouchWeapon();
- cancel();
  updateMarker();
 }
 function updateMarker(){$('#bag i').hidden=!fresh.size}
@@ -63,6 +61,9 @@ function updateTouchWeapon(){
  if(isTouch)$('#useWeapon').innerHTML=icon('knife')+'用刀';
 }
 function preload(){
+ const portrait=new Image();
+ portrait.onload=()=>document.documentElement.style.setProperty('--portraits','url("'+portrait.src+'")');
+ portrait.src='../scenes/ui-portraits.webp?v=4fdffbf575cac889';
  // 车厢开启前不取图。弱网时保留图标和文字，电路图另备一份接线说明。
  for(const url of [atlas,drawing,capture]){
    const img=new Image();
@@ -98,10 +99,10 @@ const button=(id,text,kind='')=>'<button type="button" class="action '+kind+'" i
 const row=(...parts)=>'<div class="actions">'+parts.join('')+'</div>';
 const back=()=>button('previous','返回');
 const use=(id,fn)=>{$('#'+id).onclick=fn};
-const itemType=id=>weapons.has(id)?'近战武器':id.endsWith('_uniform')?'服装':id==='memo'||id==='military_transfer_file'||id.endsWith('_list')?'文件类':'工具类';
+const itemType=id=>id==='knife'?'近战武器':id.endsWith('_uniform')?'服装':id==='memo'||id==='military_transfer_file'||id.endsWith('_list')?'文件类':'工具类';
 function bindField(create){
  field=create({$,sound,head,showPanel,closePanel,speak,toast,bag,fresh,inventory,detail,icon,item,itemType,updateMarker,knowledge,
-   button,row,use,back,discovery,disarm(){cancel();state.weapon=''}});
+   button,row,use,back,discovery,binding,bindKeys,bindLamp,disarm(){state.weapon=''}});
  return field;
 }
 function slot(id,number){
@@ -113,96 +114,63 @@ function slot(id,number){
  return button('item-'+id,key+icon(id)+'<span class="slot-name">'+label+'</span>'+badge,
    'slot'+(number?' weapon-slot':'')+(active?' drawn':''));
 }
-function coat(){
- sound.cue('paper');
- showPanel('supply',head('MANTEL　 /　 09','脱下的物品')+
-   (state.coatEmpty?'<p>我翻过两只口袋，又摸了摸靴筒。都空了。</p>':
-   '<p>一件军大衣挂在钩子上。下面是一双脱下的军靴。</p><div class="search">'+
-   sites.map((id,i)=>taken(id)?'<span>'+labels[i]+'　·　已空</span>':
-     button('search-'+id,'察看'+labels[i])).join('')+'</div>'));
- for(const id of sites)if(!taken(id))use('search-'+id,()=>preview(id));
-}
 function taken(id){return bag.has(id)||(id==='pencil'&&bag.has('graphite'))}
 // 拆下镜片后原物会从背包消失。抽屉只看这副眼镜是否曾被取走。
 function inDrawer(id){return !bag.has(id)&&!parts[id]?.some(part=>bag.has(part))&&!field?.installed(id)}
 function syncDrawers(){
  drawers.forEach((ids,i)=>{eight.state.drawers[i]=!ids.some(inDrawer)});
 }
-function cabinet(){
- const empty=eight.state.drawers.every(Boolean);
- showPanel('supply cabinet',head('SPIND　 /　 08','生活用品柜')+
-   '<p>'+(empty?'我拉开的两只抽屉还敞着。能带走的东西都拿走了。':'上下两只浅抽屉，铜把手上的漆已经磨光了。')+'</p>'+
-   '<div class="search">'+button('drawer1','检查第一个抽屉')+button('drawer2','检查第二个抽屉')+'</div>');
- use('drawer1',()=>drawer(0));use('drawer2',()=>drawer(1));
+function loot(site){
+ if(site==='coat')return sites.find(id=>!taken(id));
+ if(site==='guard'&&!state.keyTaken)return 'key';
+ if(site==='cabinet')return drawers.flat().find(inDrawer);
 }
-function drawer(index){
- const remaining=drawers[index].filter(inDrawer);
- const text=index===0?(remaining.length?'我拨开叠好的手帕，针线包旁边放着眼镜。':'两副眼镜都拿走了。只剩下针线包和手帕。'):
-   (remaining.length?'几张空白勤务表下面露出一个牛皮纸文件袋。':'文件袋已经拿走了。只剩下几张空白勤务表。');
- sound.cue('paper');
- showPanel('supply cabinet',head('生活用品柜　 /　 08',index===0?'第一个抽屉':'第二个抽屉')+
-   '<p>'+text+'</p>'+(remaining.length?'<div class="drawer-items">'+remaining.map(id=>button('search-'+id,icon(id)+item(id)[0])).join('')+'</div>':'')+row(back()));
- remaining.forEach(id=>use('search-'+id,()=>previewDrawer(id,index)));
- use('previous',cabinet);
+function pickupLabel(site){
+ const id=loot(site);
+ if(id)return '拾取 · '+item(id)[0];
+ if(site==='wardrobe'&&!eight?.state.open)return '军衣柜 · 柜锁';
 }
-function previewDrawer(id,index){
- const [name,desc]=item(id);
- showPanel('supply',head(itemType(id),icon(id)+name)+'<p>'+desc+'</p>'+row(button('take','拾取','primary'),back()));
- use('previous',()=>drawer(index));
- use('take',()=>{
-   if(!inDrawer(id))return;
-   bag.add(id);fresh.add(id);updateMarker();syncDrawers();
-   closePanel();sound.cue(index===0?'glass':'paper');
-   toast('获得了「'+name+'」');
-   speak(index===0?'我小心地把'+name+'收进衣袋。':'我抽出文件袋。墨水已经渗透了纸背。');
- });
+function pickup(site){
+ const id=loot(site);
+ if(!id){speak(site==='guard'?'军衣内袋已经空了。':site==='coat'?'我摸了摸两只口袋和靴筒。都空了。':'两层抽屉都空了。');return}
+ const index=state.slots.indexOf('');
+ if(id==='knife'){
+   if(index<0){toast('武器栏已满');return}
+   state.slots[index]=id;
+ }
+ if(id==='key'){state.keyTaken=true;state.stained=state.dead}
+ bag.add(id);fresh.add(id);updateMarker();
+ state.coatEmpty=sites.every(taken);
+ if(site==='cabinet')syncDrawers();
+ const name=item(id)[0];
+ sound.cue(id==='knife'||id==='key'?'metal':'paper');
+ toast('获得了「'+name+'」'+(id==='knife'&&!isTouch?' · 按 '+(index+1)+' 装备':''));
+ speak(id==='key'?(state.dead?'我抽出钥匙。血沾到了指尖。':'我屏住气抽出钥匙。他还睡着。'):item(id)[1]);
 }
 function inspectEight(id){
- if(held==='key'){
-   cancel();
-   if(id!=='wardrobe')speak('我试了一下。没什么用。');
-   else if(eight.state.open)speak('军衣柜的锁已经开了。');
-   else eight.unlock();
-   return true;
+ if(id==='wardrobe'&&!eight.state.open){
+   sound.cue('lock');inventory('lock',bag.has('key')?'key':'');return true;
  }
  if(id!=='cabinet')return false;
- cabinet();return true;
+ pickup(id);return true;
 }
-function guard(){
- const dead=state.dead;
- showPanel('supply',head('WACHE　 /　 09',dead?'士兵的尸体':'士兵的军衣')+
-   (state.keyTaken?'<p>'+(dead?'他的身体还没凉。':'我听见他均匀的呼吸。')+'军衣内袋已经空了。</p>':
-   '<p>'+(dead?'血正从衣领往下渗。':'他睡得很沉。每一次呼吸，军衣都跟着起伏。')+'</p><p>贴胸的内袋鼓起了一小块。</p>'+button('pocket','察看内袋','primary')));
- if(!state.keyTaken)use('pocket',()=>preview('key'));
+function bindLamp(id){
+ const old=state.slots.findIndex(key=>field.lamp(key));
+ const index=old<0?state.slots.indexOf(''):old;
+ if(index<0)return;
+ if(old>=0&&field.state.lit===state.slots[old])field.state.lit=id;
+ state.slots[index]=id;
+ return index+1;
 }
-function preview(id){
- const [name,desc]=item(id);
- showPanel('supply',head(itemType(id),icon(id)+name)+'<p>'+desc+'</p>'+
-   row(button('take','拾取','primary'),back()));
- use('previous',id==='key'?guard:coat);
- use('take',()=>{
-   if(taken(id))return;
-   if(id==='key'){state.keyTaken=true;state.stained=state.dead}
-   const index=state.slots.indexOf('');
-   if(weapons.has(id)){
-     if(index<0){toast('武器栏已满');return}
-     state.slots[index]=id;
-   }
-   bag.add(id);fresh.add(id);updateMarker();
-   state.coatEmpty=sites.every(taken);
-   closePanel();sound.cue(id==='knife'||id==='key'?'metal':'paper');
-   toast('获得了「'+name+'」'+(weapons.has(id)&&!isTouch?' · 按 '+(index+1)+' 装备':''));
-   speak(id==='key'?(state.dead?'我抽出钥匙。血沾到了指尖。':'我抽出钥匙，屏住气听了一会儿。他还睡着。'):
-     state.coatEmpty?'我又摸了一遍。没有别的东西了。':id==='knife'?'刀柄上还留着一点余温。':'我把'+name+'收进了大衣。');
- });
-}
-// 快捷格只记录武器的位置。临时拿出钥匙时腾出手，收起后仍用原来的武器。
-function armed(){return held?'':state.weapon}
+function armed(){return state.weapon}
 function selectWeapon(index){
  const id=state.slots[index];
  if(!id||!bag.has(id)){toast('第 '+(index+1)+' 格 · 空');return}
+ if(field?.lamp(id)){
+   if(field.equipped(id))field.stow();else field.light(id);
+   return;
+ }
  const sheathe=armed()===id;
- cancel();
  field?.stow(false);
  state.weapon=sheathe?'':id;
  if(!isTouch)resumeMouse();
@@ -210,50 +178,62 @@ function selectWeapon(index){
  const name=item(id)[0];
  toast(sheathe?'已收起「'+name+'」':'已装备「'+name+'」'+(isTouch?'':' · 左键使用 · E 观察'));
 }
+function portrait(){
+ const outfit=field?.state.outfit;
+ const frame=outfit?field.items[outfit][2]:0;
+ const name=outfit?item(outfit)[0]:'押运囚服';
+ return '<aside class="pack-person"><div class="smalltitle">爱因斯坦</div><div class="portrait" role="img" aria-label="爱因斯坦 · '+name+'" style="background-position:'+frame*50+'% center"></div></aside>';
+}
 function rack(){
+ const equipped=state.weapon||(field?.outside()&&field.state.lit);
  const slots=state.slots.map((id,i)=>slot(id,i+1)).join('');
  return '<section class="rack"><div class="smalltitle">武器栏<small>'+
-   (state.weapon?(state.slots.indexOf(state.weapon)+1)+' 号 · 已装备':'未装备')+
+   (equipped?(state.slots.indexOf(equipped)+1)+' 号 · 已装备':'未装备')+
    '</small></div><div class="weapon-grid">'+slots+'</div></section>';
 }
-function weaponDetail(id){
- const [name,desc]=item(id);
+function binding(id){
  const keys=state.slots.map((v,i)=>'<button type="button" aria-label="武器格 '+(i+1)+'" aria-pressed="'+(id===v)+'" data-number="'+(i+1)+'">'+(i+1)+'</button>').join('');
- showPanel('supply weapon-info',head('近战武器',icon(id)+name)+'<p>'+desc+'</p>'+
-   '<div class="binding"><span>武器格</span>'+keys+'</div>'+
-   row(button('use',state.weapon===id?'收起':'装备','primary'),back()));
+ return '<div class="binding"><span>快捷格</span>'+keys+'</div>';
+}
+function bindKeys(id){
  for(const key of document.querySelectorAll('.binding button'))key.onclick=()=>{
    const from=state.slots.indexOf(id),to=Number(key.dataset.number)-1;
-   if(from===to)return;
+   if(from<0||from===to)return;
    [state.slots[from],state.slots[to]]=[state.slots[to],id];
    $('.binding [aria-pressed=true]').setAttribute('aria-pressed','false');
    key.setAttribute('aria-pressed','true');sound.cue('click');
  };
+}
+function weaponDetail(id){
+ const [name,desc]=item(id);
+ showPanel('supply weapon-info',head('近战武器',icon(id)+name)+'<p>'+desc+'</p>'+binding(id)+
+   row(button('use',state.weapon===id?'收起':'装备','primary'),back()));
+ bindKeys(id);
  use('previous',()=>inventory(false,id));
  use('use',()=>{closePanel();selectWeapon(state.slots.indexOf(id))});
 }
 function inventory(circuit=false,restore=''){
- cancel();
- const items=[...bag].filter(id=>!weapons.has(id));
+ const lock=circuit==='lock';
+ const items=[...bag].filter(id=>!isWeapon(id));
  const pages=Math.ceil(items.length/6),index=items.indexOf(restore);
- const requested=circuit?circuitPage:bagPage;
+ const requested=lock?0:circuit?circuitPage:bagPage;
  const page=index<0?Math.max(0,Math.min(pages-1,requested)):Math.floor(index/6);
- if(circuit)circuitPage=page;else bagPage=page;
+ if(!lock){if(circuit)circuitPage=page;else bagPage=page;}
  const visible=items.slice(6*page,6*page+6);
  const slots=visible.map(id=>slot(id)).join('')+slot().repeat(6-visible.length);
- const pager=pages>1?'<div class="bag-pager"><button type="button" id="bagPrev" aria-label="上一页"'+(page===0?' disabled':'')+'>‹</button>'+
-   '<span>第 '+(page+1)+' / '+pages+' 页</span><button type="button" id="bagNext" aria-label="下一页"'+(page===pages-1?' disabled':'')+'>›</button></div>':'';
+ const pager=pages>1?'<div class="bag-pager"><button type="button" id="bagPrev" aria-label="上一页"'+(page===0?' disabled':'')+'>‹ 上一页</button>'+
+   '<span>第 '+(page+1)+' / '+pages+' 页</span><button type="button" id="bagNext" aria-label="下一页"'+(page===pages-1?' disabled':'')+'>下一页 ›</button></div>':'';
  const supplies='<section><div class="smalltitle">随身物品<small>'+items.length+' 件</small></div><div class="bag-grid">'+slots+'</div></section>';
- showPanel('supply pack'+(circuit?' at-board':' loadout')+(pager?' paged':'')+(field&&!circuit?' outdoor-bag':''),head('GEPÄCK　 /　 '+(field?.outside()?'IV':eight?.active()?'08':'09'),circuit?'电路箱 · 背包':'背包')+pager+
+ showPanel('supply pack'+(circuit?' at-board':' loadout')+(pager?' paged':'')+(field&&!circuit?' outdoor-bag':''),head('GEPÄCK　 /　 '+(field?.outside()?'IV':eight?.active()?'08':'09'),lock?'柜锁 · 需要钥匙':circuit?'电路箱 · 背包':'背包')+pager+
    (field&&!circuit?field.toolbar():'')+
-   '<div class="pack-body">'+supplies+(circuit?'':rack())+'</div>'+
-   '<div class="bag-preview" role="status" aria-atomic="true"></div>'+(circuit?row(back()):''));
+   '<div class="pack-body">'+supplies+(circuit?'':rack()+portrait())+'</div>'+
+   '<div class="bag-preview" role="status" aria-atomic="true"></div>'+(circuit&&!lock?row(back()):''));
  if(field&&!circuit)field.bindToolbar();
  if(pager){
    use('bagPrev',()=>inventory(circuit,items[(page-1)*6]));
    use('bagNext',()=>inventory(circuit,items[(page+1)*6]));
  }
- if(circuit)use('previous',()=>board());
+ if(circuit&&!lock)use('previous',()=>board());
  const previewBox=$('.bag-preview');
  function highlight(id){
    const tile=$('#item-'+id);
@@ -269,14 +249,17 @@ function inventory(circuit=false,restore=''){
  for(const id of bag){
    const tile=$('#item-'+id);
    if(!tile)continue;
-   tile.setAttribute('aria-label',[weapons.has(id)?'武器格 '+(state.slots.indexOf(id)+1):'',item(id)[0],fresh.has(id)?'新获得':''].filter(Boolean).join('，'));
+   tile.setAttribute('aria-label',[isWeapon(id)?'武器格 '+(state.slots.indexOf(id)+1):'',item(id)[0],fresh.has(id)?'新获得':''].filter(Boolean).join('，'));
    tile.setAttribute('aria-description',item(id)[1]+(state.weapon===id?' 已装备。':''));
    tile.onpointerenter=()=>highlight(id);
    tile.onfocus=()=>highlight(id);
    tile.onclick=()=>{
      highlight(id);fresh.delete(id);updateMarker();tile.querySelector('em')?.remove();
      if(circuit)tile.setAttribute('aria-label',item(id)[0]);
-     if(circuit){
+     if(lock){
+       if(id==='key'){closePanel();eight.unlock()}
+       else previewBox.querySelector('p').textContent='柜门锁着。我需要一把钥匙。';
+     }else if(circuit){
        if(id==='graphite'){
          showPanel('supply',head('工具类',icon(id)+item(id)[0])+'<p>'+item(id)[1]+'</p>'+params()+
           row(button('install','使用','primary'),back()));
@@ -334,10 +317,10 @@ function splitGlasses(id){
 }
 function detail(id){
  if(field?.items[id]){field.detail(id);return}
- if(weapons.has(id)){weaponDetail(id);return}
+ if(isWeapon(id)){weaponDetail(id);return}
  if(id==='memo'){memo(0);return}
  const [name,desc]=item(id),fitted=id==='graphite'&&state.position;
- const useLabel=fitted?'':parts[id]?'拆开镜片':opticsItems[id]?'':id==='military_transfer_file'?'阅读':id==='pencil'?'分解':'使用';
+ const useLabel=parts[id]?'拆开镜片':id==='military_transfer_file'?'阅读':id==='pencil'?'分解':id==='watch'||id==='graphite'&&!fitted?'使用':'';
  showPanel('supply',head(itemType(id),icon(id)+name)+'<p>'+desc+'</p>'+
    (id==='graphite'?params():'')+(fitted?connection():'')+
    row(useLabel?button('use',useLabel,'primary'):'',back()));
@@ -355,9 +338,6 @@ function detail(id){
    }
    closePanel();
    if(id==='graphite'){speak('我捏着石墨棒。只有把它接进线路，电阻才会改变。');return}
-   if(!isTouch)resumeMouse();
-   field?.stow(false);held=id;$('#equipped').hidden=false;
-   $('#equipped').textContent=name+'已选中 · 点击物品使用 · 点击空白取消';
  });
 }
 function pocketWatch(){
@@ -373,10 +353,6 @@ function pocketWatch(){
  use('previous',()=>inventory(false,'watch'));
 }
 function onPanelChange(){clearInterval(clockTimer)}
-function cancel(){
- if(!held)return false;
- held='';$('#equipped').hidden=true;return true;
-}
 function decide(confirm=false){
  showPanel('supply resolve',head('WACHE　 /　 09',confirm?'再次确认':'刺刀 · 抉择')+
    (confirm?'<p>刀尖已经挨着他的衣领。我的手在抖。</p><p>我总告诉学生，先想清楚。可眼前这个人，已经没有机会选择了。</p>':
@@ -465,14 +441,12 @@ function useWeapon(id){
  if(id)speak('我试了一下。没什么用。');
 }
 function inspect(id){
- if(cancel()){speak('我试了一下。没什么用。');return}
  switch(id){
  case 'number':speak('黄铜牌上刻着「№ 9」。');break;
  case 'rear':sound.cue('lock');speak('我试着推了一下。来时的门已经锁死了。');break;
  case 'nightWindow':speak(eight?.state.safe?'雪还在下。窗外的灯已经不动了，列车停了。':'雪还在下。山影一座接一座地往后退。');break;
  case 'bed':speak(state.dead?'毛毯上洇开了一片暗红。':'床单皱成一团。我能听见他睡梦里的呼吸声。');break;
- case 'coat':coat();break;
- case 'guard':guard();break;
+ case 'coat':case 'guard':pickup(id);break;
  case 'buzzer':
    if(!state.buzzerOpen)speak('蜂鸣器下方的盖板被四颗黄铜螺丝锁住了。槽口很窄，我的指甲伸不进去。');
    else nameplate();
@@ -495,5 +469,5 @@ function notes(){
  return html;
 }
 reset();
-return {state,code,reset,inspect,inventory,notes,cancel,onPanelChange,preload,capture,armed,selectWeapon,useWeapon,bindEight,inspectEight,hasKnife,bindField};
+return {state,code,reset,inspect,pickupLabel,inventory,notes,onPanelChange,preload,capture,armed,selectWeapon,useWeapon,bindEight,inspectEight,hasKnife,bindField};
 };

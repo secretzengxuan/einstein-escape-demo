@@ -6,7 +6,7 @@ const s={drawers:[false,false]};
 const stills={
  door:'../scenes/capture-door.webp?v=0b8ed568ccc18f75',timeout:'../scenes/capture-timeout.webp?v=15efff8fe64a9e30',
  early:'../scenes/capture-early.webp?v=a3faa50dff24a4f7',breath:'../scenes/capture-breath.webp?v=74f1a2e86edfb28c',
- fight:'../scenes/capture-fight.webp?v=1840639bee8db66b',square:'../scenes/square.webp?v=4e1491d1af7b9399'
+ fight:'../scenes/capture-fight.webp?v=1840639bee8db66b'
 };
 const failures={
  door:'门刚推开，两支步枪就顶住了我的胸口。我连退一步的余地都没有。',
@@ -62,14 +62,18 @@ function notes(){
 }
 function intro(){
  api.enter();
- // 探索模式跳过序章。还原课堂上同一个问题，让玩家亲自作答。
- showPanel('end recollection',head('WAGEN　 09　 →　 08','第八节车厢')+
-   '<p>门在身后合上了。车轮的节奏让我想起教室里，那支敲着课桌的铅笔。</p>'+
-   '<blockquote>“教授，有些同学已经退学参军了。您怎么看？”</blockquote>'+
-   actions(...Object.entries(traits).map(([key,[,line]])=>act(key,'「'+line+'」'))));
+ $('#journal i').hidden=false;
+}
+// 探索模式没有序章。开柜前可在手记中回想课堂，不替玩家回答。
+function memory(){
+ if(s.trait||s.open)return '';
+ return '<section class="recollection"><b>课堂回忆</b><p>“教授，有同学退学参军了。您怎么看？”</p>'+
+   actions(...Object.entries(traits).map(([key,[,line]])=>act(key,'「'+line+'」')))+'</section>';
+}
+function bindMemory(){
+ if(!$('.recollection'))return;
  for(const [key,[name]] of Object.entries(traits))use(key,()=>{
-   s.trait=key;closePanel(true);toast('获得了「'+name+'」人格');
-   speak('我把手贴在车壁上。铁轨的震动还在。');
+   s.trait=key;closePanel();toast('获得了「'+name+'」人格');
  });
 }
 function solid(x,z){
@@ -99,7 +103,6 @@ function inspect(id){
    if(s.searching){caught('door');return}
    speak('我把门推开一条缝。冷风灌进来，车轮还在飞转。');break;
  case 'wardrobe':
-   if(!s.open){sound.cue('metal');speak('我拉了一下铜把手。两扇柜门被一把老锁扣在一起。');return}
    if(s.safe){speak('大衣还在轻轻晃动。我拂掉了袖口上的木屑。');return}
    if(focusState()!=='unlocking')hide();break;
  }
@@ -112,7 +115,7 @@ function tick(now,free){
  if(s.departing){
    if(s.departureTime<1.85){
      s.departureTime+=elapsed(now);
-     if(s.departureTime>=1.85)alighted();
+     if(s.departureTime>=1.85)api.toYard();
    }
    return false;
  }
@@ -188,7 +191,7 @@ function announce(i){
 }
 function broadcast(){
  s.searching=true;s.remaining=radioTime;sound.cue('radio');$('#game').classList.add('raid');
- speak('',0);sleeper.cancel();announce(0);
+ speak('',0);announce(0);
 }
 function advance(){
  s.phase++;s.phaseTime=0;s.phaseLength=lengths[s.phase]||0;
@@ -391,7 +394,7 @@ function caught(reason){
  s.caught=reason;s.remaining=0;s.searching=s.braking=s.doorOpen=false;
  $('#game').classList.remove('raid');
  if(s.hidden)exitHide();
- sound.cue('lock');sleeper.cancel();
+ sound.cue('lock');
  const first=!knowledge.lightcone;knowledge.lightcone=true;
  let reply='';
  if(s.trait==='citizen'){
@@ -410,15 +413,7 @@ function caught(reason){
 function exit(){
  if(api.visitedYard()){api.toYard();return}
  s.departing=true;api.depart();sound.cue('open');
- showPanel('end descent','<p>风里有湿冷的煤烟味。</p>');
+ speak('风里有湿冷的煤烟味。',1600);
 }
-function alighted(){
-   showPanel('end alighted',head('1940　 /　 深冬 · 夜','我终于下了火车')+
-     '<p>这里没有站台，也没有站名。<br>铁轨伸进黑暗里。远处是高墙和岗楼。</p>'+
-     '<small>第四关　 /　 无灯广场</small>'+
-     actions(act('enterYard','踏入广场'),act('replayEight','重玩第三关'),menu()));
-   $('#modal').style.setProperty('--siding','url("'+stills.square+'")');
-   use('enterYard',api.toYard);use('replayEight',api.retry);linkMenu();
-}
-return {state:s,solid,intro,inspect,focusState,tick,pause,interrupt,cameraView,handleKey,notes,reset};
+return {state:s,solid,intro,inspect,focusState,tick,pause,interrupt,cameraView,handleKey,memory,bindMemory,notes,reset};
 };
