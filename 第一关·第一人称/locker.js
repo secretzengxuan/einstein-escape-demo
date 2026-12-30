@@ -84,6 +84,7 @@ const inner=mat(0x764426,.97,0,{map:grain,emissive:0xffeede,emissiveMap:grain,em
 const bevel=mat(0x905932,.62,0,{map:wood.map,emissive:0xc58147,emissiveMap:wood.map,emissiveIntensity:.26});
 const polished=mat(0xf2cb7e,.36,.51,{map:gold.map,emissive:0xffac4b,emissiveMap:gold.map,emissiveIntensity:.28});
 const leaves=[];
+let bruise;
 for(const s of signs){
  const hinge=group(2.30+s*.688,0,1.014,scene);
  const leaf=group(-s*.342,0,0,hinge);
@@ -130,6 +131,15 @@ for(const s of signs){
    rod(0,y,.009,.012,.004,brass,'z',back);bolt(0,y,.013,back,iron,.008);
  }
  batch(hinge);
+ if(s===1){
+   bruise=group(-.492,1.432,.026,hinge);
+   oval(0,0,0,.051,.029,.004,slot,bruise);
+   for(let j=0;j<9;j++){
+     const y=(j-4)*.005;
+     line(bruise,j%2?dark:bevel,[-.055,y,.002],[.042+.025*Math.cos(j*7),y+.014,.003],.002);
+   }
+   bruise.rotation.z=-.44;
+ }
  leaves.push({hinge,s});
 }
 // 钥匙的位置取自右扇锁孔，退出锁芯后柜门才能转动。
@@ -189,6 +199,11 @@ for(const s of signs){
  for(let j=0;j<5;j++)rod(s*.064,-.518-j*.117,.14,.014,.018,brass,'z',coat);
 }
 batch(coat);
+const hook=group(2.475,2.055,.64,scene);
+hoop(hook,brass,0,0,0,.038,.006);
+line(hook,brass,[0,-.036,0],[0,-.101,0],.006);
+for(const sign of signs)line(hook,wood,[0,-.101,0],[sign*.241,-.19,0],.014);
+line(hook,wood,[-.24,-.19,0],[.24,-.19,0],.009);
 // 贴近衣摆后才需显示的袖口和皮带，均在视点与柜门之间。
 const folds=group(2.3,1.32,.76,scene);
 const cuffMat=wool.clone(),lining=collar.clone();
@@ -375,7 +390,9 @@ function update(t,dt,reduced,s){
  }
  folds.visible=hidden;
  if(hidden)folds.rotation.z=reduced?0:.009*Math.sin(t*1.77)+rattle+.14*Math.exp(-s.insideTime*2.6)*Math.sin(s.insideTime*7);
- coat.rotation.z=reduced?0:.014*Math.sin(2.47*t);
+ bruise.visible=!!s.safe||s.phase>=5;
+ coat.rotation.z=reduced||s.heldHanger?0:.014*Math.sin(2.47*t);
+ hook.rotation.z=reduced||s.heldHanger?0:.062*Math.sin(2.47*t+.6);
  for(let i=0;i<2;i++){
    const pos=drawers[i].position;
    const slide=s.drawerOpen===i?travel:0;

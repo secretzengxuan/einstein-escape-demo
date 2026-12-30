@@ -3,7 +3,9 @@ window.createField=function(api){
 'use strict';
 const {$,head,showPanel,closePanel,speak,toast,sound,button,row,use,back,inventory,bag,fresh,updateMarker,
  item,icon,itemType,knowledge,discovery,inTrial,trait,train,travel,outside}=api;
-const s={crateOpen:false,taken:new Set(),read:new Set(),lit:'',lens:'',step:0,outfit:'escort_uniform',seen:false,visits:0,debated:false,completed:false};
+const s={dialClean:false,collarTended:false,crateOpen:false,taken:new Set(),read:new Set(),lit:'',lens:'',step:0,outfit:'escort_uniform',seen:false,visits:0,debated:false,completed:false};
+// 短动作只在当前场景播放。擦过的表盘和理好的衣领随进度保留。
+Object.defineProperty(s,'gesture',{value:null,writable:true});
 const images={outfits:'../scenes/ui-outfits.webp?v=16f1e2e10e99ce7a',
  coat:'../scenes/capture-coat.webp?v=afd8d4fe15db8ec1',leather:'../scenes/capture-leather.webp?v=9ca767423562168d'};
 {
@@ -82,6 +84,7 @@ function detail(id,wardrobe=false){
  const extra=wear&&equipped(id)?'<p>我正穿着这身衣服。</p>':id==='adjustable_kerosene_lamp'?'<p>滑座上是'+(s.lens==='convex'?'凸':'凹')+'透镜。</p>':'';
  showPanel('supply yard-detail',head(lamp(id)?'武器栏 · 照明':itemType(id),icon(id)+name)+'<p>'+desc+'</p>'+extra+(lamp(id)?api.binding(id):'')+
    row(action?button('use',action,'primary'):'',tune?button('tune','调节光路'):'',back()));
+ api.bindInspection(id);
  use('previous',()=>wardrobe?clothes():inventory(false,id));
  if(lamp(id))api.bindKeys(id);
  if(tune)use('tune',optics.tune);
@@ -130,7 +133,7 @@ const sites={
  bike:['损坏的军用摩托车',['headlamp_reflector','motorcycle_uniform'],'前轮撞歪了。车灯壳里露出一圈亮边，座垫上还搭着一件皮衣。','我再看时，车灯壳和座垫都空了。'],
  crate:['器材箱',['brass_focus_rail','equipment_procurement_list'],'箱里侧放着一架折叠相机。镜头已经碎了。','只剩一架坏相机。'],
  refuse:['清洁垃圾堆',['procurement_list'],'抹布、碎玻璃和沾着矿粉的空麻袋堆在墙边。桶边散落着一张纸。','我又翻了翻。除了抹布和空麻袋，什么都没剩下。'],
- workers:['倒下的清洁工',['cleaning_uniform'],'两个人都没了呼吸。干血凝在砖缝里，一人的手臂有大片灼痕。\n我翻开露在衣袋外的强制劳役证。「犹太人」一栏盖着红章。','我替他们理了理衣领。地上的拖痕一直延伸到门前。']
+ workers:['倒下的清洁工',['cleaning_uniform'],'两个人都没了呼吸。干血凝在砖缝里，一人的手臂有大片灼痕。\n我翻开露在衣袋外的强制劳役证。「犹太人」一栏盖着红章。','我看见两道拖痕，一直延伸到门前。']
 };
 const remarks={
  kerosene_lamp_low:'我取下灯。油面已经低到灯芯末端。',
@@ -221,11 +224,30 @@ function passageWarning(){
  else if(s.lit&&s.lens==='convex')speak('光聚成了一团，边缘还是虚的。我分不清砖缝和地面的界线。');
  else speak('这点光照不清墙后的路。我得先看清脚下才敢过去。');
 }
+const gestures={
+ snow:[2.55,'','雪落在我手心，转眼就化了。'],
+ throttle:[.58,'throttle','我一松手，油门就弹了回去。'],
+ lever:[.64,'lever','我捏到底，刹车线还是松的。'],
+ starter:[.91,'starter','我踩下启动杆。发动机咳了两声，又静了。'],
+ wipe:[.49,'wipe','我抹开积雪。指针还停在零刻度。'],
+ collar:[.85,'paper','我替他把翻起的衣领理好，掸去了肩头的雪。']
+};
 function inspect(id){
+ if(gestures[id]){
+   if(s.gesture?.id===id)return;
+   if(id!=='snow'&&(!bright()||(id==='collar'?'service':'arrival')!==s.area))return;
+   if(id==='wipe'&&s.dialClean||id==='collar'&&s.collarTended)return;
+   const [duration,cue,text]=gestures[id];
+   s.gesture={id,elapsed:0,duration};
+   if(id==='wipe')s.dialClean=true;
+   if(id==='collar')s.collarTended=true;
+   if(cue)sound.cue(cue);
+   speak(text);return;
+ }
  if(id==='train'){sound.cue('open');travel('train');return}
  if(id==='return'){travel('arrival');return}
  if(id==='passage'){
-   if(!focused()){passageWarning();return}
+   if(!s.seen&&!focused()){passageWarning();return}
    s.seen=true;travel('service');return;
  }
  if(id==='serviceDoor'){
@@ -258,6 +280,7 @@ function label(o){
  return sites[id]?.[0]||o.label;
 }
 function arrived(area,from){
+ s.gesture=null;
  s.area=area;
  if(s.lit&&s.lens)s.lastLens=s.lens;
  if(area==='service'){
@@ -273,10 +296,10 @@ function arrived(area,from){
    speak('我终于下了火车。列车旁还剩一点火光。雪落在铁皮上，沙沙地响。');
  }
 }
-// 无灯时可退向火车，补足煤油后可搜寻广场，只有聚焦光束能穿过墙角。
+// 首次过墙角要聚焦。认过路后，即使收灯也可以按原路往返。
 let warnedAt=-Infinity;
 function blocked(from,to){
- if(s.area!=='arrival'||to<=from)return false;
+ if(s.area!=='arrival'||s.seen||to<=from)return false;
  const limit=!bright()?-3.9:focused()?Infinity:4.35;
  if(to<=limit)return false;
  if(performance.now()-warnedAt>3700){

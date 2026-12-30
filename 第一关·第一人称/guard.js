@@ -86,11 +86,12 @@ for(let i=0;i<fp.count;i++){
 }
 foldGeo.computeVertexNormals();
 blanket.side=T.DoubleSide;
-mesh(foldGeo,blanket,0,0,0,bed);
+const cover=group(0,0,0,guard);
+mesh(foldGeo,blanket,0,0,0,cover);
 for(const j of [46,48,52]){
  const pts=[];
  for(let k=0;k<=32;k++)pts.push(new T.Vector3().fromBufferAttribute(fp,k*53+j));
- mesh(new T.TubeGeometry(new T.CatmullRomCurve3(pts),46,j===52?.009:.005,6,false),j===52?pine:hem,0,.005,0,bed);
+ mesh(new T.TubeGeometry(new T.CatmullRomCurve3(pts),46,j===52?.009:.005,6,false),j===52?pine:hem,0,.005,0,cover);
 }
 batch(bed);
 // 下身朝向床尾，肩膀稍朝过道。
@@ -183,6 +184,7 @@ for(let i=0;i<9;i++){
 batch(pool);batch(wound);
 // 另一侧独立的挂钩、翻领军大衣、腰带和空靴。
 const rack=group(0,0,0,coat),clothes=group(-.075,0,.177,rack);
+const boots=[];
 box(0,1.972,.029,1.053,.134,.053,trim,rack);
 for(let x of [-.425,-.07,.354]){
  bolt(x,1.994,.061,rack);
@@ -209,7 +211,8 @@ for(const s of [-1,1]){
  box(0,.105,-.002,.155,.051,.018,wool,lining).rotation.x=.34;
  rod(0,.11,.011,.009,.008,brass,'z',lining);
  for(let i=0;i<5;i++)rod(.068*s,1.518-.119*i,.142,.014,.012,brass,'z',clothes);
- const boot=group(.103*s,.008,s===1?.305:.211,rack);boot.rotation.y=s*.19-.063;
+ const boot=group(.103*s,.008,s===1?.305:.211,coat);boot.rotation.y=s*.19-.063;
+ boots.push({boot,s});
  shadow(0,.003,.088,.43,.684,boot,true);
  oval(0,.024,.096,.082,.022,.191,black,boot);
  oval(0,.074,.115,.076,.062,.168,hide,boot);
@@ -237,7 +240,7 @@ const gilt=glint(0xfabd5e,.64),ivory=glint(0xe1cf98,0),walnut=glint(0x93512b,.05
 const memo=group(-.227,1.107,.342,coat);memo.rotation.set(-.18,-.1,-.088);
 box(0,0,0,.116,.151,.018,ivory,memo);
 box(-.056,0,.002,.015,.158,.026,leather,memo);
-const cover=canvas(288,384,(g,w,h)=>{
+const bookletCover=canvas(288,384,(g,w,h)=>{
  g.fillStyle='#743728';g.fillRect(0,0,w,h);
  for(let i=0;i<5200;i++){
    g.fillStyle=i%2?'#29181643':'#ffbd7142';g.fillRect(rnd()*w,rnd()*h,1+rnd()*3,2);
@@ -247,7 +250,7 @@ const cover=canvas(288,384,(g,w,h)=>{
  g.fillStyle='#f2d398';g.textAlign='center';g.font='bold 39px Georgia,serif';g.fillText('NOTIZEN',147,114);
  g.fillRect(101,133,92,3);g.font='22px Georgia,serif';g.fillText('F.  KLATT',147,175);
 });
-box(0,0,.012,.121,.158,.006,mat(0xffffff,.86,0,{map:cover}),memo);
+box(0,0,.012,.121,.158,.006,mat(0xffffff,.86,0,{map:bookletCover}),memo);
 for(const y of [-.059,.058])box(-.055,y,.002,.015,.005,.029,brass,memo);
 span(memo,pine,[.012,.073,0],[.028,.101,0],.002);
 for(let i=0;i<6;i++){
@@ -292,10 +295,24 @@ loot('key',key,0,.003,0,.105,.147,.057);
 const stained=group(0,0,0,key);
 span(stained,stain,[-.007,.057,.006],[.003,.061,.006],.0035);
 for(const y of [-.018,-.011,-.007])oval(0,y,.003,.005,.006,.004,stain,stained);
+let tucked=0,tidy=0,lastTime,stirAt=-10;
 function update(t,reduced,state){
+ const blend=reduced||lastTime==null?1:1-Math.exp(-Math.max(0,t-lastTime)*5.5);
+ if(state.covered&&!tucked&&lastTime!=null)stirAt=t;
+ lastTime=t;
+ tucked+=(Number(!!state.covered)-tucked)*blend;
+ tidy+=(Number(!!state.bootsStraight)-tidy)*blend;
+ const lift=Math.sin(tucked*pi),shift=!state.dead&&!reduced?Math.sin((t-stirAt)*5)*Math.exp(-Math.max(0,t-stirAt)*2):0;
+ cover.scale.x=1+.12*tucked;
+ cover.position.set(.128*tucked,.082*lift+.027*tucked-.04*(1-tucked),-.057*tucked);
+ cover.rotation.x=-.042*tucked;
+ for(const {boot,s} of boots){
+   boot.rotation.y=(s*.19-.063)*(1-tidy);
+   boot.position.z=.305-(s<0?.094*(1-tidy):0);
+ }
  const cycle=reduced||state.dead?0:Math.sin(t*1.56);
  chest.scale.y=1+.009*cycle;
- chest.rotation.x=state.dead?.211:-.057+.007*cycle;
+ chest.rotation.x=state.dead?.211:-.057+.007*cycle+.13*shift;
  neck.rotation.set(state.dead?.753:.404+.027*cycle,.24,state.dead?-.51:-.139,'YXZ');
  wound.visible=pool.visible=!!state.dead;
  pocket.visible=!!(state.pocketOpen||state.keyTaken);

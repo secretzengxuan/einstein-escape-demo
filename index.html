@@ -695,6 +695,36 @@ body:has(#armarioHideOverlay.active){overflow:hidden}
 .l4-area.active{display:block}
 .l4-arrival-area{background-image:var(--square-art)}
 .l4-service-yard{background-image:var(--service-art)}
+/* 广场里的网片和轮辐在灯下投影。装饰层都留在暗幕下面，不覆盖原来的取物区。 */
+.l4-projections,.l4-tracks,.l4-coat-fold,.l4-dial-frost{position:absolute;pointer-events:none}
+.l4-projections{inset:0;width:100%;height:100%}
+.l4-projections .cast{opacity:0}
+.lamp-active .l4-projections .cast{opacity:.71}
+.lamp-concave .l4-projections .cast{opacity:.44}
+.l4-dial-frost{left:46.42%;top:52%;width:1.28%;height:1.2%;border-radius:50%;background:#aabcca;box-shadow:-.2cqw 0 .1cqw #dbe1e8;transform:rotate(22deg)}
+.l4-coat-fold{left:44.15%;top:61.6%;width:1.83%;height:3.8%;background:linear-gradient(40deg,#151c24,#39404d 61%,#1d232c 68%);clip-path:polygon(34% 0,100% 56%,80% 100%,0 22%);transform:rotate(-18deg);border-top:.34cqw solid #939ba3}
+.l4-coat-fold.tended{border:0;transform:rotate(12deg) translateY(23%);opacity:.74}
+.l4-tracks{width:20%;left:1%;bottom:1%;height:16%;opacity:0;fill:#040912;stroke:#9ca2a5;stroke-width:.6}
+.l4-tracks.fresh{animation:l4Cover 22s ease-in forwards}
+@keyframes l4Cover{0%,15%{opacity:.83}100%{opacity:0}}
+/* 雪片在一小块天光里落下，手势只落在可见的雪片上。 */
+#l4Snow{position:absolute;left:33%;top:19%;width:clamp(44px,5cqw,72px);height:clamp(44px,5cqw,72px);
+ padding:0;z-index:5;cursor:pointer;background:none;border:0;color:#c4d5ed;filter:drop-shadow(0 0 3px #a3bfeb77)}
+#l4Snow svg{width:100%;height:100%;stroke:currentColor;fill:none;stroke-width:1.1;stroke-linecap:round}
+#l4Snow use{animation:l4Drift 4s linear infinite;transform-origin:center}
+#l4Snow use:nth-child(2){animation-delay:-2.1s}
+#l4Snow use:nth-child(3){animation-delay:-1.25s}
+#l4Snow:is(:focus-visible,:hover)::after{content:"接雪";position:absolute;top:100%;left:50%;transform:translateX(-50%);color:#e0cfb5;white-space:nowrap;background:#110e0aba;padding:.13em .44em;font:13px var(--font-story)}
+@keyframes l4Drift{0%{transform:translate(0,-18px);opacity:0}40%{opacity:.83}100%{transform:translate(7px,23px);opacity:0}}
+#l4SnowPalm{position:absolute;z-index:4;pointer-events:none;left:36%;bottom:-2%;width:17%;opacity:0;filter:drop-shadow(4px 2px 5px #0b0c11ab)}
+#l4SnowPalm.raised{animation:l4Palm 2.6s ease-in-out}
+#l4SnowPalm.raised .melt{animation:l4Melt 2.6s ease-in-out}
+@keyframes l4Palm{0%,100%{transform:translateY(100%);opacity:0}27%,77%{opacity:.96;transform:none}}
+@keyframes l4Melt{0%,18%{opacity:0;transform:translateY(-70%)}45%,52%{opacity:1;transform:none}74%,100%{opacity:0}}
+@media(prefers-reduced-motion:reduce){
+ #l4Snow use{animation:none;opacity:.7}
+ #l4SnowPalm.raised,#l4SnowPalm.raised .melt{animation:none;opacity:.93}
+}
 .l4-item-layer{background:var(--square-items) center/100% 100% no-repeat;transition:opacity .28s}
 .l4-reflector{clip-path:inset(52% 53% 39% 42%)}
 .l4-jacket{clip-path:inset(48% 36% 27% 51%)}
@@ -1044,7 +1074,8 @@ body.classroom-view{
 .seminar .student .name-tag svg{display:none;width:16px;height:16px}
 .seminar .student.speaking{z-index:7;cursor:default}
 .seminar.awaiting .student.speaking{cursor:pointer}
-.seminar .student:hover .name-tag{opacity:1}
+.seminar .student:not(.speaking){cursor:pointer}
+.seminar .student:is(:hover,:focus-visible) .name-tag{opacity:1}
 .seminar .student.speaking .name-tag{opacity:1;pointer-events:auto}
 .seminar .student.speaking .name-tag::after{
   content:"";position:absolute;top:-5px;left:calc(50% - 4px);width:7px;height:7px;
@@ -1061,11 +1092,35 @@ body.classroom-view{
 @keyframes smallGlint{50%{box-shadow:0 0 12px #f8b74970,inset 0 0 8px #a2713d6b}}
 .seminar .student:focus-visible{outline:none}
 .seminar .student:focus-visible .name-tag{outline:2px solid #ffdc92;outline-offset:3px}
+.seminar .room-touch{
+  position:absolute;z-index:1;cursor:pointer;border:0;background:none;padding:0;min-width:44px;min-height:44px
+}
+.seminar .room-touch:focus-visible{outline-offset:-2px}
+.seminar .room-window{left:0;top:0;width:22%;height:34%}
+.seminar .room-desk{left:1%;bottom:0;width:55%;height:10%}
+.seminar .room-chalk{left:61%;bottom:0;transform:translateX(-50%);width:7%;height:10%}
+.seminar .room-board{left:35.5%;top:8%;width:29%;height:13%;text-align:left}
 .seminar .lecture-equation{
-  position:absolute;top:11.4%;left:37%;transform:rotate(-3deg);font:italic clamp(9px,1.3vw,17px)/1.5 Georgia,serif;
-  color:#e7e4c099;letter-spacing:1px;z-index:2;pointer-events:none
+  display:block;margin-left:6%;transform:rotate(-3deg);font:italic clamp(9px,1.3cqw,17px)/1.35 Georgia,serif;
+  color:#e7e4c0b8;letter-spacing:.04em;clip-path:inset(0);transition:clip-path .36s
 }
 .seminar .lecture-equation small{font-size:.68em;opacity:.8}
+.seminar .room-board.wiped .lecture-equation{clip-path:inset(0 0 0 100%)}
+.seminar .room-board svg{position:absolute;top:0;left:0;width:44%;height:100%;opacity:0;pointer-events:none}
+.seminar .room-board.circled svg{opacity:.8;stroke-dasharray:1;animation:chalkMark .55s ease-out}
+@keyframes chalkMark{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
+.seminar .lecture-aside{
+  position:sticky;z-index:9;bottom:0;left:0;display:block;height:0;text-align:center;pointer-events:none
+}
+.seminar .lecture-aside span:not(:empty){
+  display:inline-block;max-width:95%;transform:translateY(calc(-100% - 9px));padding:5px 12px;
+  font:clamp(13px,1.3vw,16px)/1.45 var(--font-story);color:#f6e0bb;background:#140e09e8;border-radius:3px
+}
+.seminar.farewell :is(.room-touch,.lecture-aside){display:none}
+@media(prefers-reduced-motion:reduce){
+  .seminar .lecture-equation{transition:none}
+  .seminar .room-board.circled svg{animation:none}
+}
 .seminar .lecture-lights{
   position:absolute;inset:0;z-index:3;pointer-events:none;mix-blend-mode:screen;
   background:radial-gradient(ellipse 10% 32% at 50% 6%,#ffc15e19,transparent),
@@ -1202,7 +1257,7 @@ body:has(#introOverlay.corridor.fade-out){background:#100c09}
   }
   .seminar .lecture-view{overflow-x:auto;overflow-y:hidden;overscroll-behavior-x:contain}
   .seminar #studentsContainer{height:100%;width:auto;min-width:100%;background-size:100% 100%}
-  .seminar .lecture-lights,.seminar .lecture-equation{display:none}
+  .seminar .lecture-lights{display:none}
   #lectureScene.seminar .lecture-dialog,#lectureScene.seminar.awaiting .lecture-dialog{
     width:100%;height:100%;min-height:0;max-height:none;--text-size:13px;margin:0;padding:10px 12px
   }
@@ -1230,7 +1285,7 @@ body:has(#introOverlay.corridor.fade-out){background:#100c09}
   .classroom-view .top-actions{display:flex;justify-content:space-between;min-width:100%}
   .seminar .lecture-view{overflow-x:auto;overscroll-behavior-x:contain}
   .seminar #studentsContainer{min-width:640px}
-  .seminar .lecture-lights,.seminar .lecture-equation{display:none}
+  .seminar .lecture-lights{display:none}
   #lectureScene.seminar .lecture-dialog{height:min(350px,45svh);min-height:286px;padding:13px 14px}
   #lectureScene.seminar.awaiting .lecture-dialog{height:112px;min-height:112px}
   .seminar .choices{grid-template-columns:1fr;gap:6px}
@@ -1323,6 +1378,32 @@ body.winter-car .window-inner::after{
   transition:opacity .4s
 }
 body.winter-car .window-inner.open::after{opacity:0}
+body.winter-car .window:not(:has(.open)){touch-action:none}
+.window-mist,.helmet-piece,.watch-loop{display:none}
+body.winter-car .window-mist{
+  position:absolute;inset:0;width:100%;height:100%;display:block;pointer-events:none;z-index:3;transition:opacity .4s
+}
+body.winter-car .window-inner.open .window-mist{opacity:0}
+/* 沿原画里皮带和钢盔的轮廓取景，露出的木板取自右邻一块同色板。 */
+body.winter-car .helmet-piece{
+  position:absolute;pointer-events:none;inset:0;z-index:2;transform-origin:12.45% 17.3%;
+  clip-path:polygon(11.98% 17.25%,13.02% 17.25%,12.91% 31.71%,13.24% 32.75%,13.13% 34.84%,14.34% 35.42%,15.11% 36.34%,15.60% 37.85%,16.04% 40.74%,16.10% 42.94%,16.87% 45.83%,15.33% 45.72%,13.63% 45.83%,11.59% 45.72%,10.27% 45.14%,9.23% 45.49%,7.20% 45.25%,8.46% 42.59%,8.68% 39.93%,9.07% 37.73%,9.62% 36.23%,10.66% 35.19%,11.43% 34.72%,11.37% 33.10%,11.76% 31.94%)
+}
+body.winter-car .helmet-piece::before{
+  content:"";position:absolute;inset:0;background:var(--winter-painting) center/100% 100% no-repeat
+}
+body.winter-car .helmet-wood::before{transform:translateX(-10.2%)}
+@media(prefers-reduced-motion:no-preference){
+  body.winter-car .scene.nudged .helmet-piece{display:block}
+  body.winter-car .scene.nudged .helmet-moving{
+    animation:helmetSwing 2.6s ease-in-out;filter:drop-shadow(2px 4px 3px #0f070795)
+  }
+  @keyframes helmetSwing{
+    0%{transform:rotate(0);animation-timing-function:ease-out}
+    9%{transform:rotate(-10deg)}27%{transform:rotate(5.8deg)}45%{transform:rotate(-3.3deg)}
+    63%{transform:rotate(1.8deg)}81%{transform:rotate(-.8deg)}100%{transform:rotate(0)}
+  }
+}
 body.winter-car .window:hover{box-shadow:inset 0 0 0 1px #fff9,0 0 9px #fae5bb80}
 body:is(.winter-car,.sleeper-car) #trainScene[data-car] .tree-line .tree{
   top:6%;height:84%;width:auto;aspect-ratio:384/448;border-radius:0;
@@ -1357,6 +1438,21 @@ body.winter-car .watch-face-sm .watch-tick-sm{top:2px;height:4px;background:#896
 body.winter-car .watch-face-sm .watch-tick-sm-5{height:8px;background:#433322}
 body.winter-car .watch-face-sm .watch-hand-sec{background:#9f291a}
 body.winter-car .watch-digital-sm{margin-top:12px;color:#e0c391}
+body.winter-car :is(#smallWatchFace,#floatDigital){cursor:pointer}
+body.winter-car #floatDigital{position:relative;width:fit-content;margin-inline:auto}
+body.winter-car #floatDigital::after{content:"";position:absolute;inset:50% -6px auto;height:44px;transform:translateY(-50%)}
+body.winter-car #smallWatchFace.turned>*{visibility:hidden}
+body.winter-car #smallWatchFace.turned::after{
+  position:absolute;inset:0;content:"为时间而存在的人\A · 赠于玛丽 ·";white-space:pre;display:grid;place-items:center;
+  color:#493019;text-shadow:0 1px #f4da95;border-radius:50%;font:12px/2 var(--font-story);
+  background:radial-gradient(circle,transparent 57%,#6f4619 58%,#e8c480 60%,transparent 62%),
+    repeating-radial-gradient(circle,#58321024 0 1px,transparent 1px 2px),linear-gradient(125deg,#713d13,#f0d494 45%,#bb894d 70%,#755128)
+}
+body.winter-car .watch-loop{
+  display:block;position:absolute;right:-25px;top:22%;width:44px;height:70%;background:none;border:0;
+  padding:0;filter:drop-shadow(1px 3px 2px #060300);transform-origin:22% 3%;cursor:pointer
+}
+.watch-loop svg{width:100%;height:100%}
 body.winter-car .note{left:74.55%;top:48.2%;width:5.55%;height:12.6%}
 body.winter-car .door{left:83.3%;top:8.6%;width:15.2%;height:83%}
 body.winter-car .door-lock{position:absolute;top:53%;left:9%;font-size:0;background:none;border:0;margin:0}
@@ -1578,6 +1674,11 @@ body:is(.winter-car,.sleeper-car) #keypadDisplay{
   margin:0 auto 22px;outline:none;letter-spacing:0;
   background:linear-gradient(#130e09,#32251b) padding-box,var(--brass-edge) border-box;
   box-shadow:0 0 0 2px #0d0805,0 2px 0 2px #b48c5585,inset 0 3px 6px #000a
+}
+body.winter-car #keypadDisplay{position:relative;column-gap:10px}
+body.winter-car #keypadDisplay::after{
+  content:"";position:absolute;left:50%;bottom:24%;transform:translateX(-50%);width:6px;height:6px;
+  background:radial-gradient(circle at 35% 27%,#fff4c7,#dbb762 55%,#916329);box-shadow:0 1px 2px #000;border-radius:50%
 }
 body:is(.winter-car,.sleeper-car) .lock-wheel{
   display:grid;place-items:center;font:500 35px/1 Georgia,serif;font-variant-numeric:tabular-nums;
@@ -2309,6 +2410,25 @@ body:has(#backpackOverlay.active) #toast.outfit-change{visibility:hidden}
 :is(#l4ObjectModal,#l3LifeCabinetModal) button[onclick^="pickup"]{background:var(--brass-btn);border-color:#b79157}
 #l3LifeCabinetChoices>p{color:#c5b298!important}
 #l4ObjectModal .ui-choice-list:empty{display:none}
+#l4ObjectModal .l4-controls{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+#l4ObjectModal .l4-controls button{text-align:center;padding:7px 4px;white-space:nowrap}
+#l4ObjectModal .l4-return{text-align:center}
+#l4Dashboard{margin:auto;display:block;max-width:100%;height:clamp(65px,14dvh,105px);overflow:visible}
+#l4Dashboard .dial-cover{transform-origin:70px 52px;transition:transform .46s,opacity .42s}
+#l4Dashboard.cleaned .dial-cover{opacity:0;transform:translateX(38px) scaleX(.08)}
+#l4Dashboard .bike-grip{transform-origin:221px 43px}
+#l4Dashboard .bike-lever{transform-origin:183px 50px}
+#l4Dashboard .bike-pedal{transform-origin:326px 86px}
+@media(prefers-reduced-motion:reduce){#l4Dashboard .dial-cover{transition:none}}
+#l4ObjectModal .l4-machine-note{min-height:1.65em;margin:0;font-size:14px;color:#dec7a2}
+@media(orientation:landscape) and (max-height:490px){
+ #l4ObjectModal .modal:has(#l4Dashboard){max-width:670px!important;display:grid;grid-template-columns:1fr 1fr;column-gap:18px;align-items:center}
+ #l4ObjectModal .modal:has(#l4Dashboard) h2{grid-area:1/1;padding-inline:0}
+ #l4ObjectModal .modal:has(#l4Dashboard) .panel-close-x{grid-area:1/2;z-index:2;align-self:start}
+ #l4ObjectModal .modal:has(#l4Dashboard) #l4ObjectModalDescription{grid-area:2/1;margin:0}
+ #l4ObjectModal .modal:has(#l4Dashboard) #l4ObjectModalChoices{grid-area:2/2;margin:0}
+ #l4ObjectModal .modal:has(#l4Dashboard) #l4Dashboard{height:auto;width:100%}
+}
 #opticalBench .bench-lamp{position:absolute;--art:98px;left:0;top:6px;z-index:1}
 #opticalBench #opticalBenchFlame{top:48px!important;left:44px!important;z-index:2;opacity:.65;transform:scale(.62);mix-blend-mode:screen}
 #opticalBench #opticalBenchFlame::before{display:none}
@@ -2658,6 +2778,62 @@ html.preparing #infoOverlay .knowledge-panel{background:linear-gradient(126deg,#
   .arrival-mark{height:38px}.arrival-content h1{font-size:25px;margin:5px 0 14px}
   .arrival-meta,#assetMessage,.arrival-actions{margin-top:8px}
 }
+/* 第九节，手能碰到的布料和铸铁。命中范围留在实物上。 */
+.berth-touch{position:absolute;z-index:7;min-width:44px;min-height:44px;padding:0;border:0;background:none;cursor:pointer}
+.berth-touch:focus-visible{outline:2px solid #e1b571;outline-offset:2px}
+.berth-touch:is(:hover,:focus-visible)::after{
+  content:attr(aria-label);position:absolute;left:0;bottom:100%;padding:4px 9px;
+  background:#180e09e6;color:#f3dfbc;white-space:nowrap;font:14px var(--font-story)
+}
+#berthBlanket{left:0;top:60%;width:10.6%;height:23%}
+#berthRadiator{left:32%;top:69%;width:23%;height:22%}
+#berthThrow{position:absolute;z-index:5;pointer-events:none;left:0;top:54%;width:26%;height:36%;
+  opacity:0;transform-origin:left center;transform:scaleX(.44);filter:drop-shadow(2px 4px 3px #080401a6)}
+#level2Elements.covered #berthThrow{opacity:1;transform:none}
+#level2Elements:has(.soldier-dead) :is(#berthThrow,#berthBlanket){display:none}
+@media(prefers-reduced-motion:no-preference){#berthThrow{transition:opacity .32s,transform .56s ease-out}}
+/* 军靴是否倒地和大衣口袋是否翻空独立。两幅对位原画分别负责上、下半部。 */
+.sleeper-car .scene:has(#coat:not(.boots-in-line,.searched-out)) .coat-cleared{
+  display:block;background-image:url("scenes/car9-searched.webp");clip-path:inset(74.5% 24.9% 4.4% 61%);
+  mask-image:linear-gradient(transparent 74.5%,#000 75.4% 94.5%,transparent 95.6%)
+}
+.sleeper-car .scene:has(#coat.boots-in-line.searched-out) .coat-cleared{clip-path:inset(37% 28.4% 26% 59%)}
+#coat:not(.boots-in-line)::after{content:"";position:absolute;left:80%;width:65%;bottom:0;height:18%}
+#memoPageContent{display:flow-root}
+#pressedBranch{float:right;margin:0 0 6px 10px;max-width:96px;text-align:center}
+#pressedBranch button{display:block;margin:auto;padding:4px;min-width:72px;min-height:44px;border:0;
+  background:transparent;color:#653915;font:13px var(--font-story);cursor:pointer}
+#pressedBranch svg{display:block;width:62px;margin:0 auto 4px;filter:drop-shadow(1px 2px 1px #41230e55)}
+#pressedBranch button:hover,#pressedBranch button:focus-visible{outline:1px solid #9d693a}
+#pressedBranch.held svg{transform:rotate(16deg) translateY(-4px);filter:drop-shadow(4px 5px 3px #41230e99)}
+#pressedBranch small{display:block;color:#68391c;line-height:1.5}
+/* 试戴只改变眼前的画面。镜片之外压暗，背包保持原页。 */
+#backpackOverlay:has(~ #lensStudy.active){visibility:hidden}
+body:has(#lensStudy.active,#armarioHideOverlay.after-search.active) #toast{visibility:hidden}
+body:has(#lensStudy.active) :is(.train-scene,.level3-scene,.night-exterior-scene){overflow:hidden!important}
+#lensStudy{z-index:3040;touch-action:none;cursor:crosshair;overflow:hidden;
+  backdrop-filter:none;-webkit-backdrop-filter:none;background:none}
+#lensStudy .lens-ring{pointer-events:none;position:absolute;left:var(--cx);top:var(--cy);
+  width:var(--diameter);aspect-ratio:1;transform:translate(-50%,-50%);border-radius:50%;
+  border:3px solid #b3996d;box-shadow:0 0 0 2px #392610,0 0 0 160vmax #090706ef,
+  inset 5px 7px 13px #ffedca22,inset -5px -7px 24px #030b1380}
+#lensStudy.myopia .lens-ring{aspect-ratio:1.28;border-color:#83786b}
+#lensStudy .panel-close-x{position:absolute;right:max(12px,env(safe-area-inset-right));top:12px;
+  width:auto;min-height:44px;margin:0;padding:7px 14px;border:1px solid #9b7945;background:#241a11;color:#f0d7ac;
+  font:15px var(--font-story);border-radius:4px;cursor:pointer}
+#armario.dented.opened::after{content:"";position:absolute;left:81%;top:40%;width:12%;height:4%;
+  background:linear-gradient(#110701 24%,#643819 68%,#e4a96a);transform:rotate(25deg);opacity:.92;
+  clip-path:polygon(0 24%,30% 31%,18% 3%,81% 18%,100% 50%,77% 93%,12% 85%,28% 61%)}
+#armarioHideOverlay:not(.after-search) #quietHanger,
+#armarioHideOverlay.after-search :is(#pauseArmarioBtn,#steadyBreathBtn,#armarioFightBtn){display:none!important}
+#armarioHideOverlay #quietHanger[aria-pressed=true]{background:#3e311c;color:#efdba5;border-color:#b69854}
+.hanging-wire{display:none;position:absolute;left:2%;top:-4%;width:31%;height:48%;color:#a5875d;
+  opacity:.64;transform-origin:52% 1%;filter:drop-shadow(2px 3px 3px #030201)}
+.after-search .hanging-wire{display:block}
+@media(prefers-reduced-motion:no-preference){
+  .after-search:not(.holding-wire) .hanging-wire{animation:wireSway 2.1s ease-in-out infinite alternate}
+  @keyframes wireSway{from{transform:rotate(-5deg)}to{transform:rotate(6deg)}}
+}
 </style>
 <script>window.__EINSTEIN_RELEASE__=true;window.__EINSTEIN_ALLOW_DEV_TOOLS__=true;</script>
 </head>
@@ -2811,9 +2987,16 @@ html.preparing #infoOverlay .knowledge-panel{background:linear-gradient(126deg,#
 <div class="lecture-view" id="lectureView">
 <div class="students" id="studentsContainer">
 <div class="courtyard-snow" id="lectureSnow" aria-hidden="true"></div>
+<button class="room-touch room-window" aria-label="望向窗外" onclick="cabinDetails.classroom('window')"></button>
+<button class="room-touch room-board" id="lectureBoard" aria-label="擦去公式" onclick="cabinDetails.classroom('board')">
+  <span class="lecture-equation" aria-hidden="true">E = mc²<br><small>iħ ∂ψ/∂t = Ĥψ</small></span>
+  <svg viewBox="0 0 160 70" preserveAspectRatio="none" aria-hidden="true"><path d="M137 13C95 -8 1 10 5 40S147 74 153 36Q155 12 115 9" pathLength="1" fill="none" stroke="#efebca" stroke-width="1.8" stroke-linecap="round"/></svg>
+</button>
+<button class="room-touch room-desk" aria-label="轻敲讲台" onclick="cabinDetails.classroom('desk')"></button>
+<button class="room-touch room-chalk" aria-label="拿起粉笔" onclick="cabinDetails.classroom('chalk')"></button>
 <div id="lectureSeats"></div>
 </div>
-<span class="lecture-equation" aria-hidden="true">E = mc²<br><small>iħ ∂ψ/∂t = Ĥψ</small></span>
+<output class="lecture-aside"><span id="lectureAside"></span></output>
 <div class="lecture-lights" aria-hidden="true"></div>
 </div>
 <!-- 课堂对话框 -->
@@ -2864,6 +3047,7 @@ html.preparing #infoOverlay .knowledge-panel{background:linear-gradient(126deg,#
 <div class="hat-string"></div>
 <div class="hat-helm"></div>
 <div class="hat-label">🎖️ 悬挂的士兵钢盔</div></div>
+<i class="helmet-piece helmet-wood" aria-hidden="true"></i><i class="helmet-piece helmet-moving" aria-hidden="true"></i>
 
 <div class="spec-plate" onclick="checkSpecPlate()">
 <div class="logo-text">DR</div>
@@ -2886,6 +3070,14 @@ html.preparing #infoOverlay .knowledge-panel{background:linear-gradient(126deg,#
 <div class="watch-hand-min" id="floatMinHand"></div>
 <div class="watch-center"></div></div>
 <div class="watch-digital-sm" id="floatDigital">00:00:00</div>
+<button class="watch-loop" aria-label="拨动表链" onclick="cabinDetails.watch('chain')">
+  <svg viewBox="0 0 44 122" preserveAspectRatio="none" aria-hidden="true" fill="none">
+    <path id="pocketLinks" d="M2 2Q21 4 16 49C9 132 40 135 35 74Q33 40 26 20" stroke="#764317" stroke-width="5"/>
+    <use href="#pocketLinks" stroke="#f7cb71" stroke-dasharray="3 2" stroke-width="3"/>
+    <use href="#pocketLinks" stroke="#5b330e" stroke-width="1"/>
+    <circle cx="26" cy="18" r="5" stroke="#eac279" stroke-width="2"/>
+  </svg>
+</button>
 </div>
 
 <!-- ===== 关卡 2:军人士兵宿舍车厢 ===== -->
@@ -2901,6 +3093,23 @@ html.preparing #infoOverlay .knowledge-panel{background:linear-gradient(126deg,#
 <div class="car-nameplate-line3">DRG · 1937 · DEUTSCHLAND</div>
 </div>
 <!-- 床铺、衣物和门旁装置共用原画的坐标。 -->
+<button id="berthBlanket" class="berth-touch" aria-label="毛毯" onclick="touchBerth('毛毯')"></button>
+<button id="berthRadiator" class="berth-touch" aria-label="暖气片" onclick="touchBerth('暖气片')"></button>
+<svg id="berthThrow" viewBox="0 0 160 106" preserveAspectRatio="none" aria-hidden="true">
+  <defs>
+    <linearGradient id="berthWool" x2="12%" y2="90%">
+      <stop stop-color="#796148"/><stop offset=".14" stop-color="#4a3524"/><stop offset=".24" stop-color="#68523c"/>
+      <stop offset=".45" stop-color="#3a291e"/><stop offset=".74" stop-color="#2d2219"/><stop offset="1" stop-color="#181109"/>
+    </linearGradient>
+    <pattern id="berthWeave" width="3" height="3" patternUnits="userSpaceOnUse">
+      <path d="M0 0L3 3M0 3L3 0" stroke="#cda976" stroke-width=".4"/>
+    </pattern>
+    <path id="berthDrape" d="M0 30Q31 8 64 9L99 3Q114 11 144 17L155 25 148 51 152 83Q133 90 114 82L92 94 60 91 43 100 35 58 0 45Z"/>
+  </defs>
+  <use href="#berthDrape" fill="url(#berthWool)"/><use href="#berthDrape" fill="url(#berthWeave)" opacity=".56"/>
+  <path d="M18 25Q56 10 91 17L64 21 46 43 45 23ZM60 90Q82 63 89 25L84 76ZM130 23L118 81 105 62ZM145 37L137 78 134 67Z" fill="#180e07" opacity=".55"/>
+  <path d="M41 86L60 81 91 84 116 73Q136 79 150 72M4 32Q34 20 76 13L99 8 141 20" stroke="#b4966a" opacity=".46" fill="none" stroke-width="2"/>
+</svg>
 <div class="soldier" onclick="checkSoldier()">
 <svg class="pocket-lining" aria-hidden="true" viewBox="0 0 38 52">
 <path d="M2 10L34 4 35 11 6 16Z" fill="#140e09"/>
@@ -2955,12 +3164,33 @@ html.preparing #infoOverlay .knowledge-panel{background:linear-gradient(126deg,#
 <div class="night-exterior-scene" id="nightExteriorScene">
 <div class="scene night-exterior-stage" id="nightExteriorStage">
 <div class="l4-area l4-arrival-area active" id="l4ArrivalArea">
+<svg class="l4-projections" viewBox="0 0 1825 862" preserveAspectRatio="none" aria-hidden="true">
+  <defs>
+    <pattern id="l4NetLinks" width="23" height="23" patternUnits="userSpaceOnUse"><path d="M0 0 23 23M0 23 23 0" stroke="#0b1016" stroke-width="2"/></pattern>
+    <g id="l4Net">
+      <path d="M0 124V0L200 0 211 8 224 0H240V124Z" fill="url(#l4NetLinks)" stroke="#14151b" stroke-width="5"/>
+      <path d="M0 133V-8M240 -4V128" fill="none" stroke="#0b1016" stroke-width="8"/>
+    </g>
+    <g id="l4Wheel" stroke="#05080d" fill="none">
+      <ellipse rx="99" ry="33" stroke-width="14"/><ellipse rx="86" ry="28" stroke-width="3"/>
+      <path d="M-85 0H85M0 -27V27M-64 19 64 -19M-64 -19 64 19M-33 -25 33 25M-33 25 33 -25M-78 10 78 -10M-78 -10 78 10" stroke-width="2"/>
+      <ellipse rx="17" ry="6" fill="#05080d"/>
+    </g>
+  </defs>
+  <g transform="translate(969 353) skewY(1.8) scale(.84 1)">
+    <use href="#l4Net" class="cast" id="l4MeshShadow"/>
+    <use href="#l4Net" opacity=".78"/>
+    <path d="M0 122V0H198L210 8 224 0H240V121" stroke="#687481" stroke-opacity=".59" stroke-width="3" fill="none"/>
+  </g>
+  <g class="cast" id="l4WheelShadow"><use href="#l4Wheel" x="785" y="719"/><use href="#l4Wheel" x="1091" y="705"/></g>
+</svg>
 <div class="l4-item-layer l4-reflector" aria-hidden="true"></div>
 <div class="l4-item-layer l4-jacket" aria-hidden="true"></div>
 <div class="l4-item-layer l4-paper" aria-hidden="true"></div>
 <i class="search-art debris-cleared" aria-hidden="true"></i>
 <i class="search-art motorcycle-cleared" aria-hidden="true"></i>
 <i class="search-art crate-cleared" aria-hidden="true"></i>
+<i class="l4-dial-frost" id="l4DialFrost" aria-hidden="true"></i>
 <div class="l4-train-door" id="l4Train" onclick="returnToLevel3FromSquare()"><div class="l4-scene-label l4-train-door-label">火车门<br><span>返回火车</span></div></div>
 <div class="l4-object l4-weak-lamp" id="l4WeakLamp" onclick="inspectL4WeakLamp()"><div class="l4-scene-label">列车旁的挂钩</div></div>
 <div class="l4-object l4-debris" id="l4Debris" onclick="inspectL4Debris()"><div class="l4-scene-label">废弃物品堆</div></div>
@@ -2970,8 +3200,15 @@ html.preparing #infoOverlay .knowledge-panel{background:linear-gradient(126deg,#
 <div class="l4-forward" id="l4Forward" onclick="l4MoveForward()"><div class="l4-scene-label">前进</div></div>
 </div>
 <div class="l4-area l4-service-yard" id="l4ServiceArea">
+<svg class="l4-tracks" id="l4Tracks" aria-hidden="true" viewBox="0 0 370 105">
+  <defs><g id="l4Print"><path d="M4 1H16Q26 6 16 11H4ZM1 1H-6V11H1Z"/><path d="m9 1 3 5-3 5m5-10 3 5-3 5"/></g></defs>
+  <use href="#l4Print" transform="translate(17 9) rotate(13)"/><use href="#l4Print" transform="translate(65 30) rotate(9)"/>
+  <use href="#l4Print" transform="translate(120 25) rotate(12) scale(1.2)"/><use href="#l4Print" transform="translate(188 55) rotate(6) scale(1.3)"/>
+  <use href="#l4Print" transform="translate(257 49) rotate(10) scale(1.5)"/><use href="#l4Print" transform="translate(328 78) rotate(9) scale(1.6)"/>
+</svg>
 <i class="search-art worker-cleared" aria-hidden="true"></i>
 <i class="search-art refuse-cleared" aria-hidden="true"></i>
+<i class="l4-coat-fold" id="l4CoatFold" aria-hidden="true"></i>
 <div class="l4-area-return" id="l4AreaReturn" onclick="l4ReturnToArrivalArea()"><div class="l4-scene-label">返回广场</div></div>
 <div class="l4-object l4-fallen-workers light-dependent" id="l4FallenWorkers" onclick="inspectL4FallenWorkers()"><div class="l4-scene-label">倒下的清洁工</div></div>
 <div class="l4-object l4-service-refuse light-dependent" id="l4ServiceRefuse" onclick="inspectL4ServiceRefuse()"><div class="l4-scene-label">清洁垃圾堆</div></div>
@@ -2979,6 +3216,23 @@ html.preparing #infoOverlay .knowledge-panel{background:linear-gradient(126deg,#
 </div>
 <div class="l4-darkness" id="l4Darkness"></div>
 <div class="l4-light-glow" id="l4LightGlow"></div>
+<button id="l4Snow" data-scene-interactive="true" aria-label="伸手接雪" onclick="catchL4Snow()">
+  <svg viewBox="0 0 56 56" aria-hidden="true"><defs><path id="l4Crystal" d="M0 -5V5M-4.4 -2.5 4.4 2.5M-4.4 2.5 4.4 -2.5"/></defs>
+    <use href="#l4Crystal" x="17" y="26"/><use href="#l4Crystal" x="37" y="30"/><use href="#l4Crystal" x="26" y="22"/>
+  </svg>
+</button>
+<svg id="l4SnowPalm" viewBox="0 0 180 189" aria-hidden="true">
+  <defs>
+    <linearGradient id="l4SkinTone" x2="0.7" y2="1"><stop stop-color="#b39579"/><stop offset=".64" stop-color="#765444"/><stop offset="1" stop-color="#38281f"/></linearGradient>
+    <linearGradient id="l4CuffTone" x2=".4" y2="1"><stop stop-color="#635246"/><stop offset=".5" stop-color="#201b1a"/><stop offset="1" stop-color="#09080a"/></linearGradient>
+  </defs>
+  <g stroke="#2b201e" stroke-width="1.1">
+    <path fill="url(#l4SkinTone)" d="M20 144Q37 124 36 92L33 50Q33 39 39 39Q44 39 45 48L50 71L52 22Q54 9 61 16Q66 20 63 68L74 11Q78 3 84 10Q87 16 76 68L94 22Q99 15 104 21Q109 25 91 76Q88 93 98 88L116 74Q127 68 133 76Q136 81 125 85L99 115Q75 133 65 159Z"/>
+    <path d="M42 86Q65 69 82 83M46 99Q54 88 73 91M68 121Q59 103 91 81M52 45 62 46M73 41 81 43M89 51 98 55M104 94 111 96" fill="none" opacity=".52"/>
+    <path d="M0 175 20 121Q50 115 82 151L70 189H0Z" fill="url(#l4CuffTone)"/><path d="M15 132Q40 124 78 161" fill="none" stroke="#8c7a69"/>
+  </g>
+  <g class="melt" fill="#f4f4ed"><circle cx="54" cy="84" r="2.6"/><circle cx="66" cy="91" r="1.7"/><circle cx="82" cy="75" r="2.1"/></g>
+</svg>
 <div class="night-exterior-kicker" id="l4AreaKicker">深夜 · 无灯广场</div>
 <div class="l4-lamp-hint" id="l4LampHint">煤油灯已取出 · 移动光源观察 · 点击空白收起</div>
 </div>
@@ -3003,6 +3257,16 @@ html.preparing #infoOverlay .knowledge-panel{background:linear-gradient(126deg,#
 </div></div>
 
 <!-- 第 8 节生活柜 -->
+<div class="modal-overlay" id="quietCabinet" role="dialog" aria-modal="true" aria-labelledby="quietCabinetTitle" onclick="if(event.target===this)closePanelOverlay('quietCabinet')">
+<div class="modal" style="max-width:410px">
+<button class="panel-close-x" onclick="closePanelOverlay('quietCabinet')" aria-label="关闭军衣柜">×</button>
+<h2 id="quietCabinetTitle">军衣柜</h2>
+<p id="quietCabinetText">大衣下摆还在晃。木头上多了一道浅浅的凹痕。</p>
+<div class="ui-choice-list">
+<button id="feelDent" class="ui-choice-btn" onclick="feelArmarioDent()">摸一摸凹痕</button>
+<button id="returnToCabinet" class="ui-choice-btn" onclick="returnToQuietCabinet()">再躲进衣柜</button>
+</div>
+</div></div>
 <div class="modal-overlay" id="l3LifeCabinetModal" onclick="if(event.target===this)closeL3LifeCabinet()">
 <div class="modal" style="max-width:470px">
 <button class="panel-close-x" onclick="closeL3LifeCabinet()" aria-label="关闭生活柜">×</button>
@@ -3051,6 +3315,10 @@ html.preparing #infoOverlay .knowledge-panel{background:linear-gradient(126deg,#
 <div class="armario-hide-kicker" id="armarioHideTitle">军衣柜内 · 第 8 节车厢</div>
 <div class="armario-threat" id="armarioThreat" role="status" aria-live="polite"><span id="armarioThreatText">柜门刚刚合上</span></div>
 <div class="armario-slit-scene" id="armarioSlitScene" data-phase="0" role="img" aria-label="从柜门缝看见摇晃的车厢灯光">
+<svg class="hanging-wire" viewBox="0 0 204 118" fill="none" stroke="currentColor" stroke-width="3" aria-hidden="true" style="z-index:4">
+  <path d="M86 21C79 -4 125 -3 111 21L101 32V42L193 90Q204 99 188 100H16Q-1 98 11 90L101 42"/>
+  <path d="M98 31L105 33M98 36L105 38" stroke="#e2b777"/>
+</svg>
 <div class="armario-slit-plate" aria-hidden="true">
 <svg class="armario-slit-gap" viewBox="0 0 110 413" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg" focusable="false">
 <defs>
@@ -3120,6 +3388,7 @@ html.preparing #infoOverlay .knowledge-panel{background:linear-gradient(126deg,#
 <div class="armario-hide-actions">
 <button id="pauseArmarioBtn" onclick="toggleL3Pause()">暂停</button>
 <button id="steadyBreathBtn" onclick="steadyBreathInArmario()">压低呼吸</button>
+<button id="quietHanger" onclick="toggleQuietHanger()" aria-pressed="false">按住衣架</button>
 <button id="listenArmarioBtn" onclick="listenAtArmarioDoor()">贴近柜门听</button>
 <button id="armarioFightBtn" style="display:none" onclick="armarioFightAction()">🗡️ 握紧带血的刺刀</button>
 <button id="leaveArmarioBtn" onclick="leaveArmario()">出去</button>
@@ -3231,6 +3500,10 @@ html.preparing #infoOverlay .knowledge-panel{background:linear-gradient(126deg,#
 </div>
 </div></div>
 
+<div class="knowledge-overlay" id="lensStudy" role="dialog" aria-modal="true" aria-label="试戴眼镜">
+  <div class="lens-ring" aria-hidden="true"></div>
+  <button class="panel-close-x" onclick="removeReadingPair()">摘下</button>
+</div>
 <!-- ===== 背包统一合成界面 ===== -->
 <div class="modal-overlay" id="craftingModal" onclick="if(event.target===this)closeCrafting()">
 <div class="modal crafting-modal">
@@ -3410,6 +3683,8 @@ var gameState = {
   l4ReflectorTaken: false,
   l4RailTaken: false,
   l4MotorcycleUniformTaken: false,
+  l4DialClean: false,
+  l4CollarTended: false,
   l4MotorcycleUniformWorn: false,
   l4EquipmentListTaken: false,
   l4OpticalAssembled: false,
@@ -3456,6 +3731,7 @@ gameState.backpack = [createOriginalOutfit()];
 }
 
 function resetLevel2Progress(){
+Object.assign(gameState,{covered:false,bootsStraight:false,flowerPage:1,flowerHeld:false,petalLost:false,firstCrossing:null});
 gameState.pwdFound = false;
 gameState.memoFound = false;
 gameState.memoOpened = false;
@@ -3496,6 +3772,8 @@ gameState._keyCancelHandler = null;
 // 统一场景骨架：课堂、前两节车厢和第三节车厢只切换内容，不改变主容器比例。
 // 只从现场拾取标志判定是否翻空，背包中的物品即使被拆解、合成也不会重新出现。
 function syncSearchSites(){
+document.getElementById('level2Elements').classList.toggle('covered',!!gameState.covered && !gameState.soldierDead);
+document.getElementById('coat').classList.toggle('boots-in-line',!!gameState.bootsStraight);
 var coatEmpty=gameState.pocketChecked && gameState.pocketRightChecked && gameState.daggerTaken;
 var cabinetEmpty=gameState.l3ReadingGlassesTaken && gameState.l3MyopiaGlassesTaken && gameState.l3CabinetFileTaken;
 function empty(el,flag){
@@ -3802,6 +4080,7 @@ var lectureRows = ['', '前排', '中排', '后排'];
 function renderStudents(){
   var container = document.getElementById('lectureSeats');
   if(!container) return;
+  cabinDetails.resetClass();
   var hand = '<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M6.5 12V5.5a1.5 1.5 0 0 1 3 0V11 3.6a1.5 1.5 0 0 1 3 0V11 4.25a1.5 1.5 0 0 1 3 0V11 7a1.5 1.5 0 0 1 3 0v7c0 4-2.2 7.5-7 7.5-2.8 0-4.5-1.2-6-3.6L2.3 12c-.8-1.6 1.5-2.9 2.6-1.5L6.5 13Z"/></svg>';
   container.innerHTML = studentsData.map(function(s){
     var b = s.bounds;
@@ -3813,8 +4092,13 @@ function renderStudents(){
   container.querySelectorAll('.student').forEach(function(seat){
     var person=studentsData[Number(seat.dataset.id)];
     seat.setAttribute('aria-label', lectureRows[person.row]+'，'+person.name);
-    seat.setAttribute('aria-disabled','true');
-    seat.tabIndex=-1;
+    var gaze;
+    seat.addEventListener('pointerenter',function(e){
+      if(e.pointerType==='mouse') gaze=setTimeout(function(){cabinDetails.lookAt(seat,person);},650);
+    });
+    ['pointerleave','pointerdown'].forEach(function(type){
+      seat.addEventListener(type,function(){clearTimeout(gaze);});
+    });
   });
   var snow = document.getElementById('lectureSnow');
   if(!snow.childElementCount){
@@ -3842,14 +4126,17 @@ if(typeof ResizeObserver!=='undefined'){
 function clearCurrentSpeaker(){
   document.querySelectorAll('#lectureSeats .speaking').forEach(function(seat){
     seat.classList.remove('speaking');
-    seat.tabIndex=-1;
-    seat.setAttribute('aria-disabled','true');
+    seat.tabIndex=0;
+    seat.setAttribute('aria-disabled','false');
   });
 }
 
 function onStudentClick(id){
-  if(!document.getElementById('lectureScene').classList.contains('active') ||
-     lectureChosen || pendingSpeakerId !== id) return;
+  if(!document.getElementById('lectureScene').classList.contains('active')) return;
+  if(lectureChosen || pendingSpeakerId !== id){
+    cabinDetails.lookAt(document.querySelector('#lectureSeats .student[data-id="'+id+'"]'),studentsData[id]);
+    return;
+  }
   clearPendingTimer();
   pendingSpeakerId=-1;
   var student=studentsData[id];
@@ -4208,6 +4495,7 @@ gameState.level = 1;
 setActiveScene('train');
 setTrainCarNameplate(1);
 var train = document.getElementById('trainScene');
+cabinDetails.resetCar(train);
 document.getElementById('level2Elements').style.display='none';
 train.querySelectorAll('.hat,.win-plate,.spec-plate,.note,.watch').forEach(function(el){el.style.display='';});
 var pane=train.querySelector('.window-inner');
@@ -4383,12 +4671,192 @@ for(var i=0;i<60;i++){var t=document.createElement('div');
 t.className='watch-tick-sm'+(i%5===0?' watch-tick-sm-5':'');
 t.style.transform='translateX(-50%) rotate('+(i*6)+'deg)';f.appendChild(t);}})();
 
+// 可选的小动作只改变布景和短声响。举手、知识解锁和列车计时仍由各自的流程管理。
+const cabinDetails=(()=>{
+  const byId=id=>document.getElementById(id);
+  const expressions=[
+    '把两只手交叠起来，朝我点了点头。','像要开口，目光却又落回书上。',
+    '用笔尖在纸上点了两下。','悄悄把书往身边挪了挪。',
+    '赶紧补上最后一行笔记。','迎着我的目光，微微一笑。',
+    '手里的笔停在了半空。','用指尖压住翘起的书页。',
+    '轻轻抿了抿嘴，把笔握紧了。','皱着眉，似乎还在心算。',
+    '推了推眼镜，坐直了些。','朝窗外看了一眼，又转过头来。'
+  ];
+  let asideTimer, mistTimer, swingTimer, redrawMist;
+  function motion(el,frames,ms){
+    if(el.animate && !window.matchMedia('(prefers-reduced-motion: reduce)').matches)
+      el.animate(frames,{duration:ms,easing:'ease-in-out'});
+  }
+  // 一次敲击用几种快速衰减的共振叠成。复用已有音频上下文，不增加下载。
+  const tones={
+    wood:[[155,.09,.13],[393,.052,.08],[863,.025,.04]],
+    glass:[[1105,.026,.28],[1710,.019,.19],[3082,.01,.09]],
+    metal:[[231,.06,.36],[620,.036,.29],[1288,.016,.39],[2091,.012,.13]],
+    chain:[[1782,.021,.09],[2880,.015,.065,.05],[1379,.021,.19,.12]],
+    starter:[[354,.043,.12],[128,.113,.25,.08],[75,.082,.23,.09],[104,.083,.26,.32],[58,.072,.24,.34],[677,.024,.11,.65]],
+    tick:[[1470,.028,.041],[3010,.02,.029],[1847,.023,.05,.5],[2821,.015,.033,.5]]
+  };
+  async function sound(kind){
+    const Ctx=window.AudioContext||window.webkitAudioContext,level=gameState.level;
+    const audible=()=>gameState.bgmOn && !musicBlocked && !document.hidden && gameState.level===level;
+    if(!Ctx || !audible()) return;
+    try{
+      const ac=l3Audio || (l3Audio=new Ctx());
+      if(ac.state!=='running') await ac.resume();
+      if(!audible()) return;
+      for(const [hz,volume,decay,at=0] of tones[kind]){
+        const o=ac.createOscillator(), g=ac.createGain(), t=ac.currentTime+at;
+        o.frequency.value=hz;
+        g.gain.setValueAtTime(0,t);
+        g.gain.linearRampToValueAtTime(volume,t+.002);
+        g.gain.exponentialRampToValueAtTime(.0001,t+decay);
+        o.connect(g);g.connect(ac.destination);
+        o.start(t);o.stop(t+decay);
+      }
+    }catch{} // 声音不可用时，不影响手上的动作。
+  }
+  function aside(text){
+    clearTimeout(asideTimer);
+    const output=byId('lectureAside');
+    output.textContent=text;
+    if(text) asideTimer=setTimeout(()=>{output.textContent='';},2600);
+  }
+  function lookAt(seat,person){
+    if(!seat || !seat.isConnected || seat.classList.contains('speaking') ||
+       !byId('lectureScene').matches('.active:not(.farewell)')) return;
+    aside(person.name+expressions[person.id]);
+    motion(seat.querySelector('.name-tag'),[{opacity:1},{opacity:1,offset:.8},{opacity:0}],1900);
+  }
+  function resetClass(){
+    aside('');
+    const board=byId('lectureBoard');
+    board.classList.remove('wiped','circled');
+    board.setAttribute('aria-label','擦去公式');
+  }
+  function classroom(object){
+    const board=byId('lectureBoard');
+    if(object==='window'){
+      motion(byId('lectureSnow'),[{backgroundColor:'transparent'},{backgroundColor:'#b4dbff42'},{backgroundColor:'transparent'}],1800);
+      aside('我望向窗外。树枝上又积了一层薄雪。');
+    }else if(object==='desk'){
+      sound('wood');
+      aside('我轻轻敲了敲讲台。沙沙的笔声停了一瞬。');
+    }else if(object==='board'){
+      const wiped=board.classList.toggle('wiped');
+      board.classList.remove('circled');
+      board.setAttribute('aria-label',wiped?'重写公式':'擦去公式');
+      aside(wiped?'我抹去两行粉笔字，袖口沾了白。':'我把那两行式子又写了一遍。');
+    }else if(object==='chalk'){
+      board.classList.remove('wiped');
+      board.setAttribute('aria-label','擦去公式');
+      board.classList.remove('circled');
+      void board.offsetWidth;
+      board.classList.add('circled');
+      aside('我拿起粉笔，在式子外画了个圈。');
+    }
+  }
+
+  // 玻璃上短按仍是观察。只有手指越过拖动阈值，才把这一笔留在独立的雾层上。
+  function installMist(pane){
+    const glass=pane.parentElement, canvas=document.createElement('canvas');
+    canvas.className='window-mist';
+    canvas.setAttribute('aria-hidden','true');
+    canvas.width=660;canvas.height=340;
+    pane.appendChild(canvas);
+    const ctx=canvas.getContext('2d');
+    let stroke, traced=false;
+    redrawMist=()=>{
+      clearTimeout(mistTimer);
+      stroke=null; traced=false;
+      ctx.clearRect(0,0,660,340);
+      ctx.globalCompositeOperation='source-over';
+      const veil=ctx.createRadialGradient(330,130,30,330,130,350);
+      veil.addColorStop(0,'#e4f2ff25');veil.addColorStop(.72,'#e4f2ff44');veil.addColorStop(1,'#e4f2ff88');
+      ctx.fillStyle=veil;ctx.fillRect(0,0,660,340);
+      ctx.globalCompositeOperation='destination-out';
+      ctx.lineWidth=19;ctx.lineCap='round';
+    };
+    glass.addEventListener('pointerdown',e=>{
+      traced=false;
+      if(!e.isPrimary || e.button!==0 || gameState.level!==1 || pane.classList.contains('open'))return;
+      stroke={id:e.pointerId,x:e.clientX,y:e.clientY};
+      glass.setPointerCapture(e.pointerId);
+    });
+    glass.addEventListener('pointermove',e=>{
+      if(!stroke || stroke.id!==e.pointerId)return;
+      if(!traced && Math.hypot(e.clientX-stroke.x,e.clientY-stroke.y)<5)return;
+      traced=true;clearTimeout(mistTimer);
+      const r=canvas.getBoundingClientRect();
+      ctx.beginPath();
+      ctx.moveTo((stroke.x-r.left)*660/r.width,(stroke.y-r.top)*340/r.height);
+      ctx.lineTo((e.clientX-r.left)*660/r.width,(e.clientY-r.top)*340/r.height);
+      ctx.stroke();
+      stroke.x=e.clientX;stroke.y=e.clientY;
+    });
+    glass.addEventListener('lostpointercapture',()=>{
+      stroke=null;
+      if(traced)mistTimer=setTimeout(()=>{motion(canvas,[{opacity:0},{opacity:1}],2400);redrawMist();},8500);
+    });
+    glass.addEventListener('click',e=>{
+      if(traced && e.detail && gameState.level===1){e.stopImmediatePropagation();traced=false;}
+    },true);
+  }
+  function resetCar(train){
+    const scene=train.querySelector('.scene');
+    if(!scene)return;
+    clearTimeout(swingTimer);
+    scene.classList.remove('nudged');
+    byId('smallWatchFace').classList.remove('turned');
+    if(!redrawMist){
+      installMist(scene.querySelector('.window-inner'));
+      scene.addEventListener('click',e=>{
+        if(gameState.level!==1)return;
+        if(e.target===scene)sound('wood');
+        else if(e.target.closest('.window'))sound('glass');
+        else if(e.target.closest('.door'))sound('metal');
+      });
+      const face=byId('smallWatchFace'),time=byId('floatDigital');
+      makeSceneInteractive(face,'翻转怀表');
+      makeSceneInteractive(time,'听表声');
+      face.onclick=()=>watch('flip');
+      time.onclick=()=>watch('listen');
+    }
+    redrawMist();
+  }
+  function swing(){
+    const scene=byId('trainScene').querySelector('.scene');
+    if(!scene || scene.classList.contains('nudged'))return;
+    sound('metal');
+    scene.classList.add('nudged');
+    swingTimer=setTimeout(()=>scene.classList.remove('nudged'),2600);
+  }
+  function watch(action){
+    if(gameState.level!==1)return;
+    const face=byId('smallWatchFace');
+    if(action==='chain'){
+      sound('chain');
+      motion(byId('watchFloat').querySelector('.watch-loop'),
+        [0,-22,12,-6,2,0].map(n=>({transform:'rotate('+n+'deg)'})),950);
+      say('我松开手，细小的链环碰在了一起。');
+    }else if(action==='flip'){
+      const turned=face.classList.toggle('turned');
+      motion(face,[{scale:'.12 1'},{scale:'1 1'}],230);
+      sound('tick');
+      say(turned?'我翻过怀表。金属表盖上刻着一行小字。':'秒针还在走。');
+    }else{
+      sound('tick');
+      say('我把怀表贴近耳边。滴答，滴答。');
+    }
+  }
+  return {lookAt,resetClass,classroom,resetCar,swing,watch,sound};
+})();
+
 function checkPendulum(){
 if(keyInteract('钢盔')) return;
-if(gameState.inertia){say('钢盔还在那里。垂直向下。一动不动。\n\n<em style="color:#8a7a6a">当时它给了我答案——这是惯性系。</em>');return;}
+if(gameState.inertia){cabinDetails.swing();say('我拨了一下钢盔。它来回摆了几下，幅度越来越小，最后又垂在挂钩正下方。');return;}
 gameState.inertia=true;
 unlockKnowledge('reference_frame');
-say('我盯着钢盔看了一会儿。皮带垂直向下，没往哪一侧偏。\n\n列车在做匀速直线运动。我可以把这节车厢看作惯性系。');
+say('我盯着钢盔看了一会儿。皮带垂直向下，没往哪一侧偏。\n\n窗外的树匀速后退。我可以把这节车厢近似看作惯性系。');
 }
 
 function checkSpecPlate(){
@@ -4401,8 +4869,7 @@ function checkWinPlate(){
 if(keyInteract('窗框铭牌')) return;
 gameState.winPlateChecked = true;
 maybeUnlockVisualRanging(false);
-if(gameState.noteFound&&!gameState.inertia){say('窗上的数字都有了，可我还不能确定这些运动关系是否稳定。\n\n车厢里一定还有能说明运动状态的东西。');return;}
-say('窗户下方有一块精致的铜牌--\n\n✦ FENSTER ✦\n德意志帝国铁路标准豪华客窗\n宽度:6.0 米\n工艺:慕尼黑皇家玻璃厂 · 1937\n\n我站在这扇窗户的对面,离窗户正好是车厢的宽度--3 米。');
+say('我看了看窗框下的铜牌。\n\n✦ FENSTER ✦\n宽度 6.0 米\n慕尼黑皇家玻璃厂 · 1937\n\n我贴着对面的车厢壁站着，离窗户 3 米。');
 }
 
 function findNote(){
@@ -4435,10 +4902,10 @@ say('窗外的树一棵棵向后退去……\n\n我能看见它们，却找不�
 return;
 }
 gameState.treeDist=true;
-showToast('🔬', '物理经验提供了参照量', '树距轨道 ≈ 30 米');
+showToast('🔬', '物理经验提供了参照量', '我到树列的垂直距离约 30 米');
 maybeUnlockVisualRanging(true);
-say('<span style="color:#c8a83a">【物理经验】</span>\n\n窗外的树一棵棵向后退去......\n\n我眯起眼,伸出手臂比了一下。熟悉的树高、手臂长度和视角关系在记忆里对上了。\n\n<em>「差不多 30 米。」</em>\n\n这些树的尺寸相近--可以把<strong style="color:#c8a83a">树距轨道约 30 米</strong>作为接下来计算的已知量。');
-}else{say('<span style="color:#c8a83a">【物理经验】</span>\n\n窗外的树一棵棵向后退去......\n\n树距轨道约 30 米。伸手比一下,熟悉的尺度仍然吻合。');}
+say('<span style="color:#c8a83a">【物理经验】</span>\n\n我眯起眼，伸直手臂，比了比正对着我的那棵树。这个高度，我很熟悉。\n\n从我站的位置到那排树，<strong>垂直距离差不多 30 米</strong>。');
+}else{say('<span style="color:#c8a83a">【物理经验】</span>\n\n我又伸手比了一次。从我站的位置到那排树，垂直距离约 30 米。');}
 }
 }else{
 // [v20] 未确认惯性·点窗户：描述场景·不阻断·但不给 30m·不设 treeDist
@@ -4463,6 +4930,7 @@ document.getElementById('watchFloat').classList.add('active');frameWindowAndWatc
 }
 function closeWatchFace(){
 document.getElementById('watchFloat').classList.remove('active');
+document.getElementById('smallWatchFace').classList.remove('turned');
 if(watchFocusOrigin && document.contains(watchFocusOrigin)) watchFocusOrigin.focus();
 }
 
@@ -4562,6 +5030,7 @@ r.innerHTML='<div class="fail">密码错误</div>';
 // 其他路线:直接弹历史被锁定 modal
 // 搜查倒计时可能在背包或容器打开时结束，避免重试后露出旧面板。
 function closeCapturePanels(){
+removeReadingPair();
 document.querySelectorAll('.knowledge-overlay.active,.modal-overlay.active').forEach(function(panel){
   panel.classList.remove('active');
   panel._origin=null;
@@ -4847,6 +5316,7 @@ enterLevel3();
 }
 
 function completeLevel2(){
+gameState.firstCrossing = {dead:gameState.soldierDead, silent:gameState.buzzerSilent};
 gameState.solved = true;
 gameState.levelCompleted[2] = true;
 var l2Label = document.getElementById('l2DoorLabel');
@@ -4898,28 +5368,32 @@ summary = '你没有接受最显眼的答案，而是让物理规律替你打开
 }
 }
 
-var route = gameState.soldierDead
-? (gameState.buzzerSilent
+var first = gameState.firstCrossing || {dead:gameState.soldierDead,silent:gameState.buzzerSilent};
+var route = first.dead
+? (first.silent
    ? '第二关中，你杀死了看守士兵，也用石墨接好了电路。开门时，蜂鸣器没有响。'
    : '第二关中，你杀死了看守士兵。蜂鸣器虽然响起，却再没有人会被它惊醒。')
-: gameState.buzzerSilent
+: first.silent
 ? '第二关中，你用石墨和电路让蜂鸣器保持沉默，在没有杀死看守的情况下打开了车厢门。'
 : gameState.startingLevel===4
 ? '你从无灯广场出发，借清洁工的身份通过了后勤小门。'
 : '你在第 8 节车厢躲过了搜查，趁夜色离开列车。';
+if(!first.dead && gameState.soldierDead) route+=' 折返时，你杀死了看守。';
 var investigation = '';
-if(gameState.l4ProcurementListRead && gameState.l4EquipmentListTaken){
+if(gameState.l4ProcurementListRead && gameState.l4EquipmentListRead){
 investigation = '你检查了实验器材清单，也读完了材料采购清单，把分散的物资线索串成了核裂变与中子控制研究的证据。';
 }else if(gameState.l4ProcurementListRead){
 investigation = '你读完了材料采购清单，从含铀矿石、高纯石墨和镉中看出了核研究的方向。';
 }else if(gameState.l4ProcurementListTaken){
-investigation = '你带走了材料采购清单，但还没有读完其中的内容；它仍可能在后续成为证据。';
+investigation = (gameState.l4EquipmentListRead?'你看过实验器材清单。':'')+'你带走的材料采购清单还没读完。';
+}else if(gameState.l4EquipmentListRead){
+investigation = '你在实验器材清单上看到了中子计数管和铅屏蔽箱，收货地点却被墨水盖住了。';
 }else{
 investigation = '你把脱离露天广场放在第一位，先完成伪装并进入总部，没有为搜遍每一处角落而停留。';
 }
-var light = gameState.l4LensInstalled === 'concave'
-? '进入狭窄通道后，你换回凹透镜，用更宽的近光观察身边。'
-: '你保持凸透镜形成的集中光斑，沿已经照清的路线推进。';
+var light = gameState.l4LastLitLens === 'concave'
+? '你换回凹透镜，让灯光铺开，照见更多近处的细节。'
+: '你用凸透镜收拢光束，照清了墙角后面的路。';
 return {title:title, summary:summary, route:route, investigation:investigation, light:light};
 }
 
@@ -4952,11 +5426,8 @@ if(title) title.focus({preventScroll:true});
 
 function showEndingCredits(){
 var existing = document.getElementById('endingCreditsModal');
-if(existing){
-openPanelOverlay('endingCreditsModal');
-setTimeout(focusEndingStart, 0);
-return;
-}
+// 返回后勤通道还能继续读文件。重看结算时用最新记录。
+if(existing && existing.parentNode)existing.remove();
 var analysis = analyzePlayStyle();
 var html = '<div class="modal-overlay ending-overlay" id="endingCreditsModal" role="dialog" aria-modal="true" aria-labelledby="endingTitle">'+
 '<div class="ending-panel">'+
@@ -5778,6 +6249,24 @@ o.stop(t+0.12);
 
 
 // ===== 大衣 / 军靴 / 刺刀 交互 =====
+function touchBerth(part){
+  if(gameState.level!==2 || daggerInteract(part) || keyInteract(part))return;
+  if(part==='暖气片'){
+    cabinDetails.sound('metal');
+    say(hasTrainArrived()?'我把手贴上去。铸铁已经凉透了。':'我把冻僵的手贴在暖气片上。过了好一会儿，指尖才有了知觉。');
+  }else if(!gameState.soldierDead){
+    if(gameState.covered)return say('我掖了掖毯角。他还在睡。');
+    gameState.covered=true;
+    syncSearchSites();
+    say('我把滑下来的毛毯轻轻搭在他膝上。他动了一下，又睡沉了。');
+  }
+}
+function alignBoots(){
+  if(gameState.level!==2)return;
+  gameState.bootsStraight=true;
+  closeCoatModal();
+  say(gameState.soldierDead?'我把靴尖并齐，才意识到他不会再穿上这双靴子了。':'我把两只靴子并在一起。鞋底落下几粒冻硬的泥。');
+}
 function openCoatModal(){
 if(gameState.level !== 2) return;
 if(daggerInteract('大衣')) return;
@@ -5798,10 +6287,12 @@ var pocketLeftEmpty = !!gameState.pocketChecked;
 var pocketRightEmpty = !!gameState.pocketRightChecked;
 var bootsEmpty = !!gameState.daggerTaken;
 var allEmpty = pocketLeftEmpty && pocketRightEmpty && bootsEmpty;
+var align = gameState.bootsStraight ? '<p>两只靴子的靴尖已经对齐了。</p>' :
+  '<button class="btn-comp ui-choice-btn" id="alignBootsBtn" onclick="alignBoots()">摆正军靴</button>';
 if(allEmpty){
 // 全部拾取过
 content.innerHTML = '<h2>脱下的物品</h2>'+
-'<p style="color:#6a5a4a;font-size:13px;line-height:1.7;margin:14px 0;text-align:center;padding:20px 0">这里已经空了。</p>'+
+'<p style="color:#6a5a4a;font-size:13px;line-height:1.7;margin:14px 0;text-align:center;padding:20px 0">这里已经空了。</p>'+align+
 '<button class="btn-comp" onclick="closeCoatModal()" style="width:100%;padding:12px;background:#2a1a10;border:1px solid #3a2a1a;border-radius:6px;color:#8a7a6a;cursor:pointer;font-family:Georgia,serif;font-size:14px">离开</button>';
 return;
 }
@@ -5814,9 +6305,9 @@ content.innerHTML = '<h2>脱下的物品</h2>'+
 '<button class="btn-comp" onclick="coatChoose(\'pocket\')" style="padding:12px;font-size:14px;background:'+(pocketLeftEmpty?'#2a1a10':'#3a2c22')+';border:1px solid '+(pocketLeftEmpty?'#3a2a1a':'#5a4a3a')+';border-radius:6px;color:'+(pocketLeftEmpty?'#5a4a3a':'#d4c5b5')+';cursor:'+(pocketLeftEmpty?'not-allowed':'pointer')+';font-family:Georgia,serif;text-align:left;padding-left:18px">'+pocketLeftLabel+'</button>'+
 '<button class="btn-comp" onclick="coatChoose(\'pocket_right\')" style="padding:12px;font-size:14px;background:'+(pocketRightEmpty?'#2a1a10':'#3a2c22')+';border:1px solid '+(pocketRightEmpty?'#3a2a1a':'#5a4a3a')+';border-radius:6px;color:'+(pocketRightEmpty?'#5a4a3a':'#d4c5b5')+';cursor:'+(pocketRightEmpty?'not-allowed':'pointer')+';font-family:Georgia,serif;text-align:left;padding-left:18px">'+pocketRightLabel+'</button>'+
 '<button class="btn-comp" onclick="coatChoose(\'boots\')" style="padding:12px;font-size:14px;background:'+(bootsEmpty?'#2a1a10':'#3a2c22')+';border:1px solid '+(bootsEmpty?'#3a2a1a':'#5a4a3a')+';border-radius:6px;color:'+(bootsEmpty?'#5a4a3a':'#d4c5b5')+';cursor:'+(bootsEmpty?'not-allowed':'pointer')+';font-family:Georgia,serif;text-align:left;padding-left:18px">'+bootsLabel+'</button>'+
-'<button class="btn-comp" onclick="closeCoatModal()" style="padding:12px;font-size:14px;background:#2a1a10;border:1px solid #3a2a1a;border-radius:6px;color:#8a7a6a;cursor:pointer;font-family:Georgia,serif;text-align:left;padding-left:18px">4 离开</button>'+
-'</div>'+
-'<p style="color:#6a5a4a;font-size:11px;text-align:center;margin-top:8px">动作要轻。</p>';
+align+
+'<button class="btn-comp" onclick="closeCoatModal()" style="padding:12px;font-size:14px;background:#2a1a10;border:1px solid #3a2a1a;border-radius:6px;color:#8a7a6a;cursor:pointer;font-family:Georgia,serif;text-align:left;padding-left:18px">离开</button>'+
+'</div>';
 }
 
 function coatChoose(choice){
@@ -5896,7 +6387,6 @@ if(itemId==='memo'){
 if(!preview){
 gameState.pocketChecked = true;
 gameState.memoFound = true;
-gameState.memoOpened = true;
 }
 var item = {
 id:'memo',name:'德军中士备忘录',icon:'📓',category:'文件类',
@@ -5964,9 +6454,9 @@ if(modal) modal.classList.remove('active');
 // =====================================================
 var knowledge = [
 // ===== 力学(关卡 1 解锁)=====
-{id:'reference_frame',category:'力学', icon:'⚖️',label:'参考系',body:'<p>说"树在动"之前,必须先说"相对于谁"。<strong>参考系</strong>,就是描述运动时所选的那个"准"。</p><p>不同参考系下,同一件事可以被说成完全不同的样子--地面上的树,在路边看来不动;在飞驶的车里看却在猛退。这就是<strong>相对运动</strong>。</p><p>其中有一种特殊的参考系叫<strong>惯性系</strong>。在里面,牛顿第一定律成立:不受外力的物体保持静止或匀速直线运动。火车匀速行驶时、车厢内壁的挂饰一动不动--这种车厢就是一个惯性系。</p><p>反过来,刹车中的车厢、急转弯的车厢,物体好像被一种看不见的"力"拉偏--那不是真的力,是<strong>非惯性系</strong>带来的错觉。在非惯性系中谈论速度和位移,会得出不靠谱的结论。</p><p>所以在下任何结论之前,先看看"准"是不是稳的。</p>'},
-{id:'speed_displacement',category:'力学', icon:'➡️',label:'速度与位移',body:'<p>一种最简单的运动:<strong>匀速直线运动</strong>--沿一条直线,速度大小和方向都不变,任意相等时间内走过的距离相等。</p><p>核心关系是 <strong>v = s / t</strong>,反过来 <strong>s = v · t</strong>。</p><p>这里有个反直觉的难点:坐在车厢里,一个人不能直接报出火车相对地面的位移--因为他眼中的世界是"车厢里的世界"。他必须借助一个<em>外面的</em>参照物--一棵树、一根电线杆、一座山--看到它们"走过"多少,换算出火车在地面上"走过"多少。</p><p>这就是为什么要看看窗外。</p>'},
-{id:'visual_ranging',category:'力学', icon:'👁️',label:'视觉测距',body:'<p>已知物体尺度时，视角也能给出距离。</p><p>以眼为共同顶点，窗框切出小三角形，树构成大三角形：</p><div style="text-align:center;margin:10px 0"><svg viewBox="0 0 320 220" role="img" aria-label="眼、窗框与两棵树构成的相似三角形" style="width:100%;max-width:320px;background:#1a1410;border:1px solid #4a3a2a;border-radius:6px;padding:6px"><line x1="40" y1="40" x2="280" y2="40" stroke="#c8a83a" stroke-width="1.5"/><line x1="40" y1="40" x2="160" y2="190" stroke="#c8a83a" stroke-width="1.5"/><line x1="280" y1="40" x2="160" y2="190" stroke="#c8a83a" stroke-width="1.5"/><line x1="120" y1="135" x2="200" y2="135" stroke="#c8a83a" stroke-width="2"/><circle cx="40" cy="40" r="3" fill="#d4c5b5"/><text x="32" y="28" text-anchor="end" fill="#a8b89a" font-size="11">树 1</text><circle cx="280" cy="40" r="3" fill="#d4c5b5"/><text x="288" y="28" fill="#a8b89a" font-size="11">树 2</text><circle cx="160" cy="190" r="3" fill="#d4c5b5"/><text x="170" y="205" fill="#d4c5b5" font-size="11">眼</text><text x="160" y="128" text-anchor="middle" fill="#c8a83a" font-size="10">窗框</text><text x="160" y="29" text-anchor="middle" fill="#c8a83a" font-size="10">Δx</text></svg></div><p>两者相似；窗宽与位移 Δx 的比例，等于眼到窗、眼到树的距离比例：</p><p style="text-align:center;font-size:14px;margin:8px 0;color:#c8a83a"><strong>窗宽 : Δx = 眼→窗距离 : 眼→树距离</strong></p><p>代入已经观察到的尺度求 Δx，再结合 Δt 求速度。</p>'},
+{id:'reference_frame',category:'力学', icon:'⚖️',label:'参考系',body:'<p>我和车窗相对静止，窗外的树却在后退。描述运动，要先选定<strong>参考系</strong>。</p><p>列车匀速直行时，可以把车厢近似看作<strong>惯性系</strong>。列车刹车时，悬挂的物体会向前偏。</p>'},
+{id:'speed_displacement',category:'力学', icon:'➡️',label:'速度与位移',body:'<p>我站在车厢里。列车匀速直行时，树相对我后退的距离，等于列车相对地面前进的距离。</p><p>用位移的大小 Δx 除以经过的时间 Δt，就得到速度的大小。</p><p><strong>v = Δx / Δt</strong></p><p>位移用米，时间用秒，速度的单位就是米每秒。</p><p><strong>1 m/s = 3.6 km/h</strong></p>'},
+{id:'visual_ranging',category:'力学', icon:'👁️',label:'视觉测距',body:'<p>我站着不动，盯住同一棵树。它从右窗框移到左窗框，经过了多远？</p><p>从上方看，两条视线在窗框和树列处截出两个相似三角形。</p><div style="text-align:center;margin:10px 0"><svg viewBox="0 0 320 220" role="img" aria-label="眼、窗框与同一棵树从右向左移动的起点和终点构成的相似三角形" style="width:100%;max-width:320px;background:#1a1410;border:1px solid #4a3a2a;border-radius:6px;padding:6px"><line x1="40" y1="40" x2="280" y2="40" stroke="#c8a83a" stroke-width="1.5"/><line x1="40" y1="40" x2="160" y2="190" stroke="#c8a83a" stroke-width="1.5"/><line x1="280" y1="40" x2="160" y2="190" stroke="#c8a83a" stroke-width="1.5"/><line x1="116" y1="135" x2="204" y2="135" stroke="#c8a83a" stroke-width="2"/><circle cx="40" cy="40" r="3" fill="#d4c5b5"/><text x="32" y="28" text-anchor="end" fill="#a8b89a" font-size="11">终点</text><circle cx="280" cy="40" r="3" fill="#d4c5b5"/><text x="288" y="28" fill="#a8b89a" font-size="11">起点</text><circle cx="160" cy="190" r="3" fill="#d4c5b5"/><text x="170" y="205" fill="#d4c5b5" font-size="11">眼</text><text x="160" y="128" text-anchor="middle" fill="#c8a83a" font-size="10">窗框</text><text x="160" y="29" text-anchor="middle" fill="#c8a83a" font-size="10">Δx</text></svg></div><p>Δx 是这段时间里树相对车厢移动的距离。</p><p style="text-align:center;font-size:14px;margin:8px 0;color:#c8a83a"><strong>窗宽 / Δx = 眼到窗的距离 / 眼到树列的距离</strong></p><p>两段距离都从我的眼睛量起，方向垂直于窗面。</p>'},
 
 // ===== 电学(关卡 2 解锁)=====
 // v13z: 精简为两条核心知识 - 欧姆定律 + 电阻率公式
@@ -6119,6 +6609,7 @@ if(o.classList.contains('active')){closeBackpack();return;}
 renderBackpack();openPanelOverlay('backpackOverlay');
 }
 function closeBackpack(){
+if(document.getElementById('lensStudy').classList.contains('active'))removeReadingPair();
 if(document.getElementById('craftingModal').classList.contains('active')) closeCrafting();
 closePanelOverlay('backpackOverlay');
 }
@@ -6139,7 +6630,7 @@ function itemBrief(it){
  if(it.id==='armario_key' && /血/.test(it.name))return '钥匙齿上还沾着血，麻绳被浸红了一小截。';
  if(it.id==='watch')return '一块还在走的镀金怀表。表盖背面刻着一行小字。';
  if(it.id==='pencil')return '木质笔杆上留着齿痕，黑色的 HB 铅芯只剩约三厘米。';
- if(it.id==='memo')return '克拉特中士的随身笔记，纸页间夹着一截干花。';
+ if(it.id==='memo')return gameState.flowerHeld?'克拉特中士的随身笔记。我手里还捧着那截干花。':'克拉特中士的随身笔记，纸页间夹着一截干花。';
  if(it.id==='dagger' && /血/.test(it.name))return '我擦过刀刃，刃槽与护手附近仍留着暗红的血迹。';
  if(it.id==='adjustable_kerosene_lamp')return '一片'+(gameState.l4LensInstalled==='convex'?'凸':'凹')+'透镜卡在滑座上，可以沿导轨移动。';
  var end=paragraph.indexOf('。');
@@ -6327,10 +6818,6 @@ if(itemIndex!==-1){
 backpackCurrentCategory = itemCategory;
 backpackCurrentPage = Math.floor(itemIndex/backpackPageSize);
 }
-if(forceReader && it.id === 'procurement_list' && !gameState.l4ProcurementListRead){
-gameState.l4ProcurementListRead = true;
-setTimeout(function(){ unlockKnowledge('nuclear_chain_reaction'); }, 250);
-}
 var buttons = forceReader ? '' : buildBackpackButtons(it);
 // v14: 备忘录分页渲染,避免单页过长
 var descHtml = '';
@@ -6373,6 +6860,27 @@ var back=items.querySelector('.item-detail-head button');
 if(back)back.focus({preventScroll:true});
 }
 
+// 干花夹在实页上。拿在手里才能跟着翻页，不作为物品或阅读进度。
+function renderPressedFlower(words=''){
+  const page=window.__memoPage,content=document.getElementById('memoPageContent');
+  if(!content)return;
+  content.querySelector('#pressedBranch')?.remove();
+  if(!gameState.flowerHeld && (gameState.flowerPage||1)!==page)return;
+  const label=gameState.flowerHeld?'夹在这页':'捧起干花';
+  const petals=Array.from({length:gameState.petalLost?5:6},(_,i)=>'<path transform="rotate('+i*60+' 56 23)" d="M56 23 Q39 4 56 4 Q71 7 56 23" fill="'+['#955538','#a26a48','#854130'][i%3]+'" stroke="#633624"/>').join('');
+  content.insertAdjacentHTML('afterbegin','<aside id="pressedBranch" class="'+(gameState.flowerHeld?'held':'')+'">'+
+    '<button type="button"><svg viewBox="0 0 82 100" aria-hidden="true"><path d="M56 21Q48 54 15 98M36 68Q8 68 6 43Q21 44 36 68M41 58Q49 33 76 39Q68 57 41 58" stroke="#5e5430" fill="#817746" stroke-width="2"/>'+petals+'<circle cx="56" cy="23" r="5" fill="#bc8a42" stroke="#543122"/></svg>'+label+'</button>'+
+    '<small role="status">'+words+'</small></aside>');
+  const button=content.querySelector('#pressedBranch button');
+  button.onclick=()=>{
+    gameState.flowerHeld=!gameState.flowerHeld;
+    if(!gameState.flowerHeld)gameState.flowerPage=page;
+    const lost=gameState.soldierDead && gameState.flowerHeld && !gameState.petalLost;
+    if(lost)gameState.petalLost=true;
+    renderPressedFlower(lost?'一片花瓣碎在了我的指尖。':gameState.flowerHeld?'花瓣薄得透光。':'我小心地把花夹了回去。');
+  };
+  if(words)button.focus({preventScroll:true});
+}
 // v14: 备忘录翻页
 function memoPagePrev(){
 if(!window.__memoItem) return;
@@ -6397,6 +6905,16 @@ memoUpdateNav();
 }
 function memoUpdateNav(){
 var total = window.__memoItem ? window.__memoItem.pages.length : 0;
+var id=window.__memoItem && window.__memoItem.id;
+if(id==='memo')renderPressedFlower();
+if(total && window.__memoPage===total){
+  if(id==='memo')gameState.memoOpened=true;
+  if(id==='equipment_procurement_list')gameState.l4EquipmentListRead=true;
+  if(id==='procurement_list' && !gameState.l4ProcurementListRead){
+    gameState.l4ProcurementListRead=true;
+    unlockKnowledge('nuclear_chain_reaction');
+  }
+}
 var prev = document.getElementById('memoPrevBtn');
 var next = document.getElementById('memoNextBtn');
 if(prev) prev.disabled = (window.__memoPage <= 1);
@@ -6407,6 +6925,51 @@ if(next) next.disabled = (window.__memoPage >= total);
 // 只要灯体仍在就能照明。反光碗和导轨不改变近光的通行权限。
 function isKeroseneLamp(id){
 return ['kerosene_lamp_low','kerosene_lamp_full','rail_kerosene_lamp','reflector_kerosene_lamp','optical_kerosene_lamp','adjustable_kerosene_lamp'].indexOf(id)!==-1;
+}
+// 同一座舞台在镜片下缩放，不复制交互节点或绕过广场的暗处遮罩。
+let wearingPair=null;
+function tryReadingPair(id){
+  const glasses=gameState.backpack.find(it=>it.id===id);
+  const stage=document.querySelector('.train-scene.active .scene,.level3-scene.active .scene,.night-exterior-scene.active .scene');
+  if(!stage || !glasses || !['reading_glasses','myopia_glasses'].includes(id))return;
+  const panel=document.getElementById('lensStudy'), near=id==='reading_glasses';
+  wearingPair={stage,zoom:near?1.47:.76,style:stage.style.transform,origin:stage.style.transformOrigin};
+  panel.classList.toggle('myopia',!near);
+  panel.querySelector('button').textContent='摘下'+glasses.name;
+  panel.onpointermove=panel.onpointerdown=e=>{if(!e.target.closest('button'))positionReadingPair(e.clientX,e.clientY);};
+  panel.onkeydown=e=>{
+    const delta={ArrowLeft:[-26,0],ArrowRight:[26,0],ArrowUp:[0,-26],ArrowDown:[0,26]}[e.key];
+    if(!delta||!wearingPair)return;
+    e.preventDefault();
+    positionReadingPair(wearingPair.x+delta[0],wearingPair.y+delta[1]);
+  };
+  openPanelOverlay('lensStudy');
+  positionReadingPair();
+  window.addEventListener('resize',positionReadingPair);
+}
+function positionReadingPair(x,y){
+  if(!wearingPair)return;
+  const pair=wearingPair,stage=pair.stage,box=stage.parentElement,rect=box.getBoundingClientRect();
+  const w=box.clientWidth,h=Math.min(box.clientHeight,stage.offsetHeight);
+  const size=Math.min(w*.48,h*.82,innerHeight*.66,420);
+  const clamp=(n,lo,hi)=>Math.max(lo,Math.min(hi,n));
+  pair.x=clamp(Number.isFinite(x)?x:rect.left+w/2,rect.left+8,rect.left+w-8);
+  pair.y=clamp(Number.isFinite(y)?y:rect.top+h/2,rect.top+8,rect.top+h-8);
+  stage.style.transformOrigin=(pair.x-rect.left+box.scrollLeft)+'px '+(pair.y-rect.top+box.scrollTop)+'px';
+  stage.style.transform='scale('+pair.zoom+')';
+  const lens=document.getElementById('lensStudy');
+  lens.style.setProperty('--cx',pair.x+'px');
+  lens.style.setProperty('--cy',pair.y+'px');
+  lens.style.setProperty('--diameter',size+'px');
+}
+function removeReadingPair(){
+  if(!wearingPair)return;
+  const {stage,style,origin}=wearingPair;
+  stage.style.transform=style;
+  stage.style.transformOrigin=origin;
+  wearingPair=null;
+  window.removeEventListener('resize',positionReadingPair);
+  closePanelOverlay('lensStudy');
 }
 function buildBackpackButtons(it){
 var id = it.id;
@@ -6449,6 +7012,9 @@ btns += '<div style="font-size:11px;color:#8a7a6a;font-style:italic;align-self:c
 } else {
 btns += '<button onclick="useBackpackItem(\'graphite\')" style="'+btnStyle+'background:'+darkGold+';border:1px solid '+gold+';color:'+gold+'">使用</button>';
 }
+}
+if(id==='reading_glasses' || id==='myopia_glasses'){
+  btns+='<button id="tryReadingPair" onclick="tryReadingPair(\''+id+'\')" style="'+btnStyle+'background:'+darkGold+';border:1px solid '+gold+';color:'+gold+'">试戴</button>';
 }
 if(id === 'reading_glasses'){
 btns += '<button onclick="disassembleGlasses(\'reading\')" style="'+btnStyle+'background:transparent;border:1px solid #8a6a3a;color:#c8a878">拆开镜片</button>';
@@ -7217,7 +7783,7 @@ say('🔪 士兵已死。\n\n--车厢安静下来。\n\n' + msg);
 
 // ========== 经验系统 ==========
 var experiences = [
-{id:'physics_experience', icon:'🔬', label:'物理经验', capability:'长期积累会在关键时刻提供缺失的物理量；这些量是后续推理的必要起点。', body:'<p>不是天才,是积累。</p><p>他这一辈子,眼睛看过、手量过、脑算过的物理量太多--那些数字不是从书本里背下来的,是从身体里长出来的。</p><p>进入陌生环境后,经验不会直接给出答案,却能提供<strong style="color:#c8a83a">可信的尺度与量级</strong>。例如看见窗外的树时,熟悉的树高、手臂长度和视角关系会共同给出<strong style="color:#c8a83a">树距轨道约 30 米</strong>这一已知量。</p><p style="color:#a8b89a;font-style:italic">先观察,再估计,然后计算。需要的时候,那些熟悉的数字会回来。</p>'},
+{id:'physics_experience', icon:'🔬', label:'物理经验', capability:'我能凭熟悉的尺度，估计眼前缺少的物理量。', body:'<p>我伸直手臂时，眼睛到指尖有多远，早已烂熟于心。</p><p>只要知道远处物体的大致尺寸，把它和指尖比一比，便能估计它离我有多远。</p>'},
 {id:'lightcone', icon:'💫', label:'光锥与重始', capability:'爱因斯坦可以重置正在发生的历史,但那些已经学会的知识不会被抹去。', body:'<p>物理学的世界里有一个美丽的概念--<em>光锥</em>。过去和未来的事件都被限制在一个无形的锥体内。思想不受光速限制--有些东西,即使在光锥之外,依然能够重新来过。</p><p>这是一种特殊的才能:他可以在事情刚出错的那一刻,使用「光锥」从那一刻重新出发。车厢没有变、密码没有变、蜂鸣器还在那里。但他已经从「错」的那一枝跳了出去。</p><p>这不是所谓外挂。这是经历过之后的从容:<strong>从哪里跌倒,就从哪里重新出发。已学会的知识不会跟着重置。</strong></p><p style="text-align:center;margin-top:12px"><button onclick="if(confirm(\'穿越光锥,重置当前关卡?\\n\\n知识与能力将被保留。\')) useLightcone()" style="padding:6px 18px;background:#4a3a2a;border:1px solid #c8a83a;border-radius:6px;color:#c8a83a;cursor:pointer;font-family:Georgia,serif">💫 重置当前关卡</button></p>'},
 {id:'future_skip', icon:'⏩', label:'穿越未来', capability:'爱因斯坦可以瞬间跳跃到任意时刻--他看见了未来。', body:'<p style="color:#a04040;font-style:italic">⚠ 内部测试能力·需开发者密码</p><p>这是一个打破叙述封闭的能力。正常玩家不会遇到它--只有开发者主动开启这个能力时,才能跳过漫长的事件选择、立刻跳到任意章节。</p><p>可用于检查:<strong>序章的对话是否足够合理、第一关的测速逻辑是否成立、第二关的门与刺刀设置是否严谨。</strong></p><p style="text-align:center;margin-top:12px"><span style="color:#8a7a6a;font-size:12px;margin-right:8px">跳到:</span><button onclick="jumpToLevel(0)" style="margin:4px;padding:6px 14px;background:#2a1f15;border:1px solid #5a4a3a;border-radius:6px;color:#d4c5b5;cursor:pointer;font-family:Georgia,serif;font-size:12px">📚 序章</button><button onclick="jumpToLevel(1)" style="margin:4px;padding:6px 14px;background:#2a1f15;border:1px solid #5a4a3a;border-radius:6px;color:#d4c5b5;cursor:pointer;font-family:Georgia,serif;font-size:12px">🚂 第一关</button><button onclick="jumpToLevel(2)" style="margin:4px;padding:6px 14px;background:#2a1f15;border:1px solid #5a4a3a;border-radius:6px;color:#d4c5b5;cursor:pointer;font-family:Georgia,serif;font-size:12px">🪖 第二关</button><button onclick="jumpToLevel(3)" style="margin:4px;padding:6px 14px;background:#2a1f15;border:1px solid #c8a83a;border-radius:6px;color:#c8a83a;cursor:pointer;font-family:Georgia,serif;font-size:12px">🚪 第三关</button><button onclick="jumpToLevel(4)" style="margin:4px;padding:6px 14px;background:#1d2923;border:1px solid #6a8a7a;border-radius:6px;color:#a8c8b8;cursor:pointer;font-family:Georgia,serif;font-size:12px">🌑 第四关</button></p>'}
 ];
@@ -7331,7 +7897,6 @@ if(level >= 3){
 gameState.pocketChecked = true;
 gameState.pocketRightChecked = true;
 gameState.memoFound = true;
-gameState.memoOpened = true;
 gameState.daggerTaken = true;
 gameState.bootsChecked = true;
 gameState.soldierKeyTaken = true;
@@ -7346,6 +7911,8 @@ return added;
 }
 
 function clearChapterTransient(){
+removeReadingPair();
+resetQuietCabinet();
 gameState.readingGlassesDisassembled=false;
 gameState.myopiaGlassesDisassembled=false;
 pendingSayContinue=null;
@@ -7653,7 +8220,7 @@ function returnToLevel2FromL3(){
 // 设计原则：不存整个 gameState·只列第二关关卡层字段·防 level=3 混入
 function snapshotLevel2(){
   gameState.level2Snapshot = {
-    memoFound:gameState.memoFound, memoOpened:gameState.memoOpened,
+    memoFound:gameState.memoFound,
     // 关卡 1 状态（通关后不变·防止第一关被重置）
     inertia: gameState.inertia,
     noteFound: gameState.noteFound,
@@ -7732,6 +8299,7 @@ syncL3Clock();
 
 function enterLevel3(){
 if(gameLoader && !gameLoader.ready(3)) return withLevelArt(3,enterLevel3);
+resetQuietCabinet();
 gameState.level = 3;
 setActiveScene('level3');
 setL3Alarm(false);
@@ -7813,6 +8381,7 @@ say('出口门。\n\n门不紧。推开让冷风进来,远处铁轨接缝的振�
 }
 
 function updateL3ExitDoor(){
+document.getElementById('armario').classList.toggle('dented',!!gameState.l3HidingSafe);
 var door = document.getElementById('exitDoor');
 var label = door ? door.querySelector('.exit-door-label') : null;
 if(door){
@@ -7851,10 +8420,16 @@ gameState.l4LampState = 'none';
 gameState.l4ReflectorTaken = false;
 gameState.l4RailTaken = false;
 gameState.l4MotorcycleUniformTaken = false;
+gameState.l4DialClean = false;
+gameState.l4CollarTended = false;
+document.getElementById('l4SnowPalm').classList.remove('raised');
+document.getElementById('l4Tracks').classList.remove('fresh');
 gameState.l4MotorcycleUniformWorn = false;
 gameState.l4EquipmentListTaken = false;
+gameState.l4EquipmentListRead = false;
 gameState.l4OpticalAssembled = false;
 gameState.l4LensInstalled = null;
+gameState.l4LastLitLens = null;
 gameState.l4FocusStep = 0;
 gameState.l4Area = 'arrival';
 gameState.l4ServiceRouteSeen = false;
@@ -7888,6 +8463,8 @@ return true;
 
 function refreshL4SceneObjects(){
 syncSearchSites();
+document.getElementById('l4DialFrost').hidden=!!gameState.l4DialClean;
+document.getElementById('l4CoatFold').classList.toggle('tended',!!gameState.l4CollarTended);
 var lamp = document.getElementById('l4WeakLamp');
 var debris = document.getElementById('l4Debris');
 var motorcycle = document.getElementById('l4Motorcycle');
@@ -7911,6 +8488,9 @@ if(kicker) kicker.textContent = gameState.l4Area === 'service' ? '深夜 · 后�
 var stage=document.getElementById('nightExteriorStage');
 if(stage && stage.dataset.area!==gameState.l4Area){
   stage.dataset.area=gameState.l4Area;
+  document.getElementById('l4Tracks').classList.toggle('fresh',gameState.l4Area==='service' && gameState.l4ServiceRouteSeen);
+  document.getElementById('l4SnowPalm').classList.remove('raised');
+  castL4Shadows(.29,.62);
   if(gameState.l4Area==='service' && gameState.l4LampMode){
     var bounds=stage.getBoundingClientRect();
     syncDarkLabels(bounds.width*.59,bounds.height*.62);
@@ -8046,6 +8626,10 @@ var title = document.getElementById('l4ObjectModalTitle');
 var desc = document.getElementById('l4ObjectModalDescription');
 var choices = document.getElementById('l4ObjectModalChoices');
 if(!info || !title || !desc || !choices) return;
+if(view==='bike' && l4ObjectContext==='motorcycle'){
+  renderL4BikeControls(title,desc,choices);
+  return;
+}
 var entries = getL4ObjectEntries(info);
 if(itemKey) l4ObjectItemKey = itemKey;
 var selected = entries.find(function(entry){return entry.key===l4ObjectItemKey;});
@@ -8060,6 +8644,82 @@ title.textContent = info.title.replace(/^[^\u4e00-\u9fff]+/,'');
 var available = entries.filter(function(entry){return !entry.taken;});
 desc.textContent = available.length ? info.description : info.empty;
 choices.innerHTML = available.map(function(entry){return '<button class="ui-choice-btn" onclick="renderL4ObjectModal(\'detail\',\''+entry.key+'\')">'+itemArt(entry.item)+''+entry.item.name+'</button>';}).join('');
+if(l4ObjectContext==='motorcycle'){
+  choices.insertAdjacentHTML('beforeend','<button class="ui-choice-btn secondary" onclick="renderL4ObjectModal(\'bike\')">查看车把和踏杆</button>');
+}
+if(l4ObjectContext==='fallen_workers'){
+  if(gameState.l4CollarTended) desc.textContent+=' 侧卧那人的衣领已经理平。';
+  else choices.insertAdjacentHTML('beforeend','<button class="ui-choice-btn secondary" onclick="tendL4Collar()">替侧卧的人整理衣领</button>');
+}
+}
+
+// 车身的活动部件与拾取列表分开，检查或拨动都不会改变背包。
+function renderL4BikeControls(title,desc,choices){
+  title.textContent='车把和启动杆';
+  desc.innerHTML=`<svg id="l4Dashboard" aria-hidden="true" viewBox="0 0 360 109">
+    <defs>
+      <linearGradient id="l4Steel" x2="0" y2="1"><stop stop-color="#302e2b"/><stop offset=".35" stop-color="#a49475"/><stop offset=".5" stop-color="#615648"/><stop offset="1" stop-color="#262423"/></linearGradient>
+      <pattern id="l4GripRib" width="6" height="9" patternUnits="userSpaceOnUse"><rect width="6" height="9" fill="#171410"/><path d="M1 0V9" stroke="#5a4736" stroke-width="1.7"/></pattern>
+    </defs>
+    <path d="M4 77Q33 44 78 68L135 45H233" stroke="url(#l4Steel)" stroke-width="16" fill="none"/>
+    <g transform="translate(70 52)">
+      <circle r="44" fill="url(#l4Steel)" stroke="#968367"/><circle r="37" fill="#181714" stroke="#372d20" stroke-width="3"/>
+      <circle r="30" fill="none" stroke="#baa781" stroke-dasharray="1.6 7.37" stroke-width="6"/>
+      <g fill="#ded3b7" text-anchor="middle" font-size="8"><text y="-13">60</text><text x="-17" y="11">0</text><text x="16" y="11">120</text></g>
+      <text fill="#bcb199" text-anchor="middle" font-size="7" y="20">km/h</text>
+      <path d="m0 0 -21 14" stroke="#d7884c" stroke-width="2"/><circle r="4" fill="#9e8357"/>
+    </g>
+    <g class="dial-cover" fill="#bac3c4"><path d="M33 50Q29 38 44 31Q47 14 62 17Q73 5 85 19Q109 23 106 43Q116 52 106 64Q110 76 90 82Q74 97 52 84Q33 86 35 68Q22 58 33 50"/><path d="M35 42Q53 19 64 24Q71 17 89 23L99 32Q87 29 79 37Q58 31 35 42" fill="#e2e7e2"/></g>
+    <g class="bike-grip"><rect x="172" y="31" width="99" height="25" rx="8" fill="url(#l4GripRib)" stroke="#77644a"/><path d="M183 37H260" stroke="#ae895c" stroke-width="2"/></g>
+    <path d="M163 27H181V66H161Z" stroke="#937958" fill="url(#l4Steel)"/>
+    <g class="bike-lever" fill="#a89678"><path d="M166 54Q168 84 193 81L268 71 268 77 191 88Q164 91 162 56Z"/><circle cx="268" cy="74" r="6"/></g>
+    <g class="bike-pedal" fill="url(#l4Steel)" stroke="#a69470"><path d="M322 87V58L304 34H312L330 58V87Z"/><rect x="286" y="22" width="51" height="14" rx="4" fill="url(#l4GripRib)"/></g>
+    <circle cx="326" cy="86" r="10" fill="url(#l4Steel)" stroke="#a69470"/>
+  </svg>`;
+  document.getElementById('l4Dashboard').classList.toggle('cleaned',!!gameState.l4DialClean);
+  choices.innerHTML=`<div class="l4-machine-note" role="status">${gameState.l4DialClean?'指针停在零刻度。':'表盘上积了一层薄雪。'}</div>
+    <div class="l4-controls">
+      <button class="ui-choice-btn" onclick="tryL4Bike('throttle')">拧动油门</button>
+      <button class="ui-choice-btn" onclick="tryL4Bike('lever')">捏下刹车</button>
+      <button class="ui-choice-btn" onclick="tryL4Bike('pedal')">踩下启动杆</button>
+      <button class="ui-choice-btn" id="l4WipeDial" onclick="tryL4Bike('dial')">${gameState.l4DialClean?'看看表盘':'拂去积雪'}</button>
+    </div>
+    <button class="ui-choice-btn secondary l4-return" onclick="renderL4ObjectModal('list')">← 返回</button>`;
+  choices.querySelector('button').focus({preventScroll:true});
+}
+function tryL4Bike(part){
+  const dash=document.getElementById('l4Dashboard');
+  if(!dash || l4ObjectContext!=='motorcycle' || !l4HasUsableNearLight())return;
+  const note=document.querySelector('#l4ObjectModalChoices .l4-machine-note');
+  if(part==='dial'){
+    note.textContent=gameState.l4DialClean?'玻璃上有道细纹。指针纹丝不动。':'我抹开薄雪。指针停在零刻度。';
+    gameState.l4DialClean=true;
+    document.getElementById('l4DialFrost').hidden=true;
+    document.getElementById('l4WipeDial').textContent='看看表盘';
+    dash.classList.add('cleaned');
+    return;
+  }
+  const actions={
+    throttle:['grip','chain','translateY(3px) scaleY(.78)','我一松手，油门就弹了回去。'],
+    lever:['lever','metal','rotate(-9deg)','我捏到底，刹车线还是松的。'],
+    pedal:['pedal','starter','rotate(-43deg)','我踩下启动杆。发动机咳了两声，又静了。']
+  };
+  const [piece,sound,pressed,text]=actions[part];
+  note.textContent=text;
+  cabinDetails.sound(sound);
+  const node=dash.querySelector('.bike-'+piece);
+  if(node.animate&&!matchMedia('(prefers-reduced-motion: reduce)').matches){
+    node.animate([{transform:'none'},{transform:pressed,offset:.39},{transform:'none'}],{duration:560,easing:'ease-out'});
+  }
+}
+function tendL4Collar(){
+  if(l4ObjectContext!=='fallen_workers' || gameState.l4CollarTended || !l4HasUsableNearLight())return;
+  gameState.l4CollarTended=true;
+  document.getElementById('l4CoatFold').classList.add('tended');
+  document.getElementById('l4ObjectModalDescription').textContent='我替侧卧的人把翻起的衣领理好，掸掉肩头的雪。';
+  const button=document.querySelector('#l4ObjectModalChoices .secondary');
+  button.hidden=true;
+  document.querySelector('#l4ObjectModal .panel-close-x').focus({preventScroll:true});
 }
 
 function pickupL4ObjectItem(){
@@ -8147,6 +8807,7 @@ return;
 }
 var state = gameState.l4LampState;
 if(gameState.l4OpticalAssembled && gameState.l4LensInstalled){
+gameState.l4LastLitLens=gameState.l4LensInstalled;
 if(gameState.l4LensInstalled === 'concave') state = 'concave';
 else if(gameState.l4LensInstalled === 'convex' && gameState.l4FocusStep === 3) state = 'focused';
 else state = 'convex';
@@ -8189,6 +8850,23 @@ stage.querySelectorAll('.l4-area.active .light-dependent').forEach(function(node
   node.setAttribute('aria-label', lit ? node.querySelector('.l4-scene-label').textContent+suffix : '暗处');
 });
 }
+function castL4Shadows(x,y){
+  if(gameState.l4Area==='service')return;
+  // 灯移向一侧，投影向另一侧偏。轮辐投在地面上，网孔离墙更近，偏移也更小。
+  const dx=Math.max(-1,Math.min(1,(.515-x)*4)),dy=Math.max(-1,Math.min(1,(.665-y)*3));
+  document.getElementById('l4MeshShadow').setAttribute('transform','translate('+(14*dx)+' '+(7+dy*13)+')');
+  document.getElementById('l4WheelShadow').setAttribute('transform','translate('+(42*dx)+' '+(16*dy)+')');
+}
+let l4PalmTimer;
+function catchL4Snow(){
+  if(gameState.level!==4 || pendingSayContinue || activeModalOverlay())return;
+  const palm=document.getElementById('l4SnowPalm');
+  if(palm.classList.contains('raised'))return;
+  clearTimeout(l4PalmTimer);
+  palm.classList.add('raised');
+  l4PalmTimer=setTimeout(()=>palm.classList.remove('raised'),2650);
+  say('雪落在我手心，转眼就化了。');
+}
 function setupL4LampPointer(){
 var stage = document.getElementById('nightExteriorStage');
 if(!stage || stage.dataset.lampPointerReady === 'true') return;
@@ -8200,6 +8878,7 @@ var x = Math.max(0,Math.min(rect.width,evt.clientX-rect.left));
 var y = Math.max(0,Math.min(rect.height,evt.clientY-rect.top-(evt.pointerType==='touch'?28:0)));
 stage.style.setProperty('--lamp-x',x+'px');
 stage.style.setProperty('--lamp-y',y+'px');
+if(rect.width && rect.height) castL4Shadows(x/rect.width,y/rect.height);
 syncDarkLabels(x,y);
 updateL4FocusTarget(evt.clientX, evt.clientY);
 }
@@ -8280,7 +8959,7 @@ if(!l4HasUsableNearLight()){
 say('墙边横着几道不动的人影。黑暗让我不敢再靠近。');
 return;
 }
-if(gameState.l4CleaningUniformTaken) say('他们仍躺在墙脚。\n\n光束扫过砖缝里的干血。我已经取走一件外层工作服，除此之外什么也没有再动。');
+if(gameState.l4CleaningUniformTaken) say('我已经取走一件外层工作服。光束扫过砖缝里的干血。');
 else say('光束落在两张没有血色的脸上。\n\n这里没有救护，也没有遮盖。只有被拖过地面的血迹，和一扇离他们几步远、始终紧闭的小门。');
 openL4ObjectModal('fallen_workers');
 }
@@ -8453,11 +9132,50 @@ else if(kind === 'myopia') say('我从第一个抽屉里拿起近视眼镜。镜
 else say('我从第二个抽屉底部抽出文件袋。\n\n目的地被墨水涂掉了；第 9、10 节的规定严密得近乎反常。');
 }
 
+// 搜查已结束。复用门缝视角和环境声，不再调用搜查计时器。
+function resetQuietCabinet(){
+  const panel=document.getElementById('armarioHideOverlay');
+  panel.classList.remove('after-search','holding-wire','quiet-return');
+  const button=document.getElementById('quietHanger');
+  button.textContent='按住衣架';
+  button.setAttribute('aria-pressed','false');
+  document.getElementById('quietCabinet').classList.remove('active');
+}
+function feelArmarioDent(){
+  if(!gameState.l3HidingSafe)return;
+  cabinDetails.sound('wood');
+  document.getElementById('quietCabinetText').textContent='我的指腹碰到一片翘起的木刺。那一声闷响，仿佛还贴在我的耳边。';
+}
+function returnToQuietCabinet(){
+  if(gameState.level!==3 || gameState.inArmario || !gameState.l3HidingSafe || !gameState.l3BroadcastResolved)return;
+  if(gameLoader && gameLoader.need(3,['wardrobe'],returnToQuietCabinet))return;
+  resetQuietCabinet();
+  gameState.inArmario=true;
+  const panel=document.getElementById('armarioHideOverlay');
+  panel.classList.add('active','after-search','quiet-return');
+  const cabinet=document.getElementById('armario');
+  cabinet.classList.remove('opened');cabinet.classList.add('hiding');
+  setArmarioSlitPhase(0);
+  setArmarioThreat('车厢里静悄悄的','safe');
+  showArmarioHidingBeat('<span class="armario-sight">我又侧身挤进大衣后面。门缝里，一粒雪在灯下打了个转。</span><span class="armario-thought">刚才，我连这点光都怕见到。</span>');
+  document.getElementById('armarioActionFeedback').textContent='';
+  document.getElementById('leaveArmarioBtn').focus({preventScroll:true});
+}
+function toggleQuietHanger(){
+  if(!gameState.inArmario || !gameState.l3HidingSafe)return;
+  const held=document.getElementById('armarioHideOverlay').classList.toggle('holding-wire');
+  const button=document.getElementById('quietHanger');
+  button.setAttribute('aria-pressed',String(held));
+  button.textContent=held?'松开衣架':'按住衣架';
+  document.getElementById('armarioActionFeedback').textContent=held?'我握住冰凉的铁丝。轻响停了。':'我松开手，两只衣架轻轻磕了一下。';
+  if(!held)cabinDetails.sound('chain');
+}
 function checkArmario(){
 if(keyInteract('军衣柜')) return;
 if(gameState.armarioOpen){
 if(gameState.l3HidingSafe){
-  say('军官大衣的下摆还在轻轻晃动。我拂掉袖口上的木屑。');
+  document.getElementById('quietCabinetText').textContent='大衣下摆还在晃。木头上多了一道浅浅的凹痕。';
+  openPanelOverlay('quietCabinet');
   return;
 }
 if(gameState.l3BroadcastStage < 2) return;
@@ -8757,7 +9475,7 @@ if(l3Paused)return;
 if(!gameState.inArmario) return;
 var feedback = document.getElementById('armarioActionFeedback');
 if(!feedback) return;
-var phase = gameState.l3HidePhase || 0;
+var phase = gameState.l3HidingSafe ? 7 : (gameState.l3HidePhase || 0);
 if(phase===0){
   feedback.textContent=gameState.l3SearchStarted
     ? (gameState.l3WardrobeBroadcastShown ? '我听见远处传来杂乱的脚步声。' : '我贴紧门板，喇叭里的声音清楚了些。')
@@ -8777,12 +9495,14 @@ if(phase===0){
   feedback.textContent='两双脚步远了。门边，枪带的金属扣又碰了一下。';
   playL3Cue('away');
 }else{
-  feedback.textContent='我只听见风，还有两只衣架轻轻碰在一起。';
+  feedback.textContent=document.getElementById('armarioHideOverlay').classList.contains('holding-wire')
+    ? '我只听见风从车门外灌进来。' : '我只听见风，还有两只衣架轻轻碰在一起。';
   playL3Cue('wind');
 }
 }
 
 function closeArmarioHidingView(){
+resetQuietCabinet();
 if(gameState.l3SearchStarted)clearL3Clock();
 resetL3Pause();
 gameState.inArmario = false;
@@ -8796,6 +9516,7 @@ if(fightBtn) fightBtn.style.display = 'none';
 
 function hideInArmario(){
 if(gameState.level!==3 || gameState.inArmario || gameState.l3HidingSafe || gameState.l3BroadcastResolved) return;
+resetQuietCabinet();
 gameState.inArmario = true;
 // 按广播前剩余的前台时间补足入柜镜头，切后台或暂停不计入。
 const wait=l3Clock?l3Clock.remaining-(l3Clock.timer===null?0:l3Now()-l3Clock.start):0;
@@ -8894,6 +9615,7 @@ text = '<span class="armario-sight">黑手套缩了回去。人影掠过，门�
 } else {
 gameState.l3HidingSafe = true;
 gameState.l3HidePhase = 7;
+document.getElementById('armarioHideOverlay').classList.add('after-search');
 playL3Cue('wind');
 setL3Alarm(false);
 setArmarioThreat('车厢外已经安静', 'safe');
@@ -8981,6 +9703,12 @@ if(ms) startL3Clock(ms,advanceArmarioHiding);
 }
 function leaveArmario(){
 if(l3Paused)return;
+if(document.getElementById('armarioHideOverlay').classList.contains('quiet-return')){
+  closeArmarioHidingView();
+  document.getElementById('armario').focus({preventScroll:true});
+  say('我又回到空荡荡的车厢里。门槛上落了一层薄雪。');
+  return;
+}
 // 广播真正响起后，过早离开才会被搜查士兵发现。
 if(gameState.l3SearchStarted && !gameState.l3BroadcastResolved){
 if(!gameState.l3HidingSafe){
@@ -9368,7 +10096,7 @@ function startGameLoading(){
     };
     const embedded=get('trialDocument');
     if(embedded)frame.srcdoc=JSON.parse(embedded.textContent);
-    else frame.src='第一关·第一人称/index.html?v=31382dc4f6ef7f88';
+    else frame.src='第一关·第一人称/index.html?v=bac2fffd3911a37e';
     document.body.appendChild(frame);
   }
   window.addEventListener('message',event=>{

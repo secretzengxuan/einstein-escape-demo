@@ -38,6 +38,7 @@ function reset(){
  eight=null;bagPage=circuitPage=0;
  Object.assign(state,{dead:false,coatOpen:false,pocketOpen:false,taken:new Set(),keyTaken:false,stained:false,coatEmpty:false,buzzerOpen:false,circuitOpen:false,
    alarm:false,position:'',resistance:0,length:0,plate:false,read:false,departure:null,
+   bootsStraight:false,covered:false,flowerPage:0,flowerHeld:false,petalLost:false,
    slots:Array(4).fill(''),weapon:''});
  fresh.clear();bag.clear();bag.add('watch');
  updateTouchWeapon();
@@ -80,7 +81,7 @@ function item(id){
  switch(id){
  case 'watch':return ['镀金怀表','我从第十节车厢带来的怀表。表背有几道浅浅的划痕。',0,'⌚'];
  case 'military_transfer_file':return ['押运交接文件','牛皮纸袋的封口松了。目的地的印章上涂满黑墨。',6,'📁'];
- case 'memo':return ['德军中士备忘录','一本磨损的随身笔记，纸页间夹着一枝干花。封皮内侧贴着一张剪报。',1,'📓'];
+ case 'memo':return ['德军中士备忘录',state.flowerHeld?'一本磨损的随身笔记。我手里还捧着那枝干花。':'一本磨损的随身笔记，纸页间夹着一枝干花。封皮内侧贴着一张剪报。',1,'📓'];
  case 'pencil':return ['半截铅笔','木杆上有两排浅浅的齿痕。黑色的 HB 铅芯只剩三厘米左右。',2,'✏️'];
  case 'graphite':return ['石墨棒','我剥去了木壳。里面藏着一截细细的石墨，长约 '+m.maxLengthCm+' cm。',3,'✎'];
  case 'key':return (state.keyTaken?stained:dead)?
@@ -103,7 +104,7 @@ const use=(id,fn)=>{$('#'+id).onclick=fn};
 const itemType=id=>id==='knife'?'近战武器':id.endsWith('_uniform')?'服装':id==='memo'||id==='military_transfer_file'||id.endsWith('_list')?'文件类':'工具类';
 function bindField(create){
  field=create({$,sound,head,showPanel,closePanel,speak,toast,bag,fresh,inventory,detail,icon,item,itemType,updateMarker,knowledge,
-   button,row,use,back,discovery,binding,bindKeys,bindLamp,study,disarm(){state.weapon=''}});
+   button,row,use,back,discovery,binding,bindKeys,bindLamp,bindInspection,study,disarm(){state.weapon=''}});
  return field;
 }
 function slot(id,number){
@@ -124,7 +125,20 @@ function exposed(id){
  if(eight?.active())return !!drawers[eight.state.drawerOpen]?.includes(id);
  return id==='key'?state.pocketOpen:state.coatOpen&&coatItems.includes(id);
 }
+function previewInfo(id){
+ if(!inspectObject.has(id))return null;
+ if(field?.outside()){
+   if(!field.items[id]||!field.canSee(id))return null;
+   const [title,description]=item(id);
+   return {title,description:id==='discarded_kerosene_lamp'?'破灯里还剩一点油，旁边搁着一只玻璃瓶。':description};
+ }
+ if(!exposed(id))return null;
+ const [title,description]=item(id);
+ return {title,description,stained:(id==='key'||id==='knife')&&state.dead};
+}
 function pickupLabel(id){
+ if(id==='boots')return state.bootsStraight?'军靴':'摆正军靴';
+ if(id==='bed'&&!state.covered&&!state.dead)return '拉好毛毯';
  if(exposed(id))return '拾取 · '+item(id)[0];
  if(id==='wardrobe'&&!eight?.state.open)return '军衣柜 · 柜锁';
  if(id==='drawer0'||id==='drawer1'){
@@ -219,11 +233,22 @@ function bindKeys(id){
    key.setAttribute('aria-pressed','true');sound.cue('click');
  };
 }
+function bindInspection(id){
+ if(!window.inspectObject?.has(id))return;
+ const row=$('#content .actions');
+ if(!row)return;
+ const control=document.createElement('button');
+ control.className='action';control.id='inspectItem';control.textContent='端详';
+ control.onclick=()=>inspectObject(id,{title:item(id)[0],description:item(id)[1],
+   stained:id==='key'?state.stained:id==='knife'&&state.dead});
+ row.insertBefore(control,row.lastElementChild);
+}
 function weaponDetail(id){
  const [name,desc]=item(id);
  showPanel('supply weapon-info',head('近战武器',icon(id)+name)+'<p>'+desc+'</p>'+binding(id)+
    row(button('use',state.weapon===id?'收起':'装备','primary'),back()));
  bindKeys(id);
+ bindInspection(id);
  use('previous',()=>inventory(false,id));
  use('use',()=>{closePanel();selectWeapon(state.slots.indexOf(id))});
 }
@@ -244,6 +269,15 @@ function inventory(circuit=false,restore=''){
    '<div class="pack-body">'+supplies+(circuit?'':rack()+portrait())+'</div>'+
    '<div class="bag-preview" role="status" aria-atomic="true"></div>'+(circuit&&!lock?row(back()):''));
  if(field&&!circuit)field.bindToolbar();
+ if(lock&&eight.memory()){
+   const prompt=document.createElement('button');
+   prompt.id='rememberLecture';prompt.textContent='回想课堂';prompt.className='action';
+   $('#content .smalltitle').append(prompt);
+   prompt.onclick=()=>{
+     showPanel('notebook',head('第八节','我想起了那间教室')+eight.memory());
+     eight.bindMemory();
+   };
+ }
  if(pager){
    use('bagPrev',()=>inventory(circuit,items[(page-1)*6]));
    use('bagNext',()=>inventory(circuit,items[(page+1)*6]));
@@ -297,10 +331,30 @@ function memo(page){
  ];
  if(page>=2)state.read=true;
  sound.cue('paper');
- showPanel('paper memo','<div class="stationery">'+head('F. KLATT　 /　 '+(page+1)+'  ·  4','德军中士备忘录')+'<p>'+pages[page]+'</p>'+
+ showPanel('paper memo','<div class="stationery">'+head('F. KLATT　 /　 '+(page+1)+'  ·  4','德军中士备忘录')+'<div id="flowerSlot"></div><p>'+pages[page]+'</p>'+
  row(button('prevPage',page?'上一页':'背包'),button('nextPage',page===3?'合上':'下一页'))+'</div>');
  use('prevPage',()=>page?memo(page-1):inventory(false,'memo'));
  use('nextPage',()=>page===3?closePanel():memo(page+1));
+ showFlower(page);
+ bindInspection('memo');
+}
+function showFlower(page,words=''){
+ const slot=$('#flowerSlot');
+ if(!state.flowerHeld&&state.flowerPage!==page)return;
+ const label=state.flowerHeld?'夹在这页':'捧起干花';
+ const petals=Array.from({length:state.petalLost?5:6},(_,i)=>'<path transform="rotate('+i*60+' 56 23)" d="M56 23 Q39 4 56 4 Q71 7 56 23" fill="'+['#955538','#a26a48','#854130'][i%3]+'" stroke="#633624"/>').join('');
+ slot.innerHTML='<button type="button" class="flower '+(state.flowerHeld?'held':'')+'" aria-label="'+label+'">'+
+  '<svg viewBox="0 0 82 100" aria-hidden="true"><path d="M56 21Q48 54 15 98M36 68Q8 68 6 43Q21 44 36 68M41 58Q49 33 76 39Q68 57 41 58" stroke="#5e5430" fill="#817746" stroke-width="2"/>'+petals+'<circle cx="56" cy="23" r="5" fill="#bc8a42" stroke="#543122"/></svg><span>'+label+'</span></button>'+
+  (words?'<small role="status">'+words+'</small>':'');
+ slot.querySelector('button').onclick=()=>{
+   sound.cue('paper');
+   state.flowerHeld=!state.flowerHeld;
+   if(!state.flowerHeld)state.flowerPage=page;
+   const lost=state.dead&&state.flowerHeld&&!state.petalLost;
+   if(lost)state.petalLost=true;
+   showFlower(page,lost?'一片花瓣碎在了我的指尖。':state.flowerHeld?'花瓣薄得透光。':'我小心地把花夹了回去。');
+   slot.querySelector('button').focus({preventScroll:true});
+ };
 }
 function handover(page){
  const contents=[
@@ -317,6 +371,7 @@ function handover(page){
 }
 function splitGlasses(id){
  if(!bag.delete(id))return;
+ api.tryGlasses.clear();
  const [lens,frame]=parts[id];
  for(const part of parts[id]){bag.add(part);fresh.add(part)}
  updateMarker();
@@ -339,6 +394,11 @@ function detail(id){
  showPanel('supply',head(itemType(id),icon(id)+name)+'<p>'+desc+'</p>'+
    (id==='graphite'?params():'')+(fitted?connection():'')+
    row(useLabel?button('use',useLabel,'primary'):'',back()));
+ bindInspection(id);
+ if(parts[id]){
+   $('#use').insertAdjacentHTML('beforebegin',button('wearSpecs','试戴'));
+   use('wearSpecs',()=>{closePanel();api.tryGlasses(id)});
+ }
  use('previous',()=>inventory(false,id));
  if(!useLabel)return;
  use('use',()=>{
@@ -368,21 +428,13 @@ function pocketWatch(){
  use('previous',()=>inventory(false,'watch'));
 }
 function onPanelChange(){clearInterval(clockTimer)}
-function decide(confirm=false){
- showPanel('supply resolve',head('WACHE　 /　 09',confirm?'再次确认':'刺刀 · 抉择')+
-   (confirm?'<p>刀尖已经挨着他的衣领。我的手在抖。</p><p>我总告诉学生，先想清楚。可眼前这个人，已经没有机会选择了。</p>':
-    '<p>我握着刀柄。他低着头，睡得很沉。</p><p>'+(state.read?'我想起玛丽，想起那包还没买的白巧克力。':'也许有人在等他回家。')+'</p>')+
-   row(button('withdraw','放下刀尖'),button('strike',confirm?'刺下去':'举起刺刀','danger')));
- use('withdraw',()=>{closePanel();speak('我垂下了手。他还在睡。')});
- use('strike',()=>{
-   if(!confirm){decide(true);return}
-   state.dead=true;fresh.add('knife');updateMarker();updateTouchWeapon();sound.cue('lock');
-   speak('',0);
-   showPanel('supply resolve',head('获得了「不惜一切」人格','我松开了手')+
-     '<p>'+(eight?.state.safe?'窗外还在下雪。':'车轮又碾过一道接缝。')+'我等了很久，都没再听见他的呼吸。</p><p>'+
-     (state.read?'那包白巧克力，他带不回去了。':'一个人在边境站写下拘捕令。另一个人为它付出了一切。')+'</p>'+row(button('continueAfter','继续')));
-   use('continueAfter',()=>{closePanel();toast('获得了「沾血的刺刀」')});
- });
+function strikeGuard(){
+ state.dead=true;fresh.add('knife');updateMarker();updateTouchWeapon();sound.cue('swing');
+ toast('获得了「不惜一切」人格');
+ const follow=document.createElement('span');follow.className='item-followup';
+ follow.textContent='获得了「沾血的刺刀」';$('#message').appendChild(follow);
+ speak((eight?.state.safe?'窗外还在下雪。':'车轮又碾过一道接缝。')+'我没再听见他的呼吸。'+
+   (state.read?'\n那包白巧克力，他带不回去了。':''),6700);
 }
 function params(){
  const power=n=>'10<sup>'+Math.log10(n).toString().replace('-','−')+'</sup>';
@@ -445,7 +497,7 @@ function useWeapon(id){
    if(id)speak(id==='wardrobe'&&!eight.state.open?'刀尖顶在锁面上，滑开了。':'我试了一下。没什么用。');
    return;
  }
- if(id==='guard'&&!state.dead){decide();return}
+ if(id==='guard'&&!state.dead){strikeGuard();return}
  if(id==='buzzer'||id==='circuit'){
    const key=id+'Open';
    if(state[key]){speak('我已经拆开了外壳。');return}
@@ -461,7 +513,15 @@ function inspect(id){
  case 'number':speak('黄铜牌上刻着「№ 9」。');break;
  case 'rear':sound.cue('lock');speak('我试着推了一下。来时的门已经锁死了。');break;
  case 'nightWindow':speak(eight?.state.safe?'雪还在下。窗外的灯已经不动了，列车停了。':'雪还在下。山影一座接一座地往后退。');break;
- case 'bed':speak(state.dead?'毛毯上洇开了一片暗红。':'床单皱成一团。我能听见他睡梦里的呼吸声。');break;
+ case 'bed':
+   if(state.dead){speak('毛毯上洇开了一片暗红。');break}
+   if(state.covered){speak('毛毯随着他的呼吸轻轻起伏。');break}
+   state.covered=true;sound.cue('paper');speak('我把滑下来的毯角搭回他膝上。他动了一下，又睡熟了。');break;
+ case 'radiator':
+   sound.cue('metal');speak(eight?.state.safe?'我摸了摸铸铁片。只剩下一点余温了。':'我把冻僵的手贴了上去。暖和多了。');break;
+ case 'boots':
+   if(state.bootsStraight){speak('两只靴尖整齐地朝着过道。');break}
+   state.bootsStraight=true;sound.cue('paper');speak('我把军靴靠在一起，摆齐了靴尖。');break;
  case 'coat':
    state.coatOpen=true;sound.cue('paper');study('coat');
    speak(state.coatEmpty?'我摸了摸口袋和靴筒。都空了。':'',2800);
@@ -492,5 +552,5 @@ function notes(){
  return html;
 }
 reset();
-return {state,code,reset,inspect,pickupLabel,inventory,notes,onPanelChange,preload,capture,armed,selectWeapon,useWeapon,bindEight,inspectEight,hasKnife,bindField};
+return {state,bag,fresh,updateMarker,code,reset,inspect,pickupLabel,previewInfo,inventory,notes,onPanelChange,preload,capture,armed,selectWeapon,useWeapon,bindEight,inspectEight,hasKnife,bindField};
 };

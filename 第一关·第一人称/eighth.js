@@ -38,7 +38,7 @@ function setSpeed(speed){
 }
 function reset(){
  sound.clearSearch();
- Object.assign(s,{drawerOpen:-1,open:false,hidden:false,searching:false,phase:0,heard:false,safe:false,caught:'',
+ Object.assign(s,{drawerOpen:-1,open:false,hidden:false,searching:false,phase:0,heard:false,safe:false,caught:'',heldHanger:false,revisiting:false,
    departing:false,departureTime:0,remaining:0,steady:false,warned:false,prepared:false,braking:false,
    phaseTime:0,phaseLength:0,insideTime:0,approach:0,doorOpen:false,paused:false,order:-1,unlockTime:0});
  radio.hidden=true;$('#veil').style.opacity=0;
@@ -46,7 +46,7 @@ function reset(){
  $('#game').classList.remove('raid','concealed');
 }
 reset();
-sleeper.bindEight({state:s,active:api.active,unlock,discoverOptics(kind){
+sleeper.bindEight({state:s,active:api.active,unlock,memory,bindMemory,discoverOptics(kind){
  if(knowledge[kind])return '';
  knowledge[kind]=true;$('#journal i').hidden=false;
  return kind==='convex'?'凸透镜':'凹透镜';
@@ -102,7 +102,14 @@ function inspect(id){
    if(s.searching){caught('door');return}
    speak('我把门推开一条缝。冷风灌进来，车轮还在飞转。');break;
  case 'wardrobe':
-   if(s.safe){speak('大衣还在轻轻晃动。我拂掉了袖口上的木屑。');return}
+   if(s.safe){
+     showPanel('supply quiet-locker',head('WAGEN　 /　 08','军衣柜')+
+       '<p id="cabinetScar">两扇门敞着。把手旁多了一道凹痕。</p>'+
+       actions(act('touchScar','摸一摸凹痕'),act('returnInside','再进去坐一会儿')));
+     use('touchScar',()=>{sound.cue('paper');$('#cabinetScar').textContent='我用拇指摸了摸枪托砸出来的凹痕。一根细木刺扎进了指腹。'});
+     use('returnInside',()=>{closePanel();hide()});
+     return;
+   }
    if(focusState()!=='unlocking')hide();break;
  }
 }
@@ -211,7 +218,9 @@ function advance(){
  paint();
 }
 function hide(){
- api.faceLocker();s.hidden=true;s.phase=0;s.steady=s.trait==='brave';s.warned=s.prepared=false;
+ s.revisiting=!!s.safe;
+ api.faceLocker();s.hidden=true;s.phase=s.safe?7:0;s.steady=s.safe||s.trait==='brave';s.warned=s.prepared=false;
+ s.heldHanger=false;
  if(s.heard)s.remaining=0;
  s.insideTime=replyUntil=listenUntil=lean=peek=look=0;radio.hidden=true;
  $('#game').classList.add('concealed');
@@ -277,7 +286,8 @@ function exitHide(){
 function leave(){
  if(s.paused)return;
  if(s.searching&&!s.safe){caught('early');return}
- exitHide();closePanel(true);sound.cue('open');
+ s.heldHanger=false;exitHide();closePanel(true);sound.cue('open');
+ if(s.revisiting){s.revisiting=false;speak('我走出衣柜。门槛上积了一层薄雪。');return}
  speak(s.safe?'车停了。士兵没把车厢门带上，雪落在门槛上。':'我从柜里出来。车轮声还在变慢。');
 }
 function breathing(){return !s.steady&&(s.phase===3||s.phase===4)}
@@ -305,7 +315,7 @@ function slit(){
    '<h2 tabindex="-1" data-default></h2><p id="sight"></p><p class="inside"></p><div id="slitTrait"></div></section>'+
    '<section class="slit-controls"><output id="listenReply" aria-live="polite"></output>'+
    act('listen','贴门听'+shortcut('F'))+act('steady','呼吸平稳','disabled')+
-   act('leaveSlit','出去')+act('fight','握紧带血的刺刀')+'</section>'+
+   act('hanger','按住衣架','hidden')+act('leaveSlit','出去')+act('fight','握紧带血的刺刀')+'</section>'+
    act('pauseSearch','暂停'+shortcut('P'),'aria-pressed="false"'));
  $('#modal').setAttribute('aria-label','军衣柜内');
  // 透过门缝左右探看。鼠标移到选项时回正，触屏手指离开时回正。
@@ -318,6 +328,15 @@ function slit(){
  content.onpointerleave=content.onpointerup=content.onpointercancel=()=>{if(!s.paused)look=0};
  content.onkeyup=e=>{if(!s.paused&&['ArrowLeft','ArrowRight'].includes(e.code))look=0};
  use('listen',listen);use('steady',steady);use('fight',fight);use('leaveSlit',leave);use('pauseSearch',togglePause);
+ use('hanger',()=>{
+   if(!s.safe||s.paused)return;
+   s.heldHanger=!s.heldHanger;
+   $('#hanger').setAttribute('aria-pressed',String(s.heldHanger));
+   $('#hanger').textContent=s.heldHanger?'松开衣架':'按住衣架';
+   $('#listenReply').textContent=s.heldHanger?'我的手指扣住铁钩。只剩风声了。':'两只衣架又碰到了一起。';
+   replyUntil=s.insideTime+3.4;
+   if(!s.heldHanger)sound.cue('metal');
+ });
  paint();
 }
 function paint(){
@@ -332,6 +351,13 @@ function paint(){
  modal.classList.toggle('alert-breath',s.warned&&risk);
  modal.classList.toggle('paused',s.paused);
  $('#steady').disabled=!risk||s.paused;
+ $('#steady').hidden=!!s.safe;$('#hanger').hidden=!s.safe;$('#hanger').disabled=s.paused;
+ $('#hanger').setAttribute('aria-pressed',String(s.heldHanger));
+ $('#pauseSearch').hidden=!!s.safe;
+ if(s.revisiting){
+   $('#sight').textContent='门缝外，车厢空了。大衣的下摆还在晃。';
+   $('.slit-read .inside').textContent='我在暗处坐了一会儿。什么也没有发生。';
+ }
  $('#steady').innerHTML=risk?'压低呼吸'+(api.isTouch?'':'<kbd>空格</kbd>'):s.steady&&!brave?'呼吸已压低':'呼吸平稳';
  $('#fight').textContent=s.prepared?'推开柜门':'握紧带血的刺刀';
  $('#fight').disabled=!canFight()||s.paused;
@@ -341,6 +367,7 @@ function paint(){
  $('#pauseSearch').innerHTML=(s.paused?'恢复':'暂停')+(api.isTouch?'':'<kbd>P</kbd>');
 }
 function togglePause(){
+ if(s.safe)return;
  if(s.paused)look=0;
  s.paused=!s.paused;pause();sound.pauseSearch(s.paused);paint();
 }
@@ -372,7 +399,8 @@ function listen(){
    '木板还在颤。枪托抵着门。','两双脚步远了。门边，枪带的金属扣又碰了一下。','风声里，两只衣架轻轻碰在一起。'
  ];
  replyUntil=listenUntil=s.insideTime+2.6;
- $('#listenReply').textContent=replies[s.phase];
+ $('#listenReply').textContent=s.heldHanger?'只有风从车门灌进来。':replies[s.phase];
+ if(s.safe&&!s.heldHanger)sound.cue('metal');
 }
 function steady(){
  if(!breathing()||s.paused)return;

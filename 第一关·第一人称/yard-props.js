@@ -229,9 +229,11 @@ for(const side of both){
  rod(.028,.595,z,.029,.065,iron,'y',fork).rotation.z=.395;
  // 车把与拉线。
  bend(fork,steel,.016,[-.018,.679,0],[-.029,.716,z],[.014,.786,side*.223],[-.092,.771,side*.329]);
- line(fork,rubber,.023,[-.052,.778,side*.3],[-.162,.759,side*.386]);
- line(fork,steel,.006,[-.041,.78,side*.269],[-.06,.748,side*.399]);
- oval(-.06,.748,side*.399,.01,.01,.01,alloy,fork);
+ if(side<0){
+  line(fork,rubber,.023,[-.052,.778,side*.3],[-.162,.759,side*.386]);
+  line(fork,steel,.006,[-.041,.78,side*.269],[-.06,.748,side*.399]);
+  oval(-.06,.748,side*.399,.01,.01,.01,alloy,fork);
+ }
  bend(fork,oil,.005,[-.048,.761,side*.277],[.133,.7,z],[.172,.598,z],[.072,.413,z],[.201,.102,z]);
  // 后货架、车座双弹簧。
  line(chassis,iron,.012,[-.947,.483,z],[-.571,.483,z]);
@@ -245,9 +247,24 @@ for(let i=0;i<5;i++)rod(-.946+i*.093,.483,0,.01,.24,iron,'z',chassis);
 rod(.03,.603,0,.029,.31,paint,'z',fork);
 rod(-.017,.677,0,.022,.22,iron,'z',fork);
 box(-.018,.647,0,.087,.058,.151,paint,fork);
-rod(.016,.695,0,.052,.058,iron,'y',fork);
-rod(.016,.725,0,.043,.008,paper,'y',fork);
-rod(.016,.731,.008,.003,.068,oil,'z',fork).rotation.y=.85;
+// 仪表向骑手微倾，擦开积雪后能看见刻度和静止的指针。
+const meter=group(.013,.742,.024,fork);
+meter.rotation.set(.402,0,.176);
+rod(0,-.027,0,.076,.081,iron,'y',meter);
+hoop(meter,alloy,0,.014,0,.069,.006,'y');
+const dial=canvas(256,256,g=>{
+ g.translate(128,128);g.fillStyle='#282925';g.beginPath();g.arc(0,0,128,0,pi*2);g.fill();
+ g.fillStyle='#cfc8ab';g.font='bold 20px Georgia';g.textAlign='center';
+ for(let i=0;i<=30;i++){
+   const a=(i-15)*.15;
+   g.save();g.rotate(a);g.fillRect(-1.6,-120,3,i%5?8:17);g.restore();
+   if(i%5===0)g.fillText(i*4,83*Math.sin(a),-83*Math.cos(a)+6);
+ }
+ g.font='16px Georgia';g.fillText('km/h',0,58);
+ g.rotate(-2.25);g.fillStyle='#da8753';g.fillRect(-3,-97,6,117);
+ g.fillStyle='#baac84';g.beginPath();g.arc(0,0,11,0,pi*2);g.fill();
+});
+plane(0,.016,0,.133,.133,mat(0xffffff,.59,.04,{map:dial,alphaTest:.5}),meter).rotation.x=-hp;
 oval(-.33,.493,0,.206,.048,.151,hide,chassis).rotation.z=-.083;
 oval(-.453,.508,0,.097,.046,.155,hide,chassis);
 oval(-.908,.281,0,.091,.058,.075,iron,chassis);
@@ -296,8 +313,7 @@ for(const side of both){
 }
 oval(-.129,.247,.011,.087,.079,.082,iron,chassis);
 bend(chassis,oxide,.015,[-.17,.251,.06],[-.229,.195,.14],[-.168,.125,.151],[-.133,.089,.14]);
-line(chassis,oil,.023,[-.132,.15,.186],[-.227,.251,.186]);
-rod(-.227,.251,.199,.017,.095,rubber,'z',chassis);
+
 // 侧挎包固定在后轮上，双皮带与扣环保留。
 const bag=group(-.72,.207,.216,chassis);bag.rotation.z=-.104;
 box(0,0,0,.346,.315,.133,hide,bag);
@@ -352,6 +368,55 @@ for(const side of both){
 for(let i=0;i<4;i++)rod(.001,.026-i*.035,.253,.008,.012,brass,'z',jacket);
 batch(jacket);
 pickup(jacket,0,-.066,.159,.421,.451,.358,e=>e.z>-.044);
+
+// 活动部件独立于车架。命中区随部件转动，车灯和皮衣保留自己的拾取范围。
+const grip=group(-.052,.778,.30,fork);
+grip.quaternion.setFromUnitVectors(up,new T.Vector3(-.11,-.019,.086).normalize());
+const twist=group(0,0,0,grip);
+rod(0,.07,0,.024,.14,rubber,'y',twist);
+for(let i=0;i<8;i++)rod(0,.011+i*.016,0,.026,.005,oil,'y',twist);
+box(0,.07,.025,.009,.13,.004,brass,twist);
+rod(0,.142,0,.025,.008,alloy,'y',twist);
+batch(twist);
+line(fork,steel,.012,[-.05,.776,.296],[.009,.777,.278]);
+const lever=group(.009,.777,.278,fork);
+line(lever,alloy,.009,[0,0,0],[.015,-.017,.058]);
+line(lever,alloy,.008,[.015,-.017,.058],[.01,-.028,.162]);
+oval(.01,-.028,.162,.014,.014,.014,alloy,lever);
+const pedal=group(.102,.082,.202,chassis);
+line(pedal,steel,.021,[0,0,0],[-.067,.161,.096]);
+rod(-.067,.161,.149,.025,.129,rubber,'z',pedal);
+for(let i=0;i<5;i++)rod(-.067,.161,.114+i*.019,.027,.006,steel,'z',pedal);
+batch(pedal);
+const powder=group(0,.019,0,meter);
+oval(0,0,0,.067,.011,.067,snow,powder);
+for(let i=0;i<15;i++){
+ const angle=2*pi*i/15;
+ oval(.042*Math.sin(angle),.003+.002*Math.sin(i),.044*Math.cos(angle),.019+.005*Math.cos(i),.006,.022,snow,powder);
+}
+batch(powder);
+const nearSide=()=>fork.worldToLocal(eye.copy(kit.viewer.position)).z>.23;
+lootTargets.push(
+ ['throttle','拧动油门',0,.076,0,.077,.164,.077,grip,nearSide],
+ ['lever','捏下刹车',.018,-.018,.105,.066,.078,.15,lever,nearSide],
+ ['starter','踩下启动杆',-.067,.161,.148,.109,.095,.161,pedal,nearSide],
+ ['wipe','拂去表盘上的雪',0,.025,0,.157,.061,.151,meter,()=>!s.dialClean&&meter.worldToLocal(eye.copy(kit.viewer.position)).y>.025]
+);
+bike.traverse(o=>{if(o.isMesh)o.castShadow=true});
+function moveBike(reduced){
+ const action=s.gesture;
+ const t=action&&!reduced?Math.min(1,action.elapsed/action.duration):1;
+ const pull=Math.sin(pi*Math.pow(t,.78))**2;
+ twist.rotation.y=action?.id==='throttle'?1.29*pull:0;
+ lever.rotation.y=action?.id==='lever'?-.47*pull:0;
+ pedal.rotation.z=action?.id==='starter'?1.47*pull:0;
+ powder.visible=!s.dialClean||(action?.id==='wipe'&&t<1);
+ if(powder.visible){
+   const wipe=s.dialClean?t:0;
+   powder.scale.x=1-wipe;
+   powder.position.x=.07*wipe;powder.position.y=.019-.057*wipe**6;
+ }
+}
 
 // 木箱里有分格衬垫。侧放的折叠相机露出上方的导轨，右侧浅格压着清单。
 const crate=group(1.24,0,-3.54,scene);
@@ -476,6 +541,7 @@ function inside(x,y,z){
 pickup(rail,-.183,.104,.03,.089,.121,.416,inside(-.373,.572,.022));
 pickup(list,0,.009,0,.305,.034,.357,inside(.258,.539,.025));
 function update(t,dt,reduced){
+ moveBike(reduced);
  for(const [id,node] of removable)node.visible=!s.taken.has(id);
  const wind=reduced?0:Math.sin(15*t)*.076+Math.sin(24.3*t)*.08+Math.sin(6.6*t)*.115;
  wick.scale.y=1+wind;wick.rotation.z=wind*.25;

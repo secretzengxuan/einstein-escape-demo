@@ -11,6 +11,19 @@ window.buildRelics = function buildRelics(scene, renderer, camera) {
     return g;
   };
   const helmet = group(scene, 'helmet');
+  // 旋转轴在墙钩上，只有挂环、皮带和盔体随摆角移动。
+  const pivot=group(helmet,'helmet-pivot'), shell=group(pivot,'helmet-shell');
+  pivot.position.set(0,.793,-.12);shell.position.copy(pivot.position).negate();
+  let lastPush=-Infinity,impulse=0,angle=0;
+  const decay=.94,omega=Math.sqrt(9.81/.68-decay*decay);
+  function push(t){
+    // 再次拨动也从当前摆角开始，避免盔体跳回中线。
+    angle=pivot.rotation.z;lastPush=t;impulse=angle>0?-.28:.28;
+  }
+  function updateSwing(t,reduced){
+    const dt=t-lastPush;
+    pivot.rotation.z=dt>6||reduced?0:Math.exp(-decay*dt)*(angle*Math.cos(omega*dt)+impulse*Math.sin(omega*dt));
+  }
   const watch = group(scene, 'pocket-watch');
   const chain = group(scene, 'chain');
   const at = (node, x, y, z) => { node.position.set(x, y, z); return node; };
@@ -171,20 +184,20 @@ window.buildRelics = function buildRelics(scene, renderer, camera) {
   dome.setAttribute('position',new T.Float32BufferAttribute(pos,3));
   dome.setAttribute('uv',new T.Float32BufferAttribute(uv,2));
   dome.setIndex(tri);dome.computeVertexNormals();
-  add(helmet,dome,fieldGreen);
-  add(helmet,new T.TubeGeometry(new T.CatmullRomCurve3(lip,true),N,.0034,7,true),
+  add(shell,dome,fieldGreen);
+  add(shell,new T.TubeGeometry(new T.CatmullRomCurve3(lip,true),N,.0034,7,true),
       metal(0x827056,.66,.48,0x1f1208));
-  oval(helmet,dark,0,.083,0,.159,.046,.142);
+  oval(shell,dark,0,.083,0,.159,.046,.142);
   for(const a of [1.4,-1.4]){
     const p=shellPoint(a,.163,.147,0);
     const n=new T.Vector3(p.x,.027,p.z).normalize();
     const orient=new T.Quaternion().setFromUnitVectors(new T.Vector3(0,0,1),n);
-    hoop(helmet,steel,p.x,p.y,p.z,.009,.0027,20).quaternion.copy(orient);
-    disc(helmet,black,p.x,p.y,p.z,.0063,.002,16).quaternion.copy(orient);
+    hoop(shell,steel,p.x,p.y,p.z,.009,.0027,20).quaternion.copy(orient);
+    disc(shell,black,p.x,p.y,p.z,.0063,.002,16).quaternion.copy(orient);
   }
   for(const a of [.82,-.82,PI]){
     const p=shellPoint(a,.168,.119,0);
-    oval(helmet,steel,p.x,p.y,p.z,.009,.009,.009);
+    oval(shell,steel,p.x,p.y,p.z,.009,.009,.009);
   }
 
   // 墙扣、挂钩、双层皮带。
@@ -197,7 +210,7 @@ window.buildRelics = function buildRelics(scene, renderer, camera) {
   }
   tube(helmet,dark,[[0,.816,-.194],[0,.801,-.151],[0,.787,-.117],[0,.794,-.089],[0,.827,-.086]],.009);
   oval(helmet,steel,0,.831,-.086,.010,.01,.01);
-  hoop(helmet,brass,0,.764,-.12,.032,.0042,28);
+  hoop(shell,brass,0,.764,-.12,.032,.0042,28);
   const hide=texture(128,512,(c,w,h)=>{
     const l=c.createLinearGradient(0,0,w,0);
     [[0,'#2e1204'],[.05,'#b88555'],[.1,'#66422a'],[.6,'#7e4f32'],[.9,'#754628'],[1,'#26120b']].forEach(p=>l.addColorStop(...p));
@@ -210,20 +223,20 @@ window.buildRelics = function buildRelics(scene, renderer, camera) {
     }
   });
   const leather=metal(0xffffff,.04,.82,0x130906,{map:hide});
-  box(helmet,leather,0,.474,-.123,.056,.522,.007);
-  box(helmet,leather,0,.481,-.116,.054,.511,.007);
-  box(helmet,leather,0,.707,-.110,.054,.062,.007);
-  box(helmet,leather,0,.228,-.116,.058,.105,.01);
+  box(shell,leather,0,.474,-.123,.056,.522,.007);
+  box(shell,leather,0,.481,-.116,.054,.511,.007);
+  box(shell,leather,0,.707,-.110,.054,.062,.007);
+  box(shell,leather,0,.228,-.116,.058,.105,.01);
   for(const y of [.701,.684,.254,.232]){
-    disc(helmet,brass,0,y,-.104,.005,.005,14);
+    disc(shell,brass,0,y,-.104,.005,.005,14);
   }
-  for(let i=0;i<7;i++)disc(helmet,black,0,.344+i*.034,-.111,.004,.004,12);
+  for(let i=0;i<7;i++)disc(shell,black,0,.344+i*.034,-.111,.004,.004,12);
   for (const sign of [-1,1]){
-    box(helmet,brass,sign*.033,.582,-.107,.005,.062,.007);
-    box(helmet,brass,0,.582+sign*.031,-.107,.070,.006,.007);
+    box(shell,brass,sign*.033,.582,-.107,.005,.062,.007);
+    box(shell,brass,0,.582+sign*.031,-.107,.070,.006,.007);
   }
-  box(helmet,edge,.002,.582,-.102,.004,.068,.004).rotation.z=.07;
-  box(helmet,leather,0,.635,-.106,.060,.018,.009);
+  box(shell,edge,.002,.582,-.102,.004,.068,.004).rotation.z=.07;
+  box(shell,leather,0,.635,-.106,.060,.018,.009);
 
   // 镀金表壳，环槽、小齿和吊环。正面在 z=0，最厚处向后 .026。
   lathe(watch,gold,[
@@ -235,6 +248,25 @@ window.buildRelics = function buildRelics(scene, renderer, camera) {
     [.091,-.009,.0017,brass],[.088,-.0005,.0016,edge],[.084,.003,.0012,brass],
     [.0818,.0048,.001,edge],[.0762,.003,.0018,brass],[.0742,.001,.00068,dark]
   ]) hoop(watch,m,0,0,z,r,w,92);
+  // 翻面可见车花纹、旧划痕与后盖接缝，不在背面另写线索。
+  const cover=texture(512,512,(c,w,h)=>{
+    c.fillStyle='#e4ba72';c.fillRect(0,0,w,h);
+    patina(c,w,h,22,270);c.translate(w/2,h/2);
+    for(let j=0;j<72;j++){
+      c.rotate(TAU/72);c.strokeStyle='#84522085';c.beginPath();
+      c.ellipse(99,0,124,36,0,0,TAU);c.stroke();
+      c.strokeStyle='#fff6b890';c.beginPath();c.ellipse(101,0,124,36,0,0,TAU);c.stroke();
+    }
+    for(const r of [223,226,238,240]){
+      c.strokeStyle=r%2?'#ffe7a2':'#774216';c.beginPath();c.arc(0,0,r,0,TAU);c.stroke();
+    }
+    for(const [x,y,a,b] of [[-147,-73,110,103],[-144,-69,-21,16],[22,135,132,87]]){
+      c.strokeStyle='#623b19';c.lineWidth=1.6;c.beginPath();c.moveTo(x,y);c.lineTo(a,b);c.stroke();
+    }
+  });
+  add(watch,new T.CircleGeometry(.055,80),metal(0xffe5b5,.46,.47,0x291600,{map:cover}),0,0,-.02615).rotation.y=PI;
+  hoop(watch,brass,0,0,-.026,.055,.0014,80);
+  hoop(watch,gold,0,0,-.0244,.073,.0012,80);
   for(let j=0;j<112;j++){
     const a=j*TAU/112;
     const bead=box(watch,edge,Math.sin(a)*.085,Math.cos(a)*.085,.00258,.001,.00295,.001);
@@ -325,12 +357,7 @@ window.buildRelics = function buildRelics(scene, renderer, camera) {
   const crystal=add(watch,new T.CircleGeometry(.074,84),
     new T.MeshBasicMaterial({map:glass,transparent:true,depthWrite:false,toneMapped:false}),0,0,.0046);
   crystal.renderOrder=2;
-  function updateWatch(seconds) {
-    const t=seconds + 10*3600 + 8*60;
-    hour.rotation.z=-TAU*(t%43200)/43200;
-    minute.rotation.z=-TAU*(t%3600)/3600;
-    second.rotation.z=-TAU*(Math.floor(t)%60)/60;
-  }
+  const updateWatch=window.watchMovement(watch);
   updateWatch(0);
 
 
@@ -353,8 +380,19 @@ window.buildRelics = function buildRelics(scene, renderer, camera) {
   }
   const end=path.getPointAt(1);
   hoop(chain,edge,end.x,end.y,end.z,.009,.0024,24).rotation.x=PI/2;
-  for(const g of [helmet,watch,chain,hour,minute,second]) batch(g);
-  return {helmet,watch,chain,updateWatch};
+  for(const g of [helmet,shell,watch,chain,hour,minute,second]) batch(g);
+  return {helmet,watch,chain,push,updateSwing,updateWatch};
+};
+
+// 持表计时和翻看实物使用同一车厢时钟。
+window.watchMovement=function(watch){
+  const [hour,minute,second]=['hour','minute','second'].map(name=>watch.getObjectByName(name));
+  return seconds=>{
+    const t=seconds+10*3600+8*60;
+    hour.rotation.z=-2*Math.PI*(t%43200)/43200;
+    minute.rotation.z=-2*Math.PI*(t%3600)/3600;
+    second.rotation.z=-2*Math.PI*(Math.floor(t)%60)/60;
+  };
 };
 
 // 靴刺刀用独立的相机空间模型。刀尖朝前，握把是挥动的支点。
@@ -362,7 +400,7 @@ window.buildKnifeView=function buildKnifeView(camera){
   'use strict';
   const T=THREE,view=new T.Group(),knife=new T.Group();
   view.name='手持靴刺刀';view.visible=false;
-  camera.add(view);view.add(knife);
+  if(camera){camera.add(view);view.add(knife)}
   const metal=(color,roughness,metalness,options={})=>new T.MeshStandardMaterial({
     color,roughness,metalness,emissive:color,emissiveIntensity:.09,...options
   });
@@ -443,6 +481,8 @@ window.buildKnifeView=function buildKnifeView(camera){
   for(const y of [.042,-.055])pin(0,y,.017,.0042);
   shape(unit,patina,0,-.071,0,.046,.014,.032);
   shape(unit,gold,0,-.064,0,.044,.003,.033);
+  // 在背包里翻看同一把刀时不带握刀的手。
+  if(!camera)return {knife,setStained(on){blade.map=blade.emissiveMap=on?red:clean}};
   // 四指自掌心绕入，拇指压在食指第二节上。袖口随手腕转动。
   oval(skin,.021,-.023,-.014,.037,.056,.034);
   oval(skin,.024,-.065,-.011,.039,.057,.032).rotation.z=.23;

@@ -131,7 +131,7 @@
         music = new Audio();
         music.loop = true;
         music.volume = .115;
-        music.src = outside?'../chai1.mp3':'../twin.mp3';
+        music.src = outside?'../chai1.mp3':'twin.mp3';
       }
       if (music.paused && !music.error) music.play()?.catch(() => {});
     }
@@ -216,10 +216,23 @@
     src.stop(t + duration);
   }
 
-  function step() {
+  function step(surface) {
     if (!audible() || searchPaused || !ctx || ctx.state !== 'running' || ctx.currentTime - lastStep < .18) return;
     lastStep = ctx.currentTime;
     foot *= -1;
+    if(surface==='snow'){
+      // 鞋底先压实积雪，再擦过一层松软的雪粒。
+      strike(0,96+foot*6,.041,.19,54,.012);
+      strike(.008,-1640*variation(),.145,.28,-495,.037);
+      strike(.063,-3030*variation(),.067,.26,-885,.048);
+      return;
+    }
+    if(surface==='stone'){
+      strike(0,155+foot*7,.077,.17,69);
+      strike(.001,-1700*variation(),.175,.105,-660);
+      strike(.066,-710,.105,.158,-320);
+      return;
+    }
     strike(0, 114 + foot * 7, .069 * variation(), .18, 61);
     strike(.005, -485 * variation(), .14, .13);
     strike(.063, -800, .057, .21, -350, .03);
@@ -243,6 +256,44 @@
       channels.set(group,cueChannel);
     }
     switch (name) {
+      case 'knockWood':
+        strike(0,-644,.205,.117,-278);
+        strike(.002,213*variation(),.105,.22,137);
+        strike(.004,372,.037,.14,307);
+        break;
+      case 'knockGlass':
+        strike(0,-2109,.095,.074);
+        strike(.002,1318,.044,.31,1311);
+        strike(.004,2513,.015,.184,2506);
+        break;
+      case 'knockMetal':
+        strike(0,-1826,.156,.107,-670);
+        strike(.002,405,.061,.48,389);
+        strike(.006,964,.032,.62,955);
+        strike(.008,2166,.013,.31,2154);
+        break;
+      case 'throttle':
+        strike(0,-1210,.09,.29,-2640,.04);
+        strike(.37,-2150,.098,.205,-990,.021);
+        strike(.50,512,.032,.18,447);
+        break;
+      case 'lever':
+        strike(.04,678,.018,.27,843,.034);
+        strike(.23,-1240,.12,.123,-445);
+        strike(.56,921,.031,.24,878);
+        break;
+      case 'starter':
+        strike(.016,-935,.23,.346,-191,.077);
+        for(const [delay,hz,level] of [[.14,123,.16],[.29,96,.115],[.52,78,.063]]){
+          strike(delay,hz,level,.31,36);
+          strike(delay,-409,level*1.76,.249,-198);
+        }
+        strike(.78,-1476,.10,.17,-580);
+        break;
+      case 'wipe':
+        strike(0,-2387,.13,.547,-617,.115);
+        strike(.157,-3320,.067,.336,-1037,.097);
+        break;
       case 'brake':
         strike(0,-680,.12,1.83,-1260,.15);
         strike(.12,968,.019,1.65,633,.27);

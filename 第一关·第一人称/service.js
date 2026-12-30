@@ -280,7 +280,7 @@ function face(p,hat){
    for(const a of [-1,1])bar(hat,hem,[a*.011,.143,.032],[a*.085,.084,.099],.0026);
  }
 }
-function torso(p,m,outer){
+function torso(p,m,outer,turned=false){
  const extra=outer?.021:0;
  cloth(p,m,[[0,-.02,0,.165+extra,.111+extra],[0,.057,0,.17+extra,.124+extra],
    [0,.114,0,.154+extra,.114+extra],[0,.23,.01,.153+extra,.114+extra],
@@ -289,7 +289,10 @@ function torso(p,m,outer){
  const z=.12+extra;
  for(let i=0;i<5;i++)rod(0,.107+i*.084,z+.01,.008,.016,outer?tin:slate,'z',p);
  box(0,.274,z,.03,.405,.009,outer?hem:linen,p);
- for(const a of [-1,1])box(a*.062,.496,.115,.052,.118,.024,outer?hem:linen,p).rotation.z=-a*.76;
+ for(const a of [-1,1]){
+   if(turned&&a>0)continue;
+   box(a*.062,.496,.115,.052,.118,.024,outer?hem:linen,p).rotation.z=-a*.76;
+ }
  if(outer){
    for(const a of [-1,1]){
      box(a*.099,.329,.132,.107,.109,.022,wool,p).rotation.y=.34*a;
@@ -354,7 +357,7 @@ const fallen=group(2.267,.228,-2.067,yard);
 fallen.quaternion.setFromRotationMatrix(new T.Matrix4().makeBasis(
  new T.Vector3(0,1,0),new T.Vector3(0,0,-1),new T.Vector3(-1,0,0)));
 shadow(2.124,-2.103,1.729,2.012);
-torso(fallen,wool,true);
+torso(fallen,wool,true,true);
 oval(0,.004,0,.183,.159,.143,hem,fallen);
 rod(0,.576,.006,.063,.18,skin,'y',fallen);
 const bowed=group(-.053,.645,.041,fallen);
@@ -392,14 +395,30 @@ for(let i=0;i<8;i++){
  oval(3.122,.372+rnd()*.305,-1.059+rnd()*.18,.016,r,r*.61,blood,yard);
 }
 batch(yard);batch(jacket);batch(paper);
+// 靠外侧那人的衣领有自己的折痕，动作与靠墙者身上的工作服彼此独立。
+const flap=group(.182,.491,.053,fallen);
+box(0,.061,0,.047,.137,.119,hem,flap);
+box(.024,.121,0,.006,.009,.117,slate,flap);
+const flakes=group(.222,.484,.045,fallen);
+for(let i=0;i<13;i++){
+ const x=rnd()*.039;
+ oval(.018-x*.36,-x-.016,rnd()*.082-.04,.017,.018,.021,snow,flakes);
+}
+batch(flakes);
 // 纸随折角旋转；衣服跟随靠墙那一人的胸肩，另一人和留下的衬衣都不参与拾取。
 const lootTargets=[
+ ['collar','整理衣领',.208,.53,.07,.174,.208,.195,fallen,()=>!s.collarTended],
  ['procurement_list','',0,0,.003,.218,.303,.032,slip,
    ()=>paper.visible&&!s.taken.has('procurement_list')&&kit.viewer.position.x>-2.32],
  ['cleaning_uniform','',0,.282,.095,.478,.568,.204,coat,
    ()=>jacket.visible&&!s.taken.has('cleaning_uniform')&&kit.viewer.position.x<2.78]
 ];
-function update(){
+function update(t,dt,reduced){
+ const action=s.gesture;
+ const fold=action?.id==='collar'&&!reduced?Math.min(1,action.elapsed/action.duration):s.collarTended?1:0;
+ flap.rotation.set(-.36+.36*fold,.12,-.82+1.74*fold);
+ flakes.visible=fold<1;
+ if(flakes.visible)flakes.scale.setScalar(1-fold**3);
  paper.visible=!s.taken.has('procurement_list');
  jacket.visible=!s.taken.has('cleaning_uniform');
 }

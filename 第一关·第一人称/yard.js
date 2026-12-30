@@ -101,7 +101,62 @@ const ground=canvas(1024,1024,(g,w,h)=>{
 });
 ground.wrapS=ground.wrapT=T.RepeatWrapping;ground.repeat.set(11,11);ground.anisotropy=4;
 const pavement=mat(0x9fabb9,.86,.02,{map:ground,bumpMap:ground,bumpScale:.007});
-plane(0,0,0,54,54,pavement).rotation.x=-hp;
+const floor=plane(0,0,0,54,54,pavement);
+floor.rotation.x=-hp;floor.receiveShadow=true;
+
+// 只在建场时对地砖贴图取样。鞋跟下的明暗同时决定足音和雪印深浅。
+const sample=document.createElement('canvas');sample.width=sample.height=96;
+const sampler=sample.getContext('2d');
+sampler.drawImage(ground.image,0,0,96,96);
+const surface=sampler.getImageData(0,0,96,96).data;
+const tread=canvas(96,192,g=>{
+ g.fillStyle='#121721';
+ g.beginPath();g.roundRect(13,7,70,111,[35,35,17,17]);g.fill();
+ g.beginPath();g.roundRect(18,126,60,58,[9,9,25,25]);g.fill();
+ g.globalCompositeOperation='destination-out';g.strokeStyle='#000b';g.lineWidth=5;
+ for(let y=29;y<174;y+=17){
+   g.beginPath();g.moveTo(18,y-8);g.lineTo(48,y+5);g.lineTo(78,y-8);g.stroke();
+ }
+});
+// 两只鞋交替落地。固定数量的四边形共用一次绘制，雪印逐渐被新雪盖住。
+const capacity=24,printGeo=new T.BufferGeometry(),ages=new Float32Array(capacity);
+const xyz=new T.BufferAttribute(new Float32Array(capacity*12),3),rgba=new T.BufferAttribute(new Float32Array(capacity*16).fill(1),4);
+const uv=[],indices=[];
+for(let i=0;i<capacity*4;i+=4){
+ uv.push(0,1,1,1,1,0,0,0);indices.push(i,i+2,i+1,i,i+3,i+2);
+}
+printGeo.setIndex(indices);printGeo.setAttribute('position',xyz);printGeo.setAttribute('color',rgba);
+printGeo.setAttribute('uv',new T.Float32BufferAttribute(uv,2));
+const prints=mesh(printGeo,basic(0xffffff,{map:tread,vertexColors:true,transparent:true,depthWrite:false}),0,.005,0);
+prints.name='足迹';prints.frustumCulled=false;prints.visible=false;
+let shoe=-1,nextPrint=0;
+function footstep(x,z,yaw,sound){
+ shoe*=-1;
+ const cos=Math.cos(yaw),sin=Math.sin(yaw);
+ x+=shoe*.097*cos;z-=shoe*.097*sin;
+ const index=v=>Math.floor(((v/54+.5)*11%1)*96);
+ const depth=surface[(index(z)*96+index(x))*4+1];
+ if(depth<151){sound.step('stone');return}
+ sound.step('snow');
+ const slot=nextPrint++%capacity;
+ ages[slot]=Math.min(1,.52+(depth-151)/97);
+ for(let i=0;i<4;i++){
+   const a=(i===0||i===3?-.078:.078),b=i<2?-.156:.156;
+   xyz.setXYZ(slot*4+i,x+a*cos+b*sin,0,z-a*sin+b*cos);
+ }
+ xyz.needsUpdate=true;
+}
+function snowCover(dt){
+ let any=false;
+ for(let i=0;i<capacity;i++){
+   if(!ages[i])continue;
+   ages[i]=Math.max(0,ages[i]-dt/19);
+   for(let j=0;j<4;j++)rgba.setW(i*4+j,.81*ages[i]);
+   any=true;
+ }
+ prints.visible=any;
+ if(any)rgba.needsUpdate=true;
+}
 const glow=canvas(128,128,g=>{
  const p=g.createRadialGradient(64,64,0,64,64,64);
  ['#fff','#ffffff5c','#ffffff17','#ffffff05','#ffffff00'].forEach((c,i)=>p.addColorStop(i/4,c));
@@ -241,7 +296,22 @@ function arrival(){
  for(const y of [.155,1.13,2.32])box(0,y,.061,1.38,.091,.075,steel,door);
  box(.46,1.05,.14,.19,.053,.116,steel,door);
  box(0,1.69,.076,.35,.18,.042,band,door);
+ // 铁丝网离墙一小段距离，镂空的网眼与轮辐由同一束灯光投影。
+ const wire=canvas(128,128,g=>{
+   g.strokeStyle='#635744';g.lineWidth=7;g.beginPath();
+   g.moveTo(0,0);g.lineTo(128,128);g.moveTo(128,0);g.lineTo(0,128);g.stroke();
+ });
+ wire.wrapS=wire.wrapT=T.RepeatWrapping;wire.repeat.set(17,11);
+ const net=plane(-1.91,.94,-4.916,2.875,1.82,mat(0xcac1ad,.55,.3,{map:wire,side:T.DoubleSide,alphaTest:.3}),yard);
+ net.rotation.x=-.087;net.castShadow=true;
+ for(const x of [-3.35,-.47])rod(x,.94,-4.916,.026,1.88,steel,'y',yard).rotation.x=-.087;
+ for(const y of [.055,1.849])rod(-1.91,y,-4.916-(y-.94)*.087,.023,2.91,steel,'x',yard);
  batch(yard);
+ yard.traverse(o=>{
+   if(!o.isMesh)return;
+   if(o.material===steel)o.castShadow=true;
+   if(o.material===brick||o.material===band||o.material===snow)o.receiveShadow=true;
+ });
  buildTrainSide(kit,scene,s);
 }
 
@@ -250,6 +320,57 @@ const props=service?buildServicePassage(kit,scene,s):buildYardProps(kit,scene,s)
 targets.push(...props.lootTargets);
 if(props.lid)targets.push(['crateLid','合上 · 器材箱',0,.029,.389,1.15,.074,.778,props.lid]);
 const held=buildLampView(kit,camera,s);
+// 与右手的灯分开。伸出左手时，雪粒先落进掌心，停留片刻再融化。
+function catchSnow(){
+ const wrist=group(0,0,0,camera),palm=group(0,0,0,wrist);
+ wrist.name='接雪的手';wrist.visible=false;
+ const skin=mat(0x794733,.86,0,{emissive:0xad6646,emissiveIntensity:.25});
+ const seam=mat(0x392b25,.92,0,{emissive:0x312825});
+ const wool=mat(0x493f34,.91,0,{emissiveIntensity:.38});
+ const fabrics={escort_uniform:0x493f34,motorcycle_uniform:0x532b1a,cleaning_uniform:0x485865};
+ function joint(a,b,r,m){
+   const v=new T.Vector3(...a),d=new T.Vector3(...b).sub(v),p=v.addScaledVector(d,.5);
+   rod(p.x,p.y,p.z,r,d.length(),m,'y',palm).quaternion.setFromUnitVectors(new T.Vector3(0,1,0),d.normalize());
+   oval(...b,r,r,r,m,palm);
+ }
+ joint([-.024,-.209,-.032],[-.006,-.082,-.011],.048,wool);
+ joint([-.007,-.089,-.014],[-.005,-.075,-.011],.049,seam);
+ joint([-.005,-.075,-.011],[0,-.032,0],.032,skin);
+ oval(0,0,0,.045,.059,.019,skin,palm);
+ oval(.023,-.008,.01,.021,.036,.013,skin,palm).rotation.z=-.38;
+ for(let i=0;i<4;i++){
+   const x=(i-1.5)*.021,r=.009+.001*(i>0),len=[.064,.081,.088,.079][i];
+   const f=(i-1.5)*.01;
+   const a=[x,.034,.002],b=[x+f*.47,.034+len*.54,-.002],c=[x+f*.83,.034+len*.82,.005];
+   joint(a,b,r,skin);joint(b,c,r*.955,skin);joint(c,[x+f,.034+len,.014],r*.893,skin);
+ }
+ joint([.029,.006,.014],[.055,.021,.025],.014,skin);
+ joint([.055,.021,.025],[.067,.044,.037],.0125,skin);
+ batch(palm);
+ const ice=basic(0xd5e3f6);
+ const landings=[[-.021,.017],[.007,-.016],[.017,.02],[-.01,.005]];
+ const grains=landings.map(([x,y])=>oval(x,y,.021,.003,.003,.003,ice,wrist));
+ function show(action,reduced,free){
+   wrist.visible=!!(free&&action?.id==='snow');
+   if(!wrist.visible)return;
+   const u=action.elapsed/action.duration;
+   wool.emissive.setHex(fabrics[s.outfit]);wool.color.copy(wool.emissive).multiplyScalar(.48);
+   const lift=reduced?1:Math.min(1,u*4,(1-u)*4);
+   const h=Math.tan(camera.fov*pi/360)*.15;
+   wrist.position.set(-.22*h*camera.aspect,h*(-1.76+1.45*Math.sin(lift*hp)),-.15);
+   wrist.scale.setScalar(Math.min(3.43,4.15*camera.aspect)*h);
+   wrist.rotation.set(-.32+.38*(1-lift),-.26,-.34);
+   for(let i=0;i<grains.length;i++){
+     const t=reduced?.03:u-.325-i*.093;
+     grains[i].visible=t>-.19&&t<.202;
+     grains[i].position.y=landings[i][1]+Math.max(0,-t)*1.28;
+     grains[i].position.z=.021+Math.max(0,-t)*.5;
+     grains[i].scale.setScalar(.0032*Math.min(1,Math.max(0,1-t*4.96)));
+   }
+ }
+ return {wrist,show};
+}
+const hand=catchSnow();
 const skyLight=new T.HemisphereLight(0xb6d4ff,0x9faac3,service?.125:.012);scene.add(skyLight);
 place(new T.DirectionalLight(0x95bfff,service?.18:.026),-4,9,-9);
 const hook=place(new T.PointLight(0xffae52,0,4.8,1.56),-6.86,1.43,-.87);
@@ -262,6 +383,12 @@ else{
 const beam=new T.SpotLight(0xffdb94,0,10,.42,.5,1.14);
 const bounce=new T.PointLight(0xffb960,0,3.95,1.45);
 scene.add(beam,beam.target,bounce);
+// 只让广场上手里的探灯投影。静止时复用同一张深度图，收灯后停止更新。
+const shadow=beam.shadow,shadowSize=matchMedia('(pointer:coarse)').matches?512:1024;
+shadow.mapSize.set(shadowSize,shadowSize);shadow.autoUpdate=false;
+shadow.camera.near=.07;shadow.bias=-.00008;shadow.normalBias=.007;
+const oldSource=new T.Vector3(),oldTarget=new T.Vector3();
+let oldAngle=-1,oldCount=-1,wasMoving=false;
 const tuning={
  none:[1.11,3.6,5.8,.88],
  low:[1.24,.49,3.1,.97],
@@ -276,8 +403,18 @@ function illuminate(t,reduced){
  if(!lamp){beam.intensity=bounce.intensity=0;return}
  const [angle,power,range,edge]=s.lens?tuning[s.lens][s.step]:
   low?tuning.low:['reflector_kerosene_lamp','optical_kerosene_lamp'].includes(lamp)?tuning.mirror:tuning.none;
- beam.position.copy(camera.position);
- beam.target.position.set(0,0,-1).applyQuaternion(camera.quaternion).add(camera.position);
+ // 光源从右手出发，落点仍在准星前。侧移时影子相对车轮和墙面产生视差。
+ beam.position.set(.208,-.164,-.063).applyQuaternion(camera.quaternion).add(camera.position);
+ beam.target.position.set(0,0,-3.25).applyQuaternion(camera.quaternion).add(camera.position);
+ if(!service){
+   const moving=!!s.gesture;
+   if(moving||wasMoving||oldAngle!==angle||oldCount!==s.taken.size||
+     oldSource.distanceToSquared(beam.position)>.00001||oldTarget.distanceToSquared(beam.target.position)>.00001){
+     oldSource.copy(beam.position);oldTarget.copy(beam.target.position);
+     oldAngle=angle;oldCount=s.taken.size;wasMoving=moving;
+     beam.castShadow=shadow.needsUpdate=true;
+   }
+ }
  beam.angle=angle;beam.penumbra=edge;beam.distance=range;
  beam.intensity=power*(low?flicker:1);
  bounce.position.set(.135,-.16,-.32).applyQuaternion(camera.quaternion).add(camera.position);
@@ -291,8 +428,13 @@ geo.setAttribute('position',new T.BufferAttribute(flakes,3));
 const snowfield=new T.Points(geo,new T.PointsMaterial({color:0xc9e0f8,map:glow,size:.046,transparent:true,opacity:.88,depthWrite:false}));
 snowfield.frustumCulled=false;scene.add(snowfield);
 function update(t,dt,reduced,walking,free){
+ if(free){
+   snowCover(dt);
+   if(s.gesture&&(s.gesture.elapsed+=dt)>=s.gesture.duration)s.gesture=null;
+ }
  props.update(t,dt,reduced);
  held.update(t,dt,reduced,walking,free);
+ hand.show(s.gesture,reduced,free);
  illuminate(t,reduced);
  snowfield.visible=!reduced;
  if(!reduced){
@@ -304,6 +446,6 @@ function update(t,dt,reduced,walking,free){
  }
 }
 // 交还场景的统一释放流程，不让模型跟着相机回到车内。
-function dispose(){scene.add(held.root)}
-return {update,dispose,solid,targets,spawn};
+function dispose(){shadow.dispose();scene.add(held.root,hand.wrist)}
+return {update,dispose,solid,targets,spawn,footstep};
 };

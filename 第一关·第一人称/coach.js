@@ -216,8 +216,53 @@ const mist=canvas(1536,400,(g,w,h)=>{
  const f=g.createLinearGradient(0,0,0,h);
  ['#bfddff7a','#afd5eb06','#6c90b006','#e6f3ff72'].forEach((c,i)=>f.addColorStop([0,.11,.81,1][i],c));
  g.fillStyle=f;g.fillRect(0,0,w,h);
+ if(!sleeper){
+   const breath=g.createLinearGradient(0,0,0,h);
+   for(const [y,a] of [[0,.28],[.32,.14],[.61,.19],[1,.31]])breath.addColorStop(y,'rgba(197,223,237,'+a+')');
+   g.fillStyle=breath;g.fillRect(0,0,w,h);
+ }
 });
 const glass=plane(0,1.67,.002,2*opening,1.58,basic(0xffffff,{map:mist,transparent:true,depthWrite:false}));
+// 在玻璃的 UV 上留下指痕，擦到窗框外时断笔。雾层复原不影响窗外的运动时钟。
+let frost,trace,thaw=0,lastOpacity=0;
+function wipe(ray,previous,t){
+ const hit=ray.intersectObject(glass,false)[0];
+ if(!hit)return null;
+ const {width:w,height:h}=mist.image;
+ if(!frost){
+   frost=document.createElement('canvas');frost.width=w;frost.height=h;
+   frost.getContext('2d').drawImage(mist.image,0,0);
+   trace=frost.cloneNode(false).getContext('2d');
+   trace.lineCap='round';trace.lineWidth=37;trace.shadowBlur=9;trace.shadowColor='#000';
+   mist.generateMipmaps=false;mist.minFilter=T.LinearFilter;
+ }
+ const point={x:w*hit.uv.x,y:h*(1-hit.uv.y)};
+ previous??=point;
+ trace.beginPath();trace.moveTo(previous.x,previous.y);trace.lineTo(point.x,point.y);trace.stroke();
+ thaw=t+1.7;lastOpacity=-1;
+ return point;
+}
+function condense(t){
+ if(!trace||!lastOpacity)return;
+ const opacity=T.MathUtils.clamp(1-(t-thaw)/4,0,1);
+ if(opacity>0&&Math.abs(opacity-lastOpacity)<.03)return;
+ const g=mist.image.getContext('2d');
+ g.clearRect(0,0,frost.width,frost.height);g.drawImage(frost,0,0);
+ g.save();g.globalCompositeOperation='destination-out';g.globalAlpha=opacity;
+ g.drawImage(trace.canvas,0,0);g.restore();
+ mist.needsUpdate=true;
+ if(!opacity)trace.clearRect(0,0,frost.width,frost.height);
+ lastOpacity=opacity;
+}
+function knock(ray,reach,opened){
+ const hit=ray.intersectObjects([shell,helmet,watch],true).find(({object})=>
+    object===glass?!opened:!object.material.transparent);
+ if(!hit||hit.distance>reach)return '';
+ const {object}=hit;
+ if(object===glass||object.material===frosted)return 'knockGlass';
+ if(object.material.metalness>.26||object.parent===watch)return 'knockMetal';
+ return 'knockWood';
+}
 // 右窗柱与壁灯之间，窗宽刻在接近视线的黄铜牌上。测量时净口不被遮挡。
 const winLabel=[3.559,1.467,.078];
 const windowSign=!sleeper&&plate(...winLabel,.584,.302,[['D R    ·    FENSTER',.255,.142],['6,0 m',.63,.396]]);
@@ -277,6 +322,7 @@ const {watch,helmet,chain}=relics||{};
 const resting=v(-4.31,.536,.393);
 let watchShadow;
 if(!sleeper){
+window.inspectObject?.register('watch',watch);
 helmet.position.set(-4.442,1.46,.237);
 shadow(-4.43,1.54,.058,.775,.582);shadow(-4.43,1.9,.059,.128,.966);
 watch.position.copy(resting);watch.rotation.x=-half;
@@ -607,7 +653,9 @@ function update(t,dt,reduced,watching,opened,doorT){
  }else if(sleeper){
    guard.update(t,reduced,sleeper);
    board.update(t,reduced,sleeper);
- }else relics.updateWatch(t);
+ }else{
+   relics.updateWatch(t);relics.updateSwing(t,reduced);condense(t);
+ }
  if(watching){
    const h=Math.tan(camera.fov*pi/360)*.54,w=h*camera.aspect;
    const wide=camera.aspect>1.1;
@@ -656,6 +704,8 @@ if(eight){
 }
 if(sleeper)return {update,door:pivot,targets:[
  ...guard.lootTargets,
+ ['radiator','暖气片',0,.338,.17,2.28,.47,.136],
+ ['boots','军靴',2.09,.224,.458,.49,.414,.451],
  ['guard','看守的士兵',-1.91,1.013,.527,1.043,1.492,.951],
  ['bed','床铺',-3.106,.46,.52,1.36,.81,.942],
  ['coat','脱下的物品',2.09,1.102,.258,1.084,2.204,.477],
@@ -667,7 +717,7 @@ if(sleeper)return {update,door:pivot,targets:[
  ['number','车厢序号',5.247,2.396,1.53,.116,.26,.73]
 ]};
 const noteAt=note.getWorldPosition(v());
-return {held,update,door:pivot,
+return {held,update,door:pivot,push:relics.push,wipe,knock,
  targets:[
  ['window','车窗',0,1.67,.014,6,1.58,.042],
  ['windowPlate','窗框铭牌',...windowSign.getWorldPosition(v()).toArray(),.674,.41,.09],

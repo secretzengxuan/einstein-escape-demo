@@ -109,7 +109,6 @@ details[open] summary:after{content:"−"}
 #wheels span:nth-child(2){margin-right:12px}
 #wheels span:nth-child(2):before{content:"";position:absolute;width:6px;height:6px;background:#ebc884;border-radius:50%;right:-11px;bottom:4px}
 #wheels .current:after{content:"";border:4px solid transparent;border-bottom-color:#822810;position:absolute;bottom:3px;left:calc(50% - 4px)}
-.unit{font:bold 14px/1.3 Georgia;color:#efcd92;letter-spacing:.09em;margin:7px auto 0}
 #reply{color:#ffaf82;font-size:15px;min-height:28px;margin:4px auto 13px}
 #pad{display:grid;grid-template-columns:repeat(3,1fr);justify-items:center;gap:12px 5px;margin:auto;max-width:260px}
 #pad button{min-width:0;min-height:0;width:54px;height:54px;border-radius:50%;color:#f4dfb4;font:23px Georgia;border:2px solid #a98556;background:radial-gradient(ellipse at 50% 33%,#574634,#24170e 80%);box-shadow:0 3px 0 2px #170e08,0 5px 4px #0e090666,inset 0 1px 1px #fbe8b25c}
@@ -468,4 +467,52 @@ h2 .relic{width:65px;height:65px;margin-right:.5em}
  .board .schematic{grid-template-columns:1fr 1fr;gap:12px}
  .board #content{padding:12px 17px}
  .board .action{font-size:14px;padding:7px 5px}
+}
+
+/* 端详实物时，保留下面的背包页或观察视点。 */
+#inspectWatch:not([hidden]){left:calc(50% - 68px)}
+#inspectWatch:not([hidden])+#leave{left:calc(50% + 68px)}
+#inspection{width:min(670px,94vw);height:min(700px,90dvh);text-align:center;padding:18px clamp(14px,3vw,28px);overflow:auto}
+#inspection[open]{display:flex;flex-direction:column;gap:12px}
+#inspection h2{font-size:clamp(18px,3.2vh,26px);margin:4px 35px 0}
+#inspection .inspect-stage{position:relative;flex:auto;min-height:105px;touch-action:none;cursor:grab;background:radial-gradient(ellipse,#58463364 0%,transparent 68%),linear-gradient(135deg,#140f0b,#231c14);border:1px solid #ba955751;box-shadow:inset 0 0 35px #0d07049e}
+#inspection .inspect-stage:focus-visible{outline:1px solid #d0a36b}
+#inspection .inspect-stage:active{cursor:grabbing}
+#inspection canvas{position:absolute;inset:0;width:100%;height:100%;filter:drop-shadow(4px 10px 10px #03020180)}
+#inspection p{margin:0;font-size:clamp(14px,1.7vw,17px);line-height:1.6;text-wrap:balance}
+.inspect-tools{display:flex;align-items:center;justify-content:center;gap:clamp(4px,1.4vw,12px);flex-wrap:wrap}
+.inspect-tools button{padding:0 clamp(8px,1.5vw,16px);border:1px solid #b591606b;border-radius:4px;background:linear-gradient(130deg,#413023,#201a13);color:#f0d9b8}
+.inspect-tools button:hover,.inspect-tools button[aria-pressed=true]{color:#ffdf9d;border-color:#cca568;background:#583d25}
+@media(max-height:500px),(max-width:520px){
+ #inspection{height:94dvh;max-height:94dvh;padding:12px 14px}
+ #inspection[open]{gap:6px}
+ #inspection .close{top:4px;right:5px}
+ #inspection h2{margin:0 40px;font-size:18px;line-height:32px}
+ .inspect-tools button{font-size:14px;padding:0 7px}
+ #inspectWatch:not([hidden]){left:calc(50% - 56px)}
+ #inspectWatch:not([hidden])+#leave{left:calc(50% + 56px)}
+ .observing .return{padding:0 9px}
+}
+
+/* 镜片只折射实际车厢画面，不挡住触控和准星。 */
+#spectacle{--rim:#bf914d;--glint:#ffe1a6;--wash:#ffc06412;position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);pointer-events:none;border-radius:50%;box-shadow:0 0 0 1px #281808,0 0 0 3px var(--rim),0 0 0 4px var(--glint),0 0 0 6px #2d1e12,2px 4px 14px 7px #0b06076e}
+[data-spectacles=myopia] #spectacle{--rim:#92a6b0;--glint:#e3f5ff;--wash:#a0dcff12}
+#spectacle canvas,#spectacle i{position:absolute;inset:0;border-radius:50%;width:100%;height:100%}
+#spectacle canvas{filter:saturate(.77) brightness(.91)}
+#spectacle i{background:linear-gradient(135deg,#e1ebfa27 13%,transparent 24%,transparent 26%,#ffedda09 27%,transparent 31%),var(--wash);box-shadow:inset 4px 4px 7px #10090668,inset -2px -1px 9px #fff7d133}
+#spectacle:before,#spectacle:after{content:'';position:absolute;top:48%;width:4%;height:5%;outline:1px solid #26190d;background:linear-gradient(#332616,var(--glint) 20%,var(--rim) 68%,#24190e);border-radius:3px}
+#spectacle:before{right:100%}
+#spectacle:after{left:100%;height:2%;width:7%;transform:rotate(-14deg)}
+#removeSpecs{bottom:max(1.8%,env(safe-area-inset-bottom));white-space:nowrap}
+[data-spectacles] #hint{bottom:max(12%,56px)}
+[data-spectacles=reading] #modal.paper .stationery p{font-size:clamp(18px,2.2vw,22px);line-height:1.7}
+[data-spectacles=myopia] #modal.paper .stationery p{font-size:clamp(14px,1.5vw,16px);line-height:1.7}
+
+/* 端详和拾取各自有独立的触控区，不拦截准星处的直接拾取。 */
+#inspectNearby{display:flex;align-items:center;justify-content:center;gap:.65em;position:absolute;top:calc(50% + 51px);left:calc(50% + 76px);transform:translateY(-50%);font-size:16px;letter-spacing:.12em;color:#ffe9bd;border-left:1px solid #f3c67c6b;background:linear-gradient(90deg,#100a06d6 70%,transparent);padding:0 24px 0 16px;text-shadow:0 1px 4px #000}
+#aim.can-inspect+#look{left:calc(50% + 76px);transform:translate(-100%,-50%);padding-right:16px;background:linear-gradient(90deg,transparent,#100a06d6 16%)}
+@media(pointer:fine){#inspectNearby{pointer-events:none}}
+@media(max-width:680px),(max-height:560px){
+ #inspectNearby{font-size:14px;top:calc(50% + 40px);left:calc(50% + 64px);padding:0 21px 0 12px}
+ #aim.can-inspect+#look{left:calc(50% + 64px);padding-right:12px}
 }
