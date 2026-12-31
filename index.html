@@ -627,63 +627,52 @@ body:has(#armarioHideOverlay.active){overflow:hidden}
   #armarioHideOverlay button{font-size:12px}
   .armario-hide-panel{gap:5px;padding:6px}
 }
-#armarioHideOverlay.paused *,#armarioHideOverlay.paused::before,#armarioHideOverlay.paused *::before,#armarioHideOverlay.paused *::after,#l3StoryOverlay.paused::after{animation-play-state:paused!important}
+#armarioHideOverlay.paused *,#armarioHideOverlay.paused::before,#armarioHideOverlay.paused *::before,#armarioHideOverlay.paused *::after{animation-play-state:paused!important}
 #armarioHideOverlay.paused button:not(#pauseArmarioBtn){pointer-events:none;opacity:.48}
-#armarioHideOverlay.paused #pauseArmarioBtn,#l3StoryOverlay.paused button{color:#ffdf93;border-color:#efc16e}
-/* 开柜、广播特写自动播完后再把操作交还车厢。 */
-#l3StoryOverlay{
-  z-index:2800;cursor:default;justify-content:flex-start;
-  background:linear-gradient(90deg,#100905fa 0%,#140c06e8 31%,#110a05bb 44%,#120c0521 70%,#11090469),
-    var(--wagon-open) 17% center/cover no-repeat;
-  padding:clamp(14px,6svh,70px) 0;overflow:hidden;backdrop-filter:none;-webkit-backdrop-filter:none
+#armarioHideOverlay.paused #pauseArmarioBtn{color:#ffdf93;border-color:#efc16e}
+/* 第八节始终保留车厢。广播借用原叙事框，柜门旁只在查看时给出选择。 */
+#dialogBox:has(#l3ScenePause:not([hidden])){position:relative}
+#l3ScenePause{
+  position:absolute;top:3px;right:12px;min-height:44px;min-width:52px;
+  padding:0 8px;background:transparent;color:#e1bc83;font:14px var(--font-story);
+  cursor:pointer;letter-spacing:.09em;border:0
 }
-/* 只显示柜门特写，不能在搜查前露出已经打开的出口。 */
-#l3StoryOverlay::before{
-  content:"";position:absolute;inset-block:0;pointer-events:none;
-  left:17%;transform:translateX(-17%);width:max(100%,211.72vh);width:max(100%,211.72dvh);
-  background:var(--wagon-eight) center/100% auto no-repeat;
-  mask-image:linear-gradient(90deg,transparent 69%,#000 75%);
+#l3ScenePause:is(:hover,[aria-pressed=true]){color:#fff1cd;text-decoration:underline;text-underline-offset:4px}
+#dialogBox:has(#l3ScenePause:not([hidden])) .speaker{margin-right:58px;min-height:22px}
+body.night-journey #dialogBox.on-air{border-left-color:#c66444}
+#dialogBox.on-air :is(.speaker,#dialogText){display:none}
+#l3Radio{color:#f1d6c1;line-height:1.5}
+#l3Radio strong{display:block;font-weight:normal;color:#efa58a;letter-spacing:.16em;margin:0 62px 6px 0;font-size:.94em}
+#l3Radio strong::before{content:"";display:inline-block;background:#d76843;width:.48em;height:.48em;margin:0 .65em .12em 0;border-radius:50%;box-shadow:0 0 7px #eb6633}
+#l3Radio span{display:block;text-wrap:pretty}
+#armarioOpenModal{
+  position:absolute;left:52.5%;top:62%;transform:translate(-50%,-50%);z-index:15;
+  padding:5px;gap:4px;background:#150f09f7;border:1px solid #947047;
+  border-radius:4px;box-shadow:0 4px 18px #0704029e;white-space:nowrap
 }
-#l3StoryOverlay.alarm-active::after{
-  content:"";position:absolute;inset:0;pointer-events:none;
-  background:radial-gradient(ellipse at 85% 15%,#df2b1896,transparent 57%),linear-gradient(#91160f55,transparent 65%);
-  animation:l3AlarmFlash 1.35s ease-in-out infinite
+#armarioOpenModal:not(.active){display:none}
+#armarioOpenModal.active{display:flex}
+#armarioOpenModal button{
+  min-height:44px;min-width:48px;padding:5px clamp(10px,1.45cqw,20px);background:#261c13;
+  color:#d4c1a7;cursor:pointer;font:clamp(13px,1.45cqw,16px) var(--font-story);
+  border:1px solid #6e553a;border-radius:2px
 }
-.l3-story-panel{
-  position:relative;z-index:1;margin-left:6vw;max-height:100%;width:min(37vw,590px);
-  display:flex;flex-direction:column;align-items:flex-start;gap:clamp(12px,3.6vh,36px);
-  color:#eadcc8;text-shadow:0 2px 8px #080402
+#armarioOpenModal button:first-child{color:#f2ce8e;border-color:#967040}
+#armarioOpenModal button:hover{background:#422d19}
+.level3-stage.paused :is(.l3-alarm-wash,.l3-alarm-beacon::before){animation-play-state:paused}
+@media(orientation:landscape) and (max-height:560px){
+  #l3ScenePause{top:0;right:0;min-width:44px;padding:0 6px;font-size:12px;letter-spacing:0}
+  body.night-journey #dialogBox:has(#l3ScenePause:not([hidden])){overflow:auto}
+  body.night-journey #dialogBox:has(#l3ScenePause:not([hidden])) .speaker,
+  #l3Radio strong{margin:3px 37px 10px 0;letter-spacing:.05em;font-size:13px;white-space:nowrap}
+  #l3Radio{line-height:1.46}
 }
-.l3-story-kicker{color:#e4bd78;letter-spacing:.28em;font-size:clamp(12px,1vw,16px)}
-.l3-story-text{
-  white-space:pre-line;font-size:clamp(16px,1.35vw,22px);line-height:1.78;overflow:auto;
-  overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#916c42 transparent;text-wrap:pretty
-}
-.l3-story-text strong{color:#ffda94;font-weight:normal}
-.l3-story-text em{color:#cfbdaa}
-.l3-story-pause,.night-journey .say-continue-btn{
+.night-journey .say-continue-btn{
   min-height:44px;flex-shrink:0;padding:9px 25px;font:15px var(--font-story);letter-spacing:.18em;
   color:#f2d399;cursor:pointer;border:1px solid #967247;border-radius:2px;
   background:linear-gradient(110deg,#49301aa6,#1e150ea6);box-shadow:inset 0 0 0 3px #170e07a1
 }
-.l3-story-pause:hover,.night-journey .say-continue-btn:hover{border-color:#e2b46a;color:#ffe1a3;background-color:#80532f}
-#l3StoryOverlay.active~#toast{top:5%;bottom:auto;left:auto;right:3%;transform:none;max-width:40vw}
-@media(max-aspect-ratio:3/2){
-  #l3StoryOverlay{background-position:34% center}
-  #l3StoryOverlay::before{left:34%;transform:translateX(-34%)}
-}
-@media(max-aspect-ratio:1/1){
-  #l3StoryOverlay{
-    align-items:flex-end;background:linear-gradient(0deg,#100904 4%,#110905ed 44%,transparent 85%),var(--wagon-open) 52% top/auto 87% no-repeat,#110905
-  }
-  #l3StoryOverlay::before{display:none}
-  .l3-story-panel{width:88%;max-height:67svh}
-  #l3StoryOverlay.active~#toast{max-width:90vw;right:5%}
-}
-@media(orientation:landscape) and (max-height:560px){
-  .l3-story-panel{width:43%;margin-left:4%;gap:12px}
-  .l3-story-text{font-size:clamp(13px,1.8vw,16px);line-height:1.46}
-}
+.night-journey .say-continue-btn:hover{border-color:#e2b46a;color:#ffe1a3;background-color:#80532f}
 
 /* 第四关。场景底图保留空容器，反光碗、摩托服、纸张和挂灯各自响应拾取。 */
 .night-exterior-scene{display:none}
@@ -1975,17 +1964,17 @@ body.night-journey #dialogText .say-continue-btn{margin:0}
 body.night-journey #dialogText:has(.say-continue-btn){padding-right:130px;position:relative;min-height:46px}
 body.night-journey #dialogText .say-continue-btn{position:absolute;right:0;bottom:0}
 body.night-journey #dialogText:has(.say-continue-btn) br{display:none}
-body.night-journey :is(#l4ObjectModal,#armarioOpenModal,#l3LifeCabinetModal,#opticalLampModal){
+body.night-journey :is(#l4ObjectModal,#l3LifeCabinetModal,#opticalLampModal){
   padding:12px;background:#0a060493;backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px)
 }
-body.night-journey :is(#l4ObjectModal,#armarioOpenModal,#l3LifeCabinetModal,#opticalLampModal) .modal{
+body.night-journey :is(#l4ObjectModal,#l3LifeCabinetModal,#opticalLampModal) .modal{
   border-radius:5px;border-color:#a88250;max-height:calc(100svh - 24px);padding:26px 32px;
   background:var(--patina),linear-gradient(125deg,#3a2a1e,#19130e 74%);background-blend-mode:soft-light,normal;
   box-shadow:inset 0 0 0 3px #1a130d,inset 0 0 0 4px #a27e484f,0 17px 64px #000c;
   scrollbar-color:#94744c #17120d
 }
 body.night-journey .modal h2{padding:4px 28px 12px;color:#ecd2aa;border-bottom:1px solid #80603982;letter-spacing:.08em;font-size:20px;font-weight:normal}
-body.night-journey .modal :is(#l4ObjectModalDescription,#l3LifeCabinetDescription,#opticalLampStateText),body.night-journey #armarioOpenModal p{
+body.night-journey .modal :is(#l4ObjectModalDescription,#l3LifeCabinetDescription,#opticalLampStateText){
   font-size:15px!important;color:#d7c5ae!important;line-height:1.7!important;white-space:pre-line
 }
 body.night-journey .modal .ui-choice-list{margin:14px 0 0;gap:8px}
@@ -2037,7 +2026,7 @@ body.night-journey #opticalLampControls .optical-move-btn{color:#f3dfb4;border-c
   .alighting #transitionTitle{margin-bottom:12px}
   .alighting #transitionText{font-size:14px;line-height:1.36}
   .alighting #transitionAdvance{margin-top:12px!important}
-  body.night-journey :is(#l4ObjectModal,#armarioOpenModal,#l3LifeCabinetModal,#opticalLampModal) .modal{padding:16px 24px}
+  body.night-journey :is(#l4ObjectModal,#l3LifeCabinetModal,#opticalLampModal) .modal{padding:16px 24px}
   body.night-journey .modal h2{font-size:17px;margin-bottom:10px;padding-bottom:8px}
   body.night-journey .modal .ui-choice-btn{font-size:14px;padding:7px 12px}
   body.night-journey #opticalLampModal.active .modal{
@@ -2100,7 +2089,7 @@ html:not(.ui-outfits-ready) .sheet-outfits::before{
 .mounted-lens.concave{border-radius:2px;clip-path:polygon(0 0,100% 0,70% 50%,100% 100%,0 100%,30% 50%)}
 .item-art.boot-knife svg{display:block;width:100%;height:100%;overflow:visible}
 :is(#backpackOverlay,#knowledgeOverlay,#experienceOverlay,#personalityOverlay,#infoOverlay) .knowledge-panel,
-body :is(#craftingModal,#opticalLampModal,#coatModal,#soldierModal,#l3LifeCabinetModal,#l4ObjectModal,#armarioOpenModal) .modal,
+body :is(#craftingModal,#opticalLampModal,#coatModal,#soldierModal,#l3LifeCabinetModal,#l4ObjectModal) .modal,
 :is(#captureDebateOverlay,#citizenOverlay,#circuitOverlay,#daggerKillOverlay) .knowledge-modal,
 #endingCreditsModal .ending-panel{
   background:var(--binding);background-blend-mode:normal;border:1px solid #ac834f!important;border-radius:5px;
@@ -2394,7 +2383,7 @@ body:has(#backpackOverlay.active) #toast.outfit-change{visibility:hidden}
 #infoOverlay .author-info-row{border-color:#65432155}
 #infoOverlay .author-info-card{padding:6px 18px}
 #infoOverlay .author-info-card a{text-decoration:underline;text-underline-offset:4px;text-decoration-color:#91573f85}
-#l4ObjectModal .modal,#l3LifeCabinetModal .modal,#coatModal .modal,#soldierModal .modal,#opticalLampModal .modal,#armarioOpenModal .modal{
+#l4ObjectModal .modal,#l3LifeCabinetModal .modal,#coatModal .modal,#soldierModal .modal,#opticalLampModal .modal{
   background:var(--binding)!important;background-blend-mode:normal!important
 }
 :is(#coatModal,#soldierModal,#l3LifeCabinetModal,#l4ObjectModal) h2:has(.item-art){
@@ -2859,7 +2848,7 @@ body:has(#lensStudy.active) :is(.train-scene,.level3-scene,.night-exterior-scene
       <button class="menu-small" id="menuBack">← 返回主菜单</button>
     </nav>
   </div>
-  <button id="menuSound" type="button" aria-label="播放音乐" aria-pressed="false">
+  <button id="menuSound" type="button" aria-label="开启声音" aria-pressed="false">
     <svg aria-hidden="true" viewBox="0 0 24 24">
       <path d="M3 9H7L13 4V20L7 15H3Z"/>
       <path class="sound-on" d="M16 8Q20 12 16 16M18.7 5Q25.3 12 18.7 19"/>
@@ -3126,7 +3115,7 @@ body:has(#lensStudy.active) :is(.train-scene,.level3-scene,.night-exterior-scene
 
 <!-- ===== 第三关：继续沿用同一节车厢画布 ===== -->
 <div class="level3-scene" id="level3Scene">
-<div class="scene level3-stage">
+<div class="scene level3-stage" id="carEightStage">
 <i class="search-art drawers-cleared" aria-hidden="true"></i>
 <div class="l3-alarm-wash" id="l3AlarmWash"></div>
 <div class="l3-alarm-beacon" id="l3AlarmBeacon"></div>
@@ -3148,8 +3137,12 @@ body:has(#lensStudy.active) :is(.train-scene,.level3-scene,.night-exterior-scene
 <div class="exit-door" id="exitDoor" onclick="checkExitDoor()">
 <div class="object-caption exit-door-label">车厢门</div>
 </div>
-<div class="armario" id="armario" onclick="checkArmario()">
+<div class="armario" id="armario" aria-controls="armarioOpenModal" aria-expanded="false" onclick="checkArmario()">
 <div class="object-caption">军衣柜</div>
+</div>
+<div id="armarioOpenModal" role="group" aria-label="军衣柜">
+<button id="armarioEnter" type="button" onclick="hideInArmario()">躲进衣柜</button>
+<button type="button" onclick="closeArmarioOpenModal()">离开</button>
 </div>
 <div class="l3-life-cabinet" id="l3LifeCabinet" onclick="checkL3LifeCabinet()">
 <div class="object-caption">生活柜</div>
@@ -3241,20 +3234,15 @@ body:has(#lensStudy.active) :is(.train-scene,.level3-scene,.night-exterior-scene
 <!-- 三节火车关卡共用叙事框 -->
 <div class="dialog-box" id="dialogBox">
 <div class="speaker">✦ 爱因斯坦</div>
-<div id="dialogText"></div></div>
-
+<div id="dialogText" aria-live="polite"></div>
+<div id="l3Radio" role="status" aria-live="polite" aria-atomic="true" hidden>
+<strong>列车广播</strong>
+<div id="l3OrderText"></div>
+</div>
+<button type="button" id="l3ScenePause" onclick="toggleL3Pause()" aria-pressed="false" hidden>暂停</button>
 </div>
 
-<!-- ===== 军衣柜打开选项(第三关)===== -->
-<div class="modal-overlay" id="armarioOpenModal" onclick="if(event.target===this)closeArmarioOpenModal()">
-<div class="modal" style="max-width:380px">
-<h2>🚪 军衣柜</h2>
-<p style="color:#8a7a6a;font-size:12px;line-height:1.6">柜门敞开着。里面挂着一件熨得笔挺的军官大衣。</p>
-<div class="ui-choice-list">
-<button class="ui-choice-btn" onclick="hideInArmario()">1 躲进衣柜</button>
-<button class="ui-choice-btn secondary" onclick="closeArmarioOpenModal()">2 离开</button>
 </div>
-</div></div>
 
 <!-- 第 8 节生活柜 -->
 <div class="modal-overlay" id="quietCabinet" role="dialog" aria-modal="true" aria-labelledby="quietCabinetTitle" onclick="if(event.target===this)closePanelOverlay('quietCabinet')">
@@ -3299,15 +3287,6 @@ body:has(#lensStudy.active) :is(.train-scene,.level3-scene,.night-exterior-scene
 </div>
 <div class="ui-choice-list" id="opticalLampControls"></div>
 </div></div>
-
-<!-- ===== 第三关开柜特写自动播放，可暂停 ===== -->
-<div class="modal-overlay l3-story-overlay" id="l3StoryOverlay" role="dialog" aria-modal="true" aria-labelledby="l3StoryKicker">
-<div class="l3-story-panel">
-<div class="l3-story-kicker" id="l3StoryKicker">第 8 节车厢</div>
-<div class="l3-story-text" id="l3StoryText"></div>
-<button class="l3-story-pause" id="l3StoryPause" onclick="toggleL3Pause()">暂停</button>
-</div>
-</div>
 
 <!-- ===== 军衣柜躲藏视图(第三关)·全屏变暗 ===== -->
 <div id="armarioHideOverlay" class="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="armarioHideTitle">
@@ -3824,6 +3803,8 @@ document.body.classList.toggle('sleeper-car',sceneName==='train' && train.datase
 if(level3) level3.classList.toggle('active', sceneName === 'level3');
 if(nightExterior) nightExterior.classList.toggle('active', sceneName === 'nightExterior');
 if(dialog) dialog.style.display = sceneName === 'lecture' ? 'none' : 'block';
+if(sceneName!=='level3')syncL3Notice();
+carriageAudio.enter(sceneName);
 setSceneBGM(sceneName);
 }
 
@@ -4381,6 +4362,7 @@ window.nextIntro = function(){
 if(window.introIdx < window.introTexts.length - 1){
 window.introIdx++;
 window.showIntro(window.introIdx);
+carriageAudio.startJourney();
 } else {
 document.getElementById('introOverlay').classList.add('fade-out');
 setTimeout(function(){
@@ -4508,15 +4490,189 @@ document.getElementById('levelTitle').textContent = '爱因斯坦密室 · 第�
 say('我醒了……头很痛。\n\n我在一节上了锁的车厢里。大雪扑向车窗，田野正向后掠去。\n\n我得离开这里。');
 }
 
+// 普通模式的音效共用一条输出。探索模式在自己的页面合成，不根据曲名启动列车。
+const carriageAudio=(()=>{
+  let ac, output, noise, wheelsPCM, sleeperPCM, bed, car=0, away=false, caught=false;
+  let suspended=false;
+  const enabled=()=>gameState.bgmOn && !musicBlocked && !document.hidden && !away && !(car===3 && l3Paused);
+  function context(unlock=false){
+    const Ctx=window.AudioContext||window.webkitAudioContext;
+    if(!Ctx || (!unlock && !enabled()))return null;
+    if(!ac){
+      ac=new Ctx();
+      output=ac.createGain();
+      output.connect(ac.destination);
+    }
+    if(suspended || ac.state!=='running'){
+      suspended=false;
+      ac.resume().catch(()=>{});
+    }
+    return ac;
+  }
+  function hiss(){
+    if(!noise){
+      noise=ac.createBuffer(1,24000*4,24000);
+      const data=noise.getChannelData(0);
+      for(let i=0;i<data.length;i++)data[i]=Math.random()*2-1;
+    }
+    return noise;
+  }
+  // 轮对先后压过接缝，沿用探索模式的六秒节拍。声源连续跨车厢，不靠画面计时。
+  function wheelBuffer(){
+    const rate=24000, buffer=ac.createBuffer(2,6*rate,rate);
+    for(let ear=0;ear<2;ear++){
+      const samples=buffer.getChannelData(ear);
+      for(let n=0;n<4;n++){
+        for(const [offset,weight] of [[.04,1],[.23,.72],[.77,.46],[.96,.32]]){
+          const start=Math.round((n*1.5+offset)*rate);
+          const strength=weight*(.92+.16*Math.random())*(ear ? .79 : 1);
+          let wood=0;
+          for(let i=0;i<rate*.43;i++){
+            const t=i/rate;
+            wood+=(Math.random()*2-1-wood)*.13;
+            const ring=Math.sin(t*480)*.065+Math.sin(t*917)*.018;
+            const clack=wood*.26+Math.sin(t*2350)*.026;
+            samples[start+i]+=strength*Math.min(1,t*370)*
+              (ring*Math.exp(-t*15)+clack*Math.exp(-t*53));
+          }
+        }
+      }
+    }
+    return buffer;
+  }
+  // 卧铺靠左。吸气较短，呼气渐弱，中间留出不等长的停顿。
+  function sleeperBuffer(){
+    const rate=12000, buffer=ac.createBuffer(1,rate*14,rate), data=buffer.getChannelData(0);
+    for(const [at,len,depth] of [[.05,1.28,.51],[1.58,2.1,.89],[4.57,1.18,.45],[5.95,2.4,1],[9.46,1.3,.56],[10.98,2.23,.85]]){
+      let low=0;
+      for(let i=0;i<len*rate;i++){
+        const u=i/(len*rate);
+        low+=(Math.random()*2-1-low)*.43;
+        data[Math.round(at*rate)+i]=low*depth*Math.sin(Math.PI*u)**1.5*(1.3-u);
+      }
+    }
+    return buffer;
+  }
+  function build(){
+    const sources=[];
+    const gain=to=>{
+      const node=ac.createGain();node.gain.value=0;node.connect(to);return node;
+    };
+    const mix=gain(output), wall=ac.createBiquadFilter();
+    wall.type='lowpass';wall.Q.value=-3;wall.connect(mix);
+    const rolling=gain(wall),wind=gain(wall),guard=gain(wall);
+    function loop(buffer,to,rate=1){
+      const source=ac.createBufferSource();
+      source.buffer=buffer;source.loop=true;source.playbackRate.value=rate;
+      source.connect(to);sources.push(source);
+      return source;
+    }
+    function band(to,hz,q){
+      const node=ac.createBiquadFilter();
+      node.type='bandpass';node.frequency.value=hz;node.Q.value=q;node.connect(to);
+      return node;
+    }
+    function air(to,rate,hz,level,hzLFO){
+      const amp=gain(to), depth=gain(amp.gain), lfo=ac.createOscillator();
+      amp.gain.value=level;depth.gain.value=level*.27;
+      lfo.frequency.value=hzLFO;lfo.connect(depth);sources.push(lfo);
+      loop(hiss(),band(amp,hz,1.4),rate);
+    }
+    if(!wheelsPCM)wheelsPCM=wheelBuffer();
+    const wheels=loop(wheelsPCM,rolling);
+    air(rolling,.60,81,.49,.16);
+    air(rolling,.84,178,.125,.32);
+    air(rolling,.74,580,.052,.091);
+    air(wind,.67,406,.21,.27);
+    air(wind,.91,1460,.075,.41);
+    const left=ac.createStereoPanner?.();
+    if(left){left.pan.value=-.47;left.connect(guard);}
+    if(!sleeperPCM)sleeperPCM=sleeperBuffer();
+    loop(sleeperPCM,band(left||guard,820,.82));
+    for(const s of sources)s.start();
+    return {mix,wall,rolling,wheels,wind,guard,sources};
+  }
+  function stop(){
+    if(!bed)return;
+    const old=bed;bed=null;
+    const now=ac.currentTime;
+    old.mix.gain.setTargetAtTime(0,now,.023);
+    for(const s of old.sources)s.stop(now+.14);
+    old.wheels.onended=()=>old.mix.disconnect();
+  }
+  function speed(){
+    if(car===1)return 1;
+    if(hasTrainArrived() || gameState.l3HidingSafe || gameState.l3HidePhase>=5)return 0;
+    if(gameState.l3BroadcastStage<2)return 1;
+    if(!gameState.l3SearchStarted)return .58;
+    return [.41,.34,.29,.23,.16][gameState.l3HidePhase];
+  }
+  function mix(){
+    const t=ac.currentTime, ratio=speed(), inside=car===3 && gameState.inArmario;
+    const open=car===1 && document.querySelector('#trainScene .window-inner.open');
+    const door=car===3 && (gameState.l3HidingSafe || gameState.l3ExitDoorOpen);
+    const sleep=car===2 && !gameState.soldierDead;
+    const near=sleep && document.getElementById('soldierModal').classList.contains('active');
+    const glide=(param,value,time)=>param.setTargetAtTime(value,t,time);
+    // 柜门只隔去外面的高频，心跳、呼吸、敲击仍由各自镜头发声。
+    glide(bed.wall.frequency,inside?720:car===2?2700:6800,.065);
+    glide(bed.mix.gain,inside ? .43 : car===2 ? .67 : .82,.085);
+    const coast=ratio===0 || ratio===1 ? .075 : gameState.l3BroadcastStage===2 ? 2.2 : 1.2;
+    glide(bed.wheels.playbackRate,Math.max(.16,ratio),coast);
+    glide(bed.rolling.gain,Math.sqrt(ratio)*(car===2 ? .80 : 1),coast);
+    glide(bed.wind.gain,open ? 1.08 : door ? .87 : car===2 ? .058 : .108,.23);
+    glide(bed.guard.gain,sleep ? (near ? .235 : .108) : 0,sleep ? .16 : .023);
+  }
+  function sync(){
+    if(!enabled()){
+      if(ac){
+        output.gain.cancelScheduledValues(ac.currentTime);
+        output.gain.value=0;
+        if(!suspended){
+          suspended=true;
+          ac.suspend().catch(()=>{});
+        }
+      }
+      return;
+    }
+    try{
+      if(!ac && (!car || caught))return;
+      if(!context())return;
+      output.gain.setTargetAtTime(1,ac.currentTime,.025);
+      if(car && !caught){
+        if(!bed)bed=build();
+        mix();
+      }
+    }catch{} // 设备禁止合成时保留音乐、画面和文字。
+  }
+  function enter(scene){
+    car=scene==='train'?gameState.level:scene==='level3'?3:0;
+    caught=false;
+    if(!car)stop();
+    // 重试和跳关会在切换布景后还原窗、看守及停车状态。
+    Promise.resolve().then(sync);
+  }
+  function startJourney(){car=1;sync();}
+  function capture(){caught=true;stop();}
+  function gesture(){
+    if((!car && !ac) || !enabled() || ac?.state==='running')return;
+    sync();
+  }
+  window.addEventListener?.('pagehide',()=>{away=true;sync();});
+  window.addEventListener?.('pageshow',()=>{away=false;sync();});
+  return {enter,startJourney,sync,capture,gesture,context,hiss,connect:node=>node.connect(output)};
+})();
+
 // 菜单与序章共用播放器。切场景只换曲目，晚到的下载不能把上一首切回来。
 function syncMusicButtons(){
   const enabled=gameState.bgmOn && !musicBlocked;
+  carriageAudio.sync();
   for(const id of ['menuSound','bgmBtn']){
     const button=document.getElementById(id);
     if(!button) continue;
     button.setAttribute('aria-pressed',String(enabled));
-    button.setAttribute('aria-label',enabled?'关闭音乐':'播放音乐');
-    button.title=enabled?'关闭音乐':'播放音乐';
+    button.setAttribute('aria-label',enabled?'关闭声音':'开启声音');
+    button.title=enabled?'关闭声音':'开启声音';
     if(id==='bgmBtn'){
       button.classList.toggle('on',enabled);
       button.textContent=enabled?'♫':'♩';
@@ -4530,7 +4686,7 @@ function playBGM(){
   if(player.getAttribute('src')!==src) player.setAttribute('src',src);
   else if(player.error) player.load();
   else if(!player.paused) return;
-  player.volume=.35;
+  player.volume=musicTrack===sceneTracks.train ? .15 : .35;
   const request=++musicRequest;
   const play=player.play();
   if(play) play.then(()=>{
@@ -4652,8 +4808,13 @@ function stopClockTick(){
 if(clockTickTimer!==null){ clearInterval(clockTickTimer); clockTickTimer=null; }
 }
 document.addEventListener('visibilitychange', function(){
-if(document.hidden){ stopClockTick(); stopL3Cues(); }
+if(document.hidden)stopClockTick();
 else startClockTick();
+if(gameState.level===3 && l3Clock && !l3Paused){
+  for(const id of ['carEightStage','armarioHideOverlay'])
+    document.getElementById(id).classList.toggle('paused',document.hidden);
+}
+carriageAudio.sync();
 syncL3Clock();
 });
 startClockTick();
@@ -4696,21 +4857,17 @@ const cabinDetails=(()=>{
     starter:[[354,.043,.12],[128,.113,.25,.08],[75,.082,.23,.09],[104,.083,.26,.32],[58,.072,.24,.34],[677,.024,.11,.65]],
     tick:[[1470,.028,.041],[3010,.02,.029],[1847,.023,.05,.5],[2821,.015,.033,.5]]
   };
-  async function sound(kind){
-    const Ctx=window.AudioContext||window.webkitAudioContext,level=gameState.level;
-    const audible=()=>gameState.bgmOn && !musicBlocked && !document.hidden && gameState.level===level;
-    if(!Ctx || !audible()) return;
+  function sound(kind){
     try{
-      const ac=l3Audio || (l3Audio=new Ctx());
-      if(ac.state!=='running') await ac.resume();
-      if(!audible()) return;
+      const ac=carriageAudio.context();
+      if(!ac)return;
       for(const [hz,volume,decay,at=0] of tones[kind]){
         const o=ac.createOscillator(), g=ac.createGain(), t=ac.currentTime+at;
         o.frequency.value=hz;
         g.gain.setValueAtTime(0,t);
         g.gain.linearRampToValueAtTime(volume,t+.002);
         g.gain.exponentialRampToValueAtTime(.0001,t+decay);
-        o.connect(g);g.connect(ac.destination);
+        o.connect(g);carriageAudio.connect(g);
         o.start(t);o.stop(t+decay);
       }
     }catch{} // 声音不可用时，不影响手上的动作。
@@ -4891,10 +5048,12 @@ if(gameState.inertia){
 var opened = document.querySelector('.window-inner.open');
 if(opened){
 opened.classList.remove('open');
+carriageAudio.sync();
 say('我关上了窗户。');
 }else{
 var inner = document.querySelector('.window-inner');
 inner.classList.add('open');
+carriageAudio.sync();
 if(!gameState.treeDist){
 var hasPhysicsExperience = gameState.unlockedExperiences.indexOf('physics_experience') !== -1;
 if(!hasPhysicsExperience){
@@ -5037,6 +5196,7 @@ document.querySelectorAll('.knowledge-overlay.active,.modal-overlay.active').for
 });
 }
 function failFlow(reason){
+carriageAudio.capture();
 closeCapturePanels();
 var soldier = document.querySelector('.soldier');
 if(soldier) soldier.classList.add('soldier-awake');
@@ -5199,7 +5359,8 @@ return [
 }
 
 function routeCaptureFailure(scope, shot){
-if(scope==='l3'){ clearL3Clock(); stopL3Cues(); setL3Alarm(false); }
+carriageAudio.capture();
+if(scope==='l3'){ clearL3Clock(); closeArmarioOpenModal(false); stopL3Cues(); setL3Alarm(false); }
 closeCapturePanels();
 var hasCitizen = gameState.unlockedPersonalities.indexOf('citizen_of_nowhere') !== -1;
 var flag = scope === 'l4' ? 'l4CitizenNegotiationShown' : 'l3CitizenNegotiationShown';
@@ -5277,7 +5438,7 @@ const captureScenes = {
   timeout: ['第 8 节车厢 · 搜查','脚步声忽然停了。我还站在车厢中央，下一刻，脸就贴上了冰冷的地板。','我被按在地板上。皮靴从我眼前走过，搜查还在继续。'],
   early: ['第 8 节车厢 · 柜门','我刚把柜门推开一掌宽，那双皮靴就停住了。士兵回过头，正对上我的眼睛。','我被押走时，柜门还在我身后吱呀作响。'],
   breath: ['第 8 节车厢 · 呼吸','我听见自己又喘了一口气。门缝里的光停住了。柜门猛地被拉开。','柜门大敞着。我终于可以大口呼吸了，手腕上却多了一副手铐。'],
-  fight: ['第 8 节车厢 · 刺刀','我杀死了离柜门最近的士兵。另两人把我按倒在地，刺刀滑出了指尖。','那名士兵死了。另两人押着我，从他身边跨了过去。'],
+  fight: ['第 8 节车厢 · 刺刀','我撞开柜门，刺死了离我最近的士兵。另两支枪抵住我的背，刺刀从指间滑落。','那名士兵死了。另两人押着我，从他身边跨了过去。'],
   coat: ['总部后勤入口 · 囚服','哨兵的目光从登记册移到我的衣襟。大衣上没有编号。他一把攥住了我的领口。','他们揪着我的大衣把我按在门边。警铃响彻了广场。'],
   leather: ['总部后勤入口 · 摩托服','皮夹克的拉链在灯下一闪。哨兵合上登记册，一把扯住了我的衣领。','皮夹克的领口勒得我喘不过气。门在我身后锁上了。']
 };
@@ -5729,10 +5890,12 @@ body.innerHTML = '<h2>'+(dead?'士兵的尸体':'士兵的军衣')+'</h2>'+
 '</div>'+
 '<p style="color:#6a5a4a;font-size:11px;text-align:center;margin-top:8px">'+(dead?'寂静。':'动作要轻。')+'</p>';
 modal.classList.add('active');
+carriageAudio.sync();
 }
 function closeSoldierModal(){
 var modal = document.getElementById('soldierModal');
 if(modal) modal.classList.remove('active');
+carriageAudio.sync();
 }
 function soldierChoose(choice){
 if(choice!=='pocket') return;
@@ -6228,7 +6391,8 @@ function playDoorBuzzerSound(){
 if(!gameState.bgmOn) return;
 // 开门提示声:较响亮的双音(低频嗡鸣,模拟蜂鸣器)
 try {
-var ac = new (window.AudioContext||window.webkitAudioContext)();
+var ac = carriageAudio.context();
+if(!ac)return;
 for(var i=0;i<2;i++){
 var o = ac.createOscillator();
 var g = ac.createGain();
@@ -6236,7 +6400,7 @@ o.type='square';
 o.frequency.value = i===0 ? 280 : 350;
 g.gain.value=0;
 o.connect(g);
-g.connect(ac.destination);
+carriageAudio.connect(g);
 var t = ac.currentTime + i*0.12;
 g.gain.setValueAtTime(0, t);
 g.gain.linearRampToValueAtTime(0.2, t+0.02);
@@ -7749,6 +7913,7 @@ overlay.style.display = 'none';
 }
 
 gameState.soldierDead = true;
+carriageAudio.sync();
 // 刺杀发生后，同一把刺刀必须在后续关卡保留真实的物件状态。
 var bloodiedDagger = gameState.backpack.find(function(item){ return item.id === 'dagger'; });
 if(bloodiedDagger){
@@ -7941,7 +8106,7 @@ gameState.nightExteriorEntered = false;
 captureDebateSteps = [];
 captureDebateStepIndex = 0;
 pendingCaptureFailure = null;
-['l3StoryOverlay','armarioHideOverlay','armarioOpenModal','l3LifeCabinetModal','l4ObjectModal','captureDebateOverlay'].forEach(function(id){
+['armarioHideOverlay','armarioOpenModal','l3LifeCabinetModal','l4ObjectModal','captureDebateOverlay'].forEach(function(id){
 var overlay = document.getElementById(id);
 if(overlay) overlay.classList.remove('active');
 });
@@ -8077,44 +8242,38 @@ document.getElementById('doorModal').addEventListener('click',function(e){if(e.t
 // =====================================================
 // 第八节车厢 · 列车与搜查声响
 // =====================================================
-// 一镜一段声音。首次用到才创建音频上下文，切镜时淡出上一镜。
-let l3Audio, l3Noise, l3Bus, l3CueId=0;
-function stopL3Cues(){
-  ++l3CueId;
-  if(!l3Bus) return;
-  const bus=l3Bus, t=l3Audio.currentTime;
-  l3Bus=null;
-  bus.gain.setTargetAtTime(0,t,.006);
-  setTimeout(()=>bus.disconnect(),45);
+// 切镜只淡出上一镜的短声响，不打断车轮和风。
+const l3Buses=new Map();
+function stopL3Cues(group){
+  for(const [key,bus] of l3Buses){
+    if(group && key!==group)continue;
+    l3Buses.delete(key);
+    bus.gain.setTargetAtTime(0,bus.context.currentTime,.006);
+    setTimeout(()=>bus.disconnect(),45);
+  }
 }
-async function playL3Cue(name){
-  stopL3Cues();
-  const id=l3CueId, Ctx=window.AudioContext||window.webkitAudioContext;
-  const audible=()=>gameState.level===3 && gameState.bgmOn && !musicBlocked && !document.hidden;
-  if(!Ctx || !audible()) return;
+function playL3Cue(name){
+  if(gameState.level!==3)return;
   try{
-    const ac=l3Audio || (l3Audio=new Ctx());
-    if(ac.state!=='running') await ac.resume();
-    if(id!==l3CueId || !audible()) return;
-    if(!l3Noise){
-      l3Noise=ac.createBuffer(1,Math.ceil(ac.sampleRate*2),ac.sampleRate);
-      const samples=l3Noise.getChannelData(0);
-      for(let i=0;i<samples.length;i++) samples[i]=Math.random()*2-1;
-    }
-    const t=ac.currentTime+.01, bus=l3Bus=ac.createGain(), wall=ac.createBiquadFilter();
+    const ac=carriageAudio.context();
+    if(!ac)return;
+    const group=name==='pulse'||name==='still' ? 'breath' : name==='closet'||name==='handle' ? 'cabinet' : 'outside';
+    stopL3Cues(group);
+    const t=ac.currentTime+.01, bus=ac.createGain(), wall=ac.createBiquadFilter();
+    l3Buses.set(group,bus);
     wall.type='lowpass';
     wall.frequency.value=gameState.inArmario ? 1850 : 5400;
     wall.connect(bus);
-    bus.connect(ac.destination);
+    carriageAudio.connect(bus);
     // 负频率表示带通噪声；正频率表示一次性衰减的共振。
-    function sound(at, hz, volume, duration, attack=.006, end=hz){
+    function sound(at, hz, volume, duration, attack=.006, end=hz, target=wall){
       const start=t+at, amp=ac.createGain();
       const src=hz<0 ? ac.createBufferSource() : ac.createOscillator();
       if(hz<0){
         const filter=ac.createBiquadFilter();
         filter.type='bandpass';
         filter.frequency.value=-hz;
-        src.buffer=l3Noise;
+        src.buffer=carriageAudio.hiss();
         src.connect(filter);
         filter.connect(amp);
       }else{
@@ -8125,15 +8284,15 @@ async function playL3Cue(name){
       amp.gain.setValueAtTime(0,start);
       amp.gain.linearRampToValueAtTime(volume,start+attack);
       amp.gain.exponentialRampToValueAtTime(.0001,start+duration);
-      amp.connect(wall);
+      amp.connect(target);
       if(hz<0) src.start(start,Math.random()*.3);
       else src.start(start);
       src.stop(start+duration);
     }
-    function boot(at,v){
-      sound(at,128,v,.19,.004,65);
-      sound(at,-680,v*1.6,.14);
-      sound(at+.075,-380,v,.17);
+    function boot(at,v,target=wall,pitch=128){
+      sound(at,pitch,v,.19,.004,65,target);
+      sound(at,-680,v*1.6,.14,.006,-680,target);
+      sound(at+.075,-380,v,.17,.006,-380,target);
     }
     function metal(at){
       sound(at,-1450,.07,.07);
@@ -8141,6 +8300,29 @@ async function playL3Cue(name){
       sound(at+.052,1778,.014,.23);
     }
     switch(name){
+      case 'unlock':
+        sound(0,-1530,.13,.13,.006,-510);
+        sound(.07,316,.07,.18,.004,184);
+        sound(.19,-1740,.094,.1);
+        sound(.35,165,.026,.59,.17,245);
+        sound(.44,-710,.09,.55,.14,-1250);
+        break;
+      case 'draft':
+        sound(.02,-385,.17,1.61,.21,-710);
+        sound(.05,-1520,.078,1.48,.23,-970);
+        break;
+      case 'closet':
+        sound(0,-1740,.14,.42,.06, -630);
+        sound(.22,-740,.12,.36,.09, -490);
+        sound(.46,139,.104,.28,.01,63);
+        sound(.48,480,.026,.26,.006,350);
+        break;
+      case 'handle':
+        sound(.18,-620,.094,.62,.17,-1470);
+        sound(.73,659,.033,.26,.009,515);
+        metal(.82);
+        sound(.94,149,.052,.22,.009,78);
+        break;
       case 'brake':
         sound(0,-990,.082,1.42,.31);
         sound(.07,935,.012,1.15,.25,583);
@@ -8150,10 +8332,31 @@ async function playL3Cue(name){
         sound(.07,-1140,.083,.64,.12);
         sound(.39,-1800,.054,.075);
         break;
-      case 'near': boot(0,.032); boot(.37,.05); boot(.7,.085); break;
+      case 'near':
+        for(let i=0;i<6;i++)boot(.39*i,.022+i*.013,wall,i%2?116:129);
+        break;
+      case 'pass':
+        // 对应门缝中三个人影的起步和方向，最后一双靴子停在正中。
+        for(const [i,delay] of [0,.75,1.56].entries()){
+          const pan=ac.createStereoPanner?.();
+          if(pan){
+            pan.pan.setValueAtTime(.66,t+delay);
+            pan.pan.linearRampToValueAtTime(i===2?0:-.66,t+delay+1.22);
+            pan.connect(wall);
+          }
+          for(let j=0;j<3;j++)boot(delay+.1+j*.44,[.066,.11,.077][j],pan||wall,109+9*i-9*(j%2));
+        }
+        sound(2.64,-1160,.116,.38,.065,-475);
+        break;
       case 'pulse':
-        sound(0,98,.102,.26,.018,47);
-        sound(.225,108,.071,.22,.013,53);
+        for(const at of [0,.72,1.38,1.99,2.58,3.14]){
+          sound(at,98,.102,.26,.018,47);
+          sound(at+.18,108,.071,.22,.013,53);
+        }
+        for(const at of [.11,1.25,2.32]){
+          sound(at,-760,.127,.48,.165,-1370);
+          sound(at+.45,-1170,.105,.49,.08,-420);
+        }
         break;
       case 'still': sound(0,-865,.088,.44,.089); sound(.14,-1430,.048,.34,.062); break;
       case 'knock':
@@ -8162,7 +8365,10 @@ async function playL3Cue(name){
         sound(.004,308,.068,.25,.003,253);
         break;
       case 'away': boot(0,.061); boot(.39,.033); metal(.91); break;
-      case 'wind': sound(0,-480,.085,1.61,.46); metal(.59); break;
+      case 'wind':
+        sound(0,-480,.085,1.61,.46);
+        if(!document.getElementById('armarioHideOverlay').classList.contains('holding-wire'))metal(.59);
+        break;
     }
   }catch(e){ /* 音频不可用时，仍可通过门缝和文字作判断。 */ }
 }
@@ -8171,9 +8377,8 @@ async function playL3Cue(name){
 function playDoorCreak(){
 if(!gameState.bgmOn) return;
   try {
-    var Ctx = window.AudioContext || window.webkitAudioContext;
-    if(!Ctx) return;
-    var ctx = new Ctx();
+    var ctx = carriageAudio.context();
+    if(!ctx) return;
     var osc = ctx.createOscillator();
     var gain = ctx.createGain();
     osc.type = 'sawtooth';
@@ -8183,7 +8388,7 @@ if(!gameState.bgmOn) return;
     gain.gain.linearRampToValueAtTime(0.12, ctx.currentTime + 0.06);
     gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.55);
     osc.connect(gain);
-    gain.connect(ctx.destination);
+    carriageAudio.connect(gain);
     osc.start();
     osc.stop(ctx.currentTime + 0.6);
   } catch(e){ /* 静默 */ }
@@ -8196,6 +8401,7 @@ function openL3ReturnDoor(){
     say('广播响起时，门里传来一声闷响。我再压把手，已经压不动了。');
     return;
   }
+  closeArmarioOpenModal(false);
   pauseL3Clock();
   stopL3Cues();
   returnToLevel2FromL3();
@@ -8203,17 +8409,7 @@ function openL3ReturnDoor(){
 
 function returnToLevel2FromL3(){
   playDoorCreak();
-  var trans = document.getElementById('levelTransition');
-  var title = document.getElementById('transitionTitle');
-  var txt = document.getElementById('transitionText');
-  if(trans && title && txt){
-    trans.onclick = null;
-    title.textContent = '🚪 返回第 9 节';
-    txt.innerHTML = '金属门没有上锁。\n\n我压下把手，门沉重地向第 9 节车厢打开。';
-    trans.classList.add('active');
-    trans.style.display = 'flex';
-    setTimeout(function(){ if(gameState.level===3 && trans.style.display==='flex') restoreLevel2(); }, 800);
-  }
+  restoreLevel2();
 }
 
 // [v20 阶段 3] 拍第二关快照（白名单字段·仅通关流程调用）
@@ -8308,8 +8504,8 @@ document.getElementById('armario').classList.remove('opened','hiding');
 say('我跨进第 8 节车厢，身后的门轻轻合上了。');
 // 保险:关闭躲藏/开柜弹窗(防止跳关时残留遮罩)
 var _h = document.getElementById('armarioHideOverlay'); if(_h) _h.classList.remove('active');
-var _o = document.getElementById('armarioOpenModal'); if(_o) _o.classList.remove('active');
-var _story = document.getElementById('l3StoryOverlay'); if(_story) _story.classList.remove('active');
+closeArmarioOpenModal(false);
+
 var _debate = document.getElementById('captureDebateOverlay'); if(_debate) _debate.classList.remove('active');
 resetL3Pause();
 captureDebateSteps = [];
@@ -8377,6 +8573,7 @@ routeCaptureFailure('l3', 'door');
 return;
 }
 // 未触发广播·出口门文案
+playL3Cue('draft');
 say('出口门。\n\n门不紧。推开让冷风进来,远处铁轨接缝的振动传来。\n\n车厢还在走。');
 }
 
@@ -9151,6 +9348,8 @@ function returnToQuietCabinet(){
   if(gameLoader && gameLoader.need(3,['wardrobe'],returnToQuietCabinet))return;
   resetQuietCabinet();
   gameState.inArmario=true;
+  carriageAudio.sync();
+  playL3Cue('closet');
   const panel=document.getElementById('armarioHideOverlay');
   panel.classList.add('active','after-search','quiet-return');
   const cabinet=document.getElementById('armario');
@@ -9164,6 +9363,7 @@ function returnToQuietCabinet(){
 function toggleQuietHanger(){
   if(!gameState.inArmario || !gameState.l3HidingSafe)return;
   const held=document.getElementById('armarioHideOverlay').classList.toggle('holding-wire');
+  if(held)stopL3Cues('outside');
   const button=document.getElementById('quietHanger');
   button.setAttribute('aria-pressed',String(held));
   button.textContent=held?'松开衣架':'按住衣架';
@@ -9178,7 +9378,6 @@ if(gameState.l3HidingSafe){
   openPanelOverlay('quietCabinet');
   return;
 }
-if(gameState.l3BroadcastStage < 2) return;
 openArmarioOpenModal();
 return;
 }
@@ -9196,7 +9395,7 @@ if(gameLoader && gameLoader.need(3,['car8-open','wardrobe'],useArmarioKey)) retu
 gameState.armarioOpen = true;
 var armario = document.getElementById('armario');
 if(armario) armario.classList.add('opened');
-// 开柜成功后，特写结束后自动恢复操作。
+// 锁舌退开后即可操作，减速与广播在探索中发生。
 triggerL3Broadcast();
 }
 
@@ -9212,71 +9411,70 @@ if(keyInteract('车厢铭牌')) return;
 say('墙上钉着一块黄铜铭牌——\n\nDR · D-ZUG · 三等车厢\n<strong style="color:#c8a83a">№ ' + wagen + ' · 第 ' + wagen + ' 节车厢</strong>\n制造年份：1937');
 }
 
-// 特写和柜内镜头共用车厢的时钟，暂停只保留当前镜头的剩余时间。
+// 开柜、减速、广播都在原车厢发生。独白与广播分开，观察其他物件不会抹去命令。
 var l3Paused=false,armarioEntryLead=0;
+const l3Timing={unlock:2300,brake:4200,radio:7600,enter:2100,escape:6000};
+function syncL3Notice(){
+  const active=gameState.level===3 && !!l3Clock && !gameState.inArmario && !gameState.l3BroadcastResolved;
+  const air=active && gameState.l3BroadcastStage===3;
+  document.getElementById('l3ScenePause').hidden=!active;
+  document.getElementById('l3Radio').hidden=!air;
+  const box=document.getElementById('dialogBox');
+  box.classList.toggle('on-air',air);
+  if(air)box.scrollTop=0;
+}
 function resetL3Pause(){
- l3Paused=false;
- for(const action of document.querySelectorAll('#armarioHideOverlay button:not(#pauseArmarioBtn)'))action.inert=false;
- for(const id of ['l3StoryOverlay','armarioHideOverlay'])document.getElementById(id).classList.remove('paused');
- for(const id of ['l3StoryPause','pauseArmarioBtn']){
-   const button=document.getElementById(id);
-   button.textContent='暂停';button.setAttribute('aria-pressed','false');
- }
+  l3Paused=false;
+  document.getElementById('carEightStage').inert=false;
+  for(const action of document.querySelectorAll('#armarioHideOverlay button:not(#pauseArmarioBtn)'))action.inert=false;
+  for(const id of ['carEightStage','armarioHideOverlay'])document.getElementById(id).classList.remove('paused');
+  for(const id of ['l3ScenePause','pauseArmarioBtn']){
+    const button=document.getElementById(id);
+    button.textContent='暂停';button.setAttribute('aria-pressed','false');
+  }
 }
 function toggleL3Pause(){
- if(!l3Clock||gameState.level!==3)return;
- if(l3Paused){resetL3Pause();syncL3Clock();return}
- l3Paused=true;pauseL3Clock();stopL3Cues();
- const inside=gameState.inArmario;
- for(const action of document.querySelectorAll('#armarioHideOverlay button:not(#pauseArmarioBtn)'))action.inert=true;
- document.getElementById(inside?'armarioHideOverlay':'l3StoryOverlay').classList.add('paused');
- const button=document.getElementById(inside?'pauseArmarioBtn':'l3StoryPause');
- button.textContent='恢复';button.setAttribute('aria-pressed','true');
-}
-function showL3StoryBeat(kicker,text,ms,next){
- const overlay=document.getElementById('l3StoryOverlay');
- const body=document.getElementById('l3StoryText');
- document.getElementById('l3StoryKicker').textContent=kicker;
- body.innerHTML=text;body.scrollTop=0;
- overlay.classList.add('active');
- document.getElementById('l3StoryPause').focus();
- startL3Clock(ms,function(){
-   overlay.classList.remove('active');
-   next();
- },true);
+  if(!l3Clock||gameState.level!==3)return;
+  if(l3Paused){resetL3Pause();carriageAudio.sync();syncL3Clock();return}
+  l3Paused=true;pauseL3Clock();
+  carriageAudio.sync();
+  const inside=gameState.inArmario;
+  document.getElementById('carEightStage').inert=true;
+  for(const action of document.querySelectorAll('#armarioHideOverlay button:not(#pauseArmarioBtn)'))action.inert=true;
+  document.getElementById(inside?'armarioHideOverlay':'carEightStage').classList.add('paused');
+  const button=document.getElementById(inside?'pauseArmarioBtn':'l3ScenePause');
+  button.textContent='恢复';button.setAttribute('aria-pressed','true');
 }
 
 function triggerL3Broadcast(){
-if(gameState.l3BroadcastTriggered) return;
-gameState.l3BroadcastTriggered = true;
-gameState.l3BroadcastStage = 1;
-showL3StoryBeat('第 8 节车厢 · 军衣柜', '咔哒。锁舌缩了回去。\n\n我拉开柜门，大衣后面还空着。', 3100, l3BroadcastStage2);
+  if(gameState.l3BroadcastTriggered)return;
+  gameState.l3BroadcastTriggered=true;
+  gameState.l3BroadcastStage=1;
+  playL3Cue('unlock');
+  say('咔哒。我拉开柜门，大衣后面还空着。');
+  startL3Clock(l3Timing.unlock,l3BroadcastStage2);
 }
 
-// 阶段 2：只交代列车减速；特写结束后才开放提前躲藏的时间。
 function l3BroadcastStage2(){
-if(gameState.l3BroadcastResolved) return;
-gameState.l3BroadcastStage = 2;
-playL3Cue('brake');
-if(gameState.inArmario){
-setArmarioThreat('列车正在减速');
-showArmarioHidingBeat('<span class="armario-sight">柜门外的铁轨声逐渐稀疏。挂在身旁的军官大衣轻轻晃了一下，又垂了回去。</span>' +
-'<span class="armario-thought">脚下的震动正在变慢。列车开始减速了。</span>');
-scheduleL3SearchBroadcast();
-return;
-}
-showL3StoryBeat('第 8 节车厢 · 列车减速', '车轮声渐渐稀疏。\n\n<strong>列车开始减速了。</strong>', 2300, function(){
-say('我扶住敞开的柜门。车轮声正在一点点慢下来。');
-scheduleL3SearchBroadcast();
-});
+  if(gameState.l3BroadcastResolved)return;
+  gameState.l3BroadcastStage=2;
+  carriageAudio.sync();
+  playL3Cue('brake');
+  if(gameState.inArmario){
+    setArmarioThreat('列车正在减速');
+    // 刚躲进来时保留入柜动作，减速由声音和衣摆传达。
+    document.getElementById('armarioActionFeedback').textContent='大衣轻轻一晃。脚下的震动慢了下来。';
+  }else say('车轮声渐渐稀疏。我扶住柜门，列车在减速。');
+  startL3Clock(l3Timing.brake,l3BroadcastStage3);
 }
 
-// 特写、搜查和反应时间互斥，只累计前台时间。
+// 场景与柜内共用前台时间。暂停、阅读和折返保留当前阶段的剩余时间。
 var l3Clock = null;
 function l3Now(){return typeof performance==='undefined' ? Date.now() : performance.now();}
 function clearL3Clock(){
   if(l3Clock) clearTimeout(l3Clock.timer);
   l3Clock=null;
+  syncL3Notice();
 }
 function pauseL3Clock(){
   if(!l3Clock || l3Clock.timer===null) return;
@@ -9285,6 +9483,7 @@ function pauseL3Clock(){
   l3Clock.timer=null;
 }
 function syncL3Clock(){
+  syncL3Notice();
   const clock=l3Clock;
   if(!clock) return;
   if(l3Paused || gameState.level!==3 || document.hidden ||
@@ -9298,25 +9497,28 @@ function syncL3Clock(){
     if(l3Clock!==clock) return;
     if(document.hidden){pauseL3Clock();return;}
     clearL3Clock();
-    if(gameState.level===3 && (clock.story || !gameState.l3BroadcastResolved)) clock.done();
+    if(gameState.level===3 && !gameState.l3BroadcastResolved) clock.done();
   },clock.remaining);
 }
-function startL3Clock(ms,done,story=false){
+function startL3Clock(ms,done){
   clearL3Clock();
-  l3Clock={remaining:ms,timer:null,done,story};
+  l3Clock={remaining:ms,timer:null,done};
   syncL3Clock();
 }
-function scheduleL3SearchBroadcast(){
-  if(!l3Clock && !gameState.l3SearchStarted && !gameState.l3BroadcastResolved)
-    startL3Clock(6500,l3BroadcastStage3);
+function l3Remaining(){
+  if(!l3Clock)return 0;
+  return Math.max(0,l3Clock.remaining-(l3Clock.timer===null?0:l3Now()-l3Clock.start));
 }
 
+const l3Orders=['一至八节，逐节搜查。查完到第八节集合下车。','九、十节是特别关押区，有专门的看守负责，不用检查。'];
 function beginL3Search(){
 if(gameState.l3BroadcastResolved || gameState.l3SearchStarted) return false;
 clearL3Clock();
+document.getElementById('l3OrderText').innerHTML=l3Orders.map(line=>'<span>'+line+'</span>').join('');
 playL3Cue('radio');
 gameState.l3SearchStarted = true;
 gameState.l3BroadcastStage = 3;
+carriageAudio.sync();
 setL3Alarm(true);
 var returnLock = document.getElementById('l3ReturnDoorLock');
 if(returnLock) returnLock.textContent = '🔒';
@@ -9338,58 +9540,48 @@ return true;
 function setL3Alarm(active){
 var stage = document.querySelector('.level3-stage');
 var hiding = document.getElementById('armarioHideOverlay');
-var story = document.getElementById('l3StoryOverlay');
 var slit = document.getElementById('armarioSlitScene');
 if(stage) stage.classList.toggle('alarm-active', !!active);
 if(hiding) hiding.classList.toggle('alarm-active', !!active);
-if(story) story.classList.toggle('alarm-active', !!active);
 if(slit) slit.classList.toggle('alarm-on', !!active);
 }
 
-function showL3BroadcastInArmario(){
-gameState.l3WardrobeBroadcastShown = false;
-document.getElementById('armarioActionFeedback').textContent='';
-setArmarioThreat('广播正在车厢里回响');
-showArmarioHidingBeat('<span class="soldier-voice">“一至八节，逐节搜查。查完到第八节集合下车。”<br>“九、十节是特别关押区，有专门的看守负责，不用检查。”</span>' +
-'<span class="armario-thought">第八节。最后，他们都会到我这里来。</span>');
+function showL3BroadcastInArmario(lastOrderOnly=false){
+  gameState.l3WardrobeBroadcastShown=false;
+  document.getElementById('armarioActionFeedback').textContent='';
+  setArmarioThreat('广播正在车厢里回响');
+  const orders=lastOrderOnly?l3Orders.slice(1):l3Orders;
+  showArmarioHidingBeat('<span class="soldier-voice">“'+orders.join('”<br>“')+'”</span>'+
+    '<span class="armario-thought">第八节。最后，他们都会到我这里来。</span>');
 }
 
-// 阶段 3：广播真正响起；从这一刻开始锁门并启用走廊被捕判定。
+// 警报与门锁同步。广播开始不会关掉玩家刚展开的衣柜选项。
 function l3BroadcastStage3(){
-if(gameState.l3BroadcastResolved||gameState.l3SearchStarted) return;
-if(gameState.inArmario){
-  if(!beginL3Search()) return;
-  // 刚入柜时，声光立即到达，先让玩家看完入柜动作。
-  const lead=armarioEntryLead;
-  const insideRadio=()=>{showL3BroadcastInArmario();startL3Clock(7600,advanceArmarioHiding);};
-  if(lead>0)startL3Clock(lead,insideRadio);else insideRadio();
-  return;
-}
-closeArmarioOpenModal();
-if(document.getElementById('l3LifeCabinetModal').classList.contains('active')) closeL3LifeCabinet();
-if(document.getElementById('backpackOverlay').classList.contains('active')) closeBackpack();
-beginL3Search();
-showL3StoryBeat('第 8 节车厢 · 广播', '🔊 <strong>搜查组注意：一至八节，逐节搜查。查完到第八节集合下车。</strong>\n\n九、十节是特别关押区，有专门的看守负责，不用检查。', 7600, l3BroadcastStage4);
+  if(!beginL3Search())return;
+  if(gameState.inArmario){
+    const insideRadio=()=>{
+      showL3BroadcastInArmario();
+      startL3Clock(l3Timing.radio,advanceArmarioHiding);
+    };
+    if(armarioEntryLead>0)startL3Clock(armarioEntryLead,insideRadio);
+    else insideRadio();
+  }else startL3Clock(l3Timing.radio,l3BroadcastStage4);
 }
 
-// 阶段 4：广播结束后，才开始六秒躲藏决策。
 function l3BroadcastStage4(){
-if(gameState.inArmario || gameState.l3BroadcastResolved) return;
-gameState.l3BroadcastStage = 4;
-playL3Cue('near');
-say('皮靴声从前方车厢传来。\n\n一节，又一节。\n\n正在向这里逼近。');
-var armario = document.getElementById('armario');
-if(armario) setTimeout(function(){ armario.focus(); }, 0);
-startL3Clock(6000,function(){
-if(gameState.inArmario) return;
-if(gameState.l3BroadcastResolved) return;
-gameState.l3BroadcastResolved = true;
-failL3BroadcastTimeout();
-});
+  if(gameState.inArmario || gameState.l3BroadcastResolved)return;
+  gameState.l3BroadcastStage=4;
+  playL3Cue('near');
+  say('我听见隔壁的车门被推开了。皮靴声越来越近。');
+  startL3Clock(l3Timing.escape,function(){
+    if(gameState.inArmario || gameState.l3BroadcastResolved)return;
+    gameState.l3BroadcastResolved=true;
+    failL3BroadcastTimeout();
+  });
 }
 // [v19 新增] 超时未躲·被捕
 function failL3BroadcastTimeout(){
-say('6 秒过去了。\n\n皮靴声涌进车厢——\n\n他们看见了我。');
+say('皮靴声涌进车厢。他们看见了我。');
 routeCaptureFailure('l3', 'timeout');
 }
 // [v19 新增] 提前出来·被捕
@@ -9402,16 +9594,31 @@ closeArmarioHidingView();
 routeCaptureFailure('l3', 'breath');
 }
 
-// ===== [v17 新增] 军衣柜·躲藏 =====
+// 衣柜旁的选择不遮住车厢，也不暂停搜查。
 function openArmarioOpenModal(){
-if(gameState.l3BroadcastStage < 2 || gameState.l3HidingSafe) return;
-var modal = document.getElementById('armarioOpenModal');
-if(modal) modal.classList.add('active');
+  if(!gameState.armarioOpen || gameState.l3HidingSafe || gameState.l3BroadcastResolved || l3Paused)return;
+  const panel=document.getElementById('armarioOpenModal');
+  if(panel.classList.contains('active'))return closeArmarioOpenModal();
+  panel.classList.add('active');
+  document.getElementById('armario').setAttribute('aria-expanded','true');
+  document.getElementById('armarioEnter').focus({preventScroll:true});
 }
-function closeArmarioOpenModal(){
-var modal = document.getElementById('armarioOpenModal');
-if(modal) modal.classList.remove('active');
+function closeArmarioOpenModal(restore=true){
+  const panel=document.getElementById('armarioOpenModal');
+  const cabinet=document.getElementById('armario');
+  panel.classList.remove('active');
+  cabinet.setAttribute('aria-expanded','false');
+  if(restore && !gameState.inArmario)cabinet.focus({preventScroll:true});
 }
+document.addEventListener('click',e=>{
+  if(gameState.level===3 && document.getElementById('armarioOpenModal').classList.contains('active') &&
+    !e.target.closest('#armario,#armarioOpenModal,#l3ScenePause'))closeArmarioOpenModal(false);
+},true);
+document.addEventListener('keydown',e=>{
+  if(e.key==='Escape' && !l3Paused && document.getElementById('armarioOpenModal').classList.contains('active')){
+    e.preventDefault();closeArmarioOpenModal();
+  }
+});
 
 // 柜门缝只呈现当前镜头；士兵的移动与文字同步。
 function setArmarioSlitPhase(phase){
@@ -9466,7 +9673,7 @@ var btn = document.getElementById('steadyBreathBtn');
 if(btn){ btn.textContent = '呼吸已经压低'; btn.classList.add('armario-breath-steady'); btn.disabled = true; }
 var feedback = document.getElementById('armarioActionFeedback');
 if(feedback) feedback.textContent = gameState.l3BreathWarned ? '我咬住袖口。柜门外，那只手没有再动。' : '我咬住袖口，把呼吸压低。';
-if(gameState.l3HidePhase===4 && !gameState.l3BreathWarned) renderArmarioHidingPhase();
+if(gameState.l3HidePhase===4 && !gameState.l3BreathWarned) renderArmarioHidingPhase(true);
 if(gameState.l3BreathWarned){setArmarioThreat('我压住呼吸，门外的人还在听');startL3Clock(1000,advanceArmarioHiding);}
 }
 
@@ -9506,6 +9713,8 @@ resetQuietCabinet();
 if(gameState.l3SearchStarted)clearL3Clock();
 resetL3Pause();
 gameState.inArmario = false;
+syncL3Notice();
+carriageAudio.sync();
 var ov = document.getElementById('armarioHideOverlay');
 if(ov) ov.classList.remove('active');
 var armario = document.getElementById('armario');
@@ -9515,12 +9724,13 @@ if(fightBtn) fightBtn.style.display = 'none';
 }
 
 function hideInArmario(){
-if(gameState.level!==3 || gameState.inArmario || gameState.l3HidingSafe || gameState.l3BroadcastResolved) return;
+if(l3Paused || !gameState.armarioOpen || gameState.level!==3 || gameState.inArmario || gameState.l3HidingSafe || gameState.l3BroadcastResolved) return;
 resetQuietCabinet();
 gameState.inArmario = true;
-// 按广播前剩余的前台时间补足入柜镜头，切后台或暂停不计入。
-const wait=l3Clock?l3Clock.remaining-(l3Clock.timer===null?0:l3Now()-l3Clock.start):0;
-armarioEntryLead=Math.max(0,2100-Math.max(0,wait));
+// 提前躲藏要按真实的广播时刻算。广播中途入柜，则在入柜动作后续听剩下的命令。
+const stage=gameState.l3BroadcastStage, remaining=l3Remaining();
+const untilRadio=remaining+(stage===1?l3Timing.brake:0);
+armarioEntryLead=Math.max(0,l3Timing.enter-untilRadio);
 gameState.l3HidePhase = 0;
 gameState.l3HidingSafe = false;
 var hasBraveSoul = gameState.unlockedPersonalities.indexOf('brave_soul') !== -1;
@@ -9528,9 +9738,9 @@ gameState.l3BreathSteady = hasBraveSoul;
 gameState.l3BreathWarned = false;
 gameState.l3BraveEffectShown = false;
 gameState.l3FightPrepared = false;
-gameState.l3WardrobeBroadcastShown = gameState.l3SearchStarted;
-// 先入柜不跳过广播，已听过广播时只保留入柜动作。
-if(gameState.l3SearchStarted) clearL3Clock();
+gameState.l3WardrobeBroadcastShown = stage===4;
+playL3Cue('closet');
+syncL3Notice();
 closeArmarioOpenModal();
 var armario = document.getElementById('armario');
 if(armario){ armario.classList.remove('opened'); armario.classList.add('hiding'); }
@@ -9553,15 +9763,23 @@ var _feedback = document.getElementById('armarioActionFeedback');
 if(_feedback) _feedback.textContent = '';
 renderArmarioHidingPhase();
 if(hasBraveSoul) triggerArmarioBraveSoul();
-if(gameState.l3SearchStarted) startL3Clock(2200,advanceArmarioHiding);
+if(gameState.l3SearchStarted){
+  if(stage===3){
+    startL3Clock(l3Timing.enter,()=>{
+      showL3BroadcastInArmario(remaining<=4200);
+      startL3Clock(Math.max(remaining,2400),advanceArmarioHiding);
+    });
+  }else startL3Clock(2200,advanceArmarioHiding);
+}
 setTimeout(function(){
 var focusTarget = gameState.l3SearchStarted ? document.getElementById('pauseArmarioBtn') : document.getElementById('listenArmarioBtn');
 if(focusTarget) focusTarget.focus();
 }, 0);
 }
 
-function renderArmarioHidingPhase(){
+function renderArmarioHidingPhase(refresh=false){
 if(!gameState.inArmario) return;
+carriageAudio.sync();
 var phase = gameState.l3HidePhase || 0;
 var hasBraveSoul = gameState.unlockedPersonalities.indexOf('brave_soul') !== -1;
 var text = '';
@@ -9581,6 +9799,7 @@ text = '<span class="armario-sight">红色警戒光一明一暗。门缝深处�
 ? '<span class="armario-thought">我听着脚步，尽量辨清他们有几个人。</span>'
 : '<span class="fear-thought">我的嘴开始发干，心脏一下下撞着肋骨。</span>');
 } else if(phase === 2){
+playL3Cue('pass');
 text = '<span class="armario-sight">三双皮靴掠过门缝。</span>' +
 '<span class="soldier-voice">“最后一节，快些！”</span>' +
 '<span class="armario-thought">'+(gameState.soldierDead
@@ -9595,6 +9814,7 @@ text = '<span class="armario-sight">一双皮靴停下。步枪的枪管从缝�
 : '<span class="fear-thought">我越想让自己安静，喘得越急。</span>');
 } else if(phase === 4){
 setArmarioThreat('黑手套伸向柜门');
+if(!refresh)playL3Cue('handle');
 var braveTriggered = triggerArmarioBraveSoul();
 if(!gameState.l3BreathSteady) playL3Cue('pulse');
 text = '<span class="armario-sight">黑手套伸向把手。'+(gameState.l3BreathSteady ? '衣摆擦过我的脸。' : '我的喘息声太响了。')+'</span>' +
@@ -9602,6 +9822,7 @@ text = '<span class="armario-sight">黑手套伸向把手。'+(gameState.l3Breat
 ? '<span class="armario-thought">我盯着那只手，没有移开目光。</span>'
 : '<span class="fear-thought">千万别拉开……</span>');
 } else if(phase === 5){
+stopL3Cues('breath');
 playL3Cue('knock');
 setArmarioThreat('枪托敲在柜门上');
 text = '<span class="armario-sight"><strong style="color:#d88a79">咚。</strong> 枪托一敲，木屑落了下来。</span>' +
@@ -9615,6 +9836,7 @@ text = '<span class="armario-sight">黑手套缩了回去。人影掠过，门�
 } else {
 gameState.l3HidingSafe = true;
 gameState.l3HidePhase = 7;
+carriageAudio.sync();
 document.getElementById('armarioHideOverlay').classList.add('after-search');
 playL3Cue('wind');
 setL3Alarm(false);
@@ -9667,9 +9889,7 @@ gameState.l3FightPrepared = false;
 setL3Alarm(false);
 stopL3Cues();
 closeArmarioHidingView();
-showL3StoryBeat('第 8 节车厢 · 柜门前', '我用肩膀猛地撞开柜门。\n\n最靠近的士兵来不及抬枪。刺刀送进他的胸口，他向后倒下。\n\n<strong>车厢里还有两个人。</strong>\n\n两只枪口同时转向了我。', 5600, function(){
 routeCaptureFailure('l3', 'fight');
-});
 }
 
 function advanceArmarioHiding(){
@@ -9683,6 +9903,7 @@ if(feedback) feedback.textContent = '';
 if(gameState.l3HidePhase === 4 && !gameState.l3BreathSteady){
 if(!gameState.l3BreathWarned){
 gameState.l3BreathWarned = true;
+playL3Cue('pulse');
 var slit = document.getElementById('armarioSlitScene');
 if(slit){ slit.classList.add('heard'); slit.setAttribute('aria-label', '士兵听见动静，手在门把手上停住'); }
 setArmarioThreat('门外的人停下倾听');
@@ -9728,7 +9949,7 @@ updateL3ExitDoor();
 say('我从柜里出来。车已经停了。\n\n士兵下车时没把门关严，雪花落在门槛上。');
 } else if(gameState.l3BroadcastTriggered && !gameState.l3SearchStarted){
 // 广播仍按列车到站的节奏响起，不由“出去”动作直接触发。
-say('我从军衣柜里出来。车轮声仍在减慢。');
+say(gameState.l3BroadcastStage===1?'我从军衣柜里出来。':'我从军衣柜里出来。车轮声仍在减慢。');
 } else {
 say('我从衣柜里出来。');
 }
@@ -10138,6 +10359,10 @@ function startGameLoading(){
   }
   function choose(level){
     if(menu.hidden || foreground || !Number.isInteger(level) || level<0 || level>4) return;
+    // 在手势内解锁声音，车厢画面就绪后才开始合成。
+    if(level>=1 && level<=3 && gameState.bgmOn){
+      try{carriageAudio.context(true);}catch{}
+    }
     visit(level,()=>{
       menu.hidden=true;
       root.classList.remove('preparing');
@@ -10190,6 +10415,7 @@ function startGameLoading(){
   // 浏览器限制有声自动播放时，在下一次真实操作中恢复，保留玩家手动关闭的选择。
   function resumeMusic(event){
     if(trial || (event.target.closest && event.target.closest('#menuSound,#bgmBtn,#menuTrial'))) return;
+    carriageAudio.gesture();
     if(!musicPlayers.has(musicTrack)) return music(musicTrack);
     if(gameState.bgmOn && get('bgmAudio').paused && !get('bgmAudio').error && preparedTracks[musicTrack]) playBGM();
   }
